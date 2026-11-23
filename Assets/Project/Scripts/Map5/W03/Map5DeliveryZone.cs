@@ -1,10 +1,11 @@
 using UnityEngine;
 
 // Yeşil teslim alanı: kargo taşıyan oyuncu girince kargoyu alır.
-// W06: kargonun puanını skora ekler.
+// W07: skoru artık Map5Round tutuyor; alan sadece puanı ona verir.
 public class Map5DeliveryZone : MonoBehaviour
 {
-    private int score;   // W06: şimdiye kadar teslim edilen puan
+    // W07: skoru artık Round tutuyor
+    [SerializeField] private Map5Round round;
 
     void OnTriggerEnter(Collider other)
     {
@@ -13,10 +14,9 @@ public class Map5DeliveryZone : MonoBehaviour
         if (carry == null) return;
         if (!carry.IsCarrying()) return;
 
-        // Yap: kargoyu al, puanını ekle, sahneden sil
+        // Yap: kargoyu al, puanını Round'a ver, sahneden sil
         Map5Cargo cargo = carry.HandOver();
-        score += cargo.Points();
-        Debug.Log("Teslim edildi! +" + cargo.Points() + "   Skor: " + score);
+        round.AddPoints(cargo.Points());
         Destroy(cargo.gameObject);
     }
 }

@@ -113,3 +113,22 @@ ikinci haftadan itibaren duvarlar tek tek çoğaltılarak oluşturulur.
 | Yer | açık alan (teslimin yanı, güney şerit, platform) | spiralin içi, devriye tehlikesinin yanı | Ağırı almak için tehlike + hayalet + şerit zıplaması |
 
 Oyun testi: (testi yapınca buraya yaz: kaç hafif, kaç ağır teslim etti, neden)
+
+## 7. hafta — Skor ve süre ekranda, 90 sn tur, Game Over, Tekrar oyna (W07)
+
+- `Map5_Week7_Canvas` (Screen Space Overlay, Canvas Scaler 1920 × 1080, Match 0.5): sol üstte `ScoreText`, üst ortada `TimeText` (TextMeshPro). `EventSystem` → `InputSystemUIInputModule`.
+- `Map5Round` (`Map5_Week7_Round` nesnesinde): skoru ve kalan süreyi tutar, her karede ekrana yazar. Süre 0 olunca `EndRound("Süre bitti!")` → `Time.timeScale = 0`.
+- `Map5DeliveryZone` artık skoru kendisi tutmuyor: `round.AddPoints(cargo.Points())`.
+- `GameOverPanel` + `Map5GameOver`: sonucu ve en iyi skoru yazar (`PlayerPrefs`, anahtar `Map5_best`, diğer haritalarla karışmasın diye). "Tekrar oyna" düğmesi `Restart()` çağırır: önce `Time.timeScale = 1`, sonra sahneyi yeniden yükler.
+- `Map_5` sahnesi Build Profiles → Scene List'e eklendi (yoksa `LoadScene` hata verir).
+- `Map5ExitZone` (çıkışta): labirentin çıkışını bulan oyuncu +5 bonus alır ve tur `"Çıkışı buldun!"` ile biter.
+
+### Labirent düzenlemesi
+- Alt koridordaki eski geçit (x ≈ 3) artık **çıkmaz**: arkasına `Map5_Week7_Duvar_02` kondu, devriye tehlikesi bu cepte dolaşıyor.
+- Gerçek geçit daha batıda (x ≈ -2): `Wall_07` kısaltıldı, açığın solunu `Map5_Week7_Duvar_01` kapatıyor.
+- Diğer çıkmazlar: batı-kuzey koridoru (buz + mandalina) ve doğu-orta cep (portakal). Ödüller çıkmazlarda: "riske değer mi?" kararı.
+- Haritanın dört kenarına `Map5_Week7_Sinir_*` duvarları (2 m): oyuncu kenardan düşmüyor.
+- Girişten çıkışa en kısa yol ≈ 61 m (5 m/s ile ~12 sn); 90 sn içinde kargo taşıyıp çıkışı bulmaya yetiyor.
+
+### Glance testi / Denge notları
+Oyun testi: (testi yapınca buraya yaz: skoru ve süreyi bir bakışta okudu mu, Tekrar oyna'ya kendiliğinden bastı mı, 90 sn kısa/uzun/iyi)
