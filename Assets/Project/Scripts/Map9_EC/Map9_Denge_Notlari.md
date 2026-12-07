@@ -40,3 +40,35 @@ Oyunu hiç oynamamış birine ver:
 Genel notlar:
 
 -
+
+## Hafta 9 – His Notları (Feel notes)
+
+Her animasyon ve oyuncuya ne söylediği:
+
+| Animasyon | Ne yapıyor | Oyuncuya söylediği |
+|---|---|---|
+| M9_Idle | gövde Y'de %5 nefes alır (1 sn) | "canlıyım, seni bekliyorum" |
+| M9_Walk | ±6° yalpalama, kollar ±25°, bacaklar ±20° (saniyede 2 adım) | "yürüyorum — bu hızda" |
+| M9_Walk_Tasima | ±10° ağır yalpalama, kollar az sallanır, gövde %5 basık, daha yavaş | "elimde portakal var, yük taşıyorum" |
+| M9_Jump | 0.8×1.25 esneme → 1.15×0.85 basılma → oturma (⅓ sn) | "kalkış" … "indim" |
+| M9_GameOver_Show | panel görünmezden ve %80 boydan belirir (½ sn, Unscaled Time) | "tur bitti, sonuç burada" |
+| (tur bitince) | gövde Animator'ü Normal zamanda: Time.timeScale = 0 olunca donar | "dünya durdu" |
+
+Birinci şahıs notu: kamera kafanın içinde olduğu için oyuncu kendi gövdesini görmez, ama **gölgesini** görür. Freeze-Frame Test'i Scene view'dan izleyerek yap.
+
+Açık sorular (test edince doldur):
+
+- Buzda (Ice_09) tuşu bırakınca oyuncu kayar ve yürüme animasyonu oynar. Bu doğru mu, yanlış mı?
+- Dev portakalla zıplama çok küçük ama esneme aynı. Fazla mı?
+
+### Freeze-Frame Test
+
+Oyunu hiç oynamamış biri oynarken rastgele bir anda Pause (‖) yap ve sor: "Oyuncu şu an ne yapıyor?"
+
+| Deneme | Gerçekte | Cevap | Doğru mu? |
+|---|---|---|---|
+| 1 |  |  |  |
+| 2 |  |  |  |
+| 3 |  |  |  |
+
+Yanlış cevap gelirse o pozu büyüt.

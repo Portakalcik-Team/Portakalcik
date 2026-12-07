@@ -10,11 +10,13 @@ public class Map9PlayerJump : MonoBehaviour
 
     private Rigidbody rb;
     private InputAction jumpAction;
+    private Map9PlayerAnimator anim;   // yeni: zıplamayı gösterir (Hafta 9)
 
     void Start()
     {
         rb = GetComponent<Rigidbody>();
         jumpAction = InputSystem.actions.FindAction("Jump");
+        anim = GetComponent<Map9PlayerAnimator>();
     }
 
     void Update()
@@ -25,6 +27,8 @@ public class Map9PlayerJump : MonoBehaviour
 
         // yukarı tek bir tekme
         rb.AddForce(Vector3.up * jumpForce, ForceMode.Impulse);
+        // yeni: gövde de göstersin (Map9PlayerAnimator yoksa sessizce geç)
+        if (anim != null) anim.Jumped();
     }
 
     // ayağımızın altında ground var mı?
