@@ -10,11 +10,13 @@ public class M4PlayerJump : MonoBehaviour                                   // O
 
     private Rigidbody rb;                                                   // Oyuncunun fizik bedeni
     private InputAction jumpAction;                                         // "Jump" tuş eylemi
+    private M4PlayerAnimator anim;   // yeni (W09): zıplamayı gösterir      // Gövdeye "zıpladın" diyecek script
 
     void Start()                                                            // Oyun başlayınca bir kez çalışır
     {
         rb = GetComponent<Rigidbody>();                                     // Kendi Rigidbody bileşenini bul ve sakla
         jumpAction = InputSystem.actions.FindAction("Jump");                // Input ayarlarından "Jump" eylemini bul
+        anim = GetComponent<M4PlayerAnimator>();                            // Aynı nesnedeki animasyon scripti; yoksa null
     }
 
     void Update()                                                           // Her karede çalışır
@@ -25,6 +27,8 @@ public class M4PlayerJump : MonoBehaviour                                   // O
 
         // yukarı doğru tek bir itiş
         rb.AddForce(Vector3.up * jumpForce, ForceMode.Impulse);             // Yukarı yönde tek seferlik anlık itiş uygula
+        // yeni (W09): gövde de bunu göstersin
+        if (anim != null) anim.Jumped();                                    // Animasyon scripti varsa Jump tetiğini ateşle
     }
 
     // ayağımızın altında Ground var mı?
