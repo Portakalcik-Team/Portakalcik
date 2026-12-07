@@ -10,10 +10,12 @@ public class Map5PlayerJump : MonoBehaviour
 
     private Rigidbody rb;
     private InputAction jumpAction;
+    private Map5PlayerAnimator anim;   // W09: zıplamayı gövdede gösterir
 
     void Start()
     {
         rb = GetComponent<Rigidbody>();
+        anim = GetComponent<Map5PlayerAnimator>();   // W09
 
         // "Jump" tuşu: Space ve gamepad'in alt tuşu
         jumpAction = new InputAction("Jump", binding: "<Keyboard>/space");
@@ -29,6 +31,8 @@ public class Map5PlayerJump : MonoBehaviour
 
         // Yukarı doğru tek bir tekme
         rb.AddForce(Vector3.up * jumpForce, ForceMode.Impulse);
+        // W09: ve gövde bunu göstersin (gerilip basılır)
+        if (anim != null) anim.Jumped();
     }
 
     // Ayağımızın altında zemin var mı?

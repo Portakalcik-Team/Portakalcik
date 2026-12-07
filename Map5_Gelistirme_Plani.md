@@ -132,3 +132,24 @@ Oyun testi: (testi yapınca buraya yaz: kaç hafif, kaç ağır teslim etti, ned
 
 ### Glance testi / Denge notları
 Oyun testi: (testi yapınca buraya yaz: skoru ve süreyi bir bakışta okudu mu, Tekrar oyna'ya kendiliğinden bastı mı, 90 sn kısa/uzun/iyi)
+
+## 9. hafta — Oyuncunun gövdesi konuşuyor: animasyon (W09)
+
+- `Oyuncu` (kök) fizikle hareket eder, **hiç animasyon almaz**. Altına boş bir `Map5_Week9_Visual` eklendi: pozisyonu `0, -0.9, 0` = oyuncunun **ayakları** (pivot). Büyücü modeli (`Map5_Oyuncu_Model`) bunun içine taşındı; uzama ve sallanma ayaktan olur, ayaklar yere gömülmez.
+- Klipler `Assets/Project/Art/Animations/Map5`: `Map5_Idle` (nefes: Scale Y 1 → 1.05 → 1, döngü), `Map5_Walk` (sallanma: Rotation Z 0 → 6 → -6 → 0, döngü, hız 2), `Map5_Jump` (0:00 uzar 0.8 × 1.25, 0:20 basılır 1.15 × 0.85, 1:00 normal; döngü yok, hız 3 = ⅓ sn).
+- `Map5_Oyuncu.controller`: parametreler `MoveSpeed` (Float) ve `Jump` (Trigger). Idle → Walk `MoveSpeed > 0.5`, Walk → Idle `MoveSpeed < 0.5` (ikisinde de Has Exit Time kapalı, 0.1 sn). Any State → Jump `Jump` tetikleyicisiyle; Jump → Idle klip bitince (Has Exit Time açık). Apply Root Motion kapalı.
+- `Map5PlayerAnimator` (W09, `Oyuncu` üstünde): her karede yerdeki hızı `MoveSpeed`'e yazar; `Jumped()` → `Jump` tetikleyicisi. `Map5PlayerJump` zıpladığı anda `Jumped()` çağırır (2 yeni satır).
+- Büyücünün kendi yürüme/durma hareketi (`Map5OyuncuAnim`) aynen duruyor; W09 animasyonu bunun üstüne, pivotta çalışıyor.
+- Bitiş ekranı: `GameOverPanel` → `Canvas Group` + `Animator` (`Map5_GameOverPanel.controller`, klip `Map5_GameOver_Show`: Alpha 0 → 1, Scale 0.8 → 1, hız 2). **Update Mode: Unscaled Time**, çünkü tur bitince `Time.timeScale = 0` oluyor; Normal modda panel görünmez kalırdı.
+
+### Feel notes (Freeze-Frame testi)
+| Animasyon | Oyuncuya söylediği |
+|---|---|
+| Nefes (Idle) | "Buradayım, seni bekliyorum" |
+| Sallanma (Walk) | "Yürüyorum, bu hızda" |
+| Uzama → basılma (Jump) | "Havalandım" … "Yere indim" |
+| Bitiş ekranı yavaşça büyüyerek beliriyor | "Dünya durdu, tur bitti" |
+
+- Buz (`Map5_Week3_Buz`): tuşa basmadan kayarken de sallanıyor, çünkü `MoveSpeed` gerçek hızı ölçüyor. Karar: **doğru, böyle kalsın.** Oyuncu gerçekten hareket ediyor; sallanma "kayıyorum, dikkat" bilgisi veriyor. Buz kısa olduğu için uzun sürmüyor.
+- Ağır kargoyla zıplama küçük ama uzama aynı büyüklükte. Karar: **kalsın.** Ağır kargoyla zıplama ~0.5 m (hafifte ~0.8 m); uzama yine de "zıpladım" diyor, alçak zıplama da "ağırım" diyor. İkisi birlikte okunuyor.
+- Freeze-Frame testi: Animator kontrolü yapıldı (hız 3 → yürüme, 0 → durma, Jump → zıplama → durma, hepsi doğru). Hiç oynamamış biriyle Pause testi henüz yapılmadı: (sonucu buraya)
