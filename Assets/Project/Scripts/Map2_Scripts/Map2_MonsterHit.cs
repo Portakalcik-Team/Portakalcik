@@ -20,5 +20,8 @@ public class Map2_MonsterHit : MonoBehaviour
         Debug.Log(name + " hit you for " + damage + " damage!");
         // ...and give the camera a short bump
         if (shake != null) shake.GenerateImpulse();
+        // ...and the hand flinches (the collider may sit on a child, so look upwards too)
+        Map2_PlayerAnimator anim = other.GetComponentInParent<Map2_PlayerAnimator>();
+        if (anim != null) anim.Hit();
     }
 }

@@ -7,10 +7,12 @@ public class Map2_PlayerJump : MonoBehaviour
     [SerializeField] private LayerMask groundLayers;
     private Rigidbody rb;
     private InputAction jumpAction;
+    private Map2_PlayerAnimator anim;   // shows the jump on the hand and lantern
     void Start()
     {
         rb = GetComponent<Rigidbody>();
         jumpAction = InputSystem.actions.FindAction("Jump");
+        anim = GetComponent<Map2_PlayerAnimator>();   // null if there is none
     }
     void Update()
     {
@@ -21,6 +23,8 @@ public class Map2_PlayerJump : MonoBehaviour
         if (!IsGrounded()) return;   // no jumping in the air
         // one short kick upwards
         rb.AddForce(Vector3.up * jumpForce, ForceMode.Impulse);
+        // and the lantern shows it
+        if (anim != null) anim.Jumped();
     }
     // is there Ground right under our feet? (public: Map2_CameraFeel asks it for the landing dip)
     public bool IsGrounded()
