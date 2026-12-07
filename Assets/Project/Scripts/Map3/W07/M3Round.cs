@@ -8,6 +8,7 @@ public class M3Round : MonoBehaviour
     [SerializeField] private TMP_Text scoreText;
     [SerializeField] private TMP_Text timeText;
     [SerializeField] private M3GameOver gameOver;
+    [SerializeField] private Animator scoreAnim;   // W09: puan gelince skor yazisi ziplar
 
     private int score;
     private float timeLeft;
@@ -35,6 +36,7 @@ public class M3Round : MonoBehaviour
     public void AddPoints(int points)
     {
         score += points;
+        if (scoreAnim != null) scoreAnim.SetTrigger("Pop");
         ShowHud();
     }
 

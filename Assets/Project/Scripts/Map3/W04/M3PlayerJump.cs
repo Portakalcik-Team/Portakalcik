@@ -12,10 +12,12 @@ public class M3PlayerJump : MonoBehaviour
 
     private Rigidbody rb;
     private InputAction jumpAction;
+    private M3PlayerAnimator anim; // W09: ziplamayi gosterir
 
     void Start()
     {
         rb = GetComponent<Rigidbody>();
+        anim = GetComponent<M3PlayerAnimator>();
 
         jumpAction = new InputAction("Jump");
         jumpAction.AddBinding("<Keyboard>/space");
@@ -31,10 +33,13 @@ public class M3PlayerJump : MonoBehaviour
 
         // yukari tek bir itme
         rb.AddForce(Vector3.up * jumpForce, ForceMode.Impulse);
+        // W09: govde de gostersin
+        if (anim != null) anim.Jumped();
     }
 
     // ayagimizin altinda Ground var mi?
-    bool IsGrounded()
+    // W09: M3PlayerAnimator da sorar (inis)
+    public bool IsGrounded()
     {
         return Physics.Raycast(transform.position, Vector3.down, rayLength, groundLayers);
     }
