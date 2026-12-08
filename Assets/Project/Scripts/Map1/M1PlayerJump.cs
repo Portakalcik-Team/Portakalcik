@@ -11,12 +11,14 @@ public class M1PlayerJump : MonoBehaviour
     Rigidbody rb;
     Collider col;
     bool jumpPressed;
+    M1PlayerAnimator anim;         // elin animasyonu (yoksa sorun değil)
 
     void Awake()
     {
         rb = GetComponent<Rigidbody>();
         col = GetComponent<Collider>();
         rb.useGravity = true;          // zıplayınca geri inebilsin
+        anim = GetComponent<M1PlayerAnimator>();
     }
 
     void Update()
@@ -32,6 +34,7 @@ public class M1PlayerJump : MonoBehaviour
             float v = Mathf.Sqrt(2f * Mathf.Abs(Physics.gravity.y) * jumpHeight);
             Vector3 vel = rb.linearVelocity;
             rb.linearVelocity = new Vector3(vel.x, v, vel.z);
+            if (anim != null) anim.Jumped();
         }
         jumpPressed = false;
     }

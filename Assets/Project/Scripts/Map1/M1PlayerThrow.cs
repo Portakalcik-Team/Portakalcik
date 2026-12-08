@@ -11,6 +11,7 @@ public class M1PlayerThrow : MonoBehaviour
     public float fruitSize = 0.3f;
 
     M1PlayerTrigger inv;
+    M1PlayerAnimator anim;   // elin animasyonu (yoksa sorun değil)
     Collider playerCol;
     float nextThrow;
 
@@ -25,6 +26,7 @@ public class M1PlayerThrow : MonoBehaviour
     {
         inv = GetComponent<M1PlayerTrigger>();
         playerCol = GetComponent<Collider>();
+        anim = GetComponent<M1PlayerAnimator>();
     }
 
     void Update()
@@ -53,6 +55,7 @@ public class M1PlayerThrow : MonoBehaviour
         if (cam == null) return;
 
         inv.AddFruit(type, -1);
+        if (anim != null) anim.Threw();   // el geri teper
 
         var go = GameObject.CreatePrimitive(PrimitiveType.Sphere);
         // Adı "Firlatilan_..." olsun: ağaç gibi algılanmasın

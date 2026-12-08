@@ -40,6 +40,7 @@ public class M1PlayerTrigger : MonoBehaviour
     string message = "";
     float messageUntil, nextHurtTime, nextExitMsg, startTime, endTime;
     bool dead, won;
+    M1PlayerAnimator anim;   // elin animasyonu (yoksa sorun değil)
 
     static readonly string[] FruitNames = { "Mandalina", "Portakal", "Limon" };
 
@@ -62,6 +63,7 @@ public class M1PlayerTrigger : MonoBehaviour
         Stopped = false;
         Time.timeScale = 1f;
         startTime = Time.time;
+        anim = GetComponent<M1PlayerAnimator>();
     }
 
     void Update()
@@ -134,6 +136,7 @@ public class M1PlayerTrigger : MonoBehaviour
         nextHurtTime = Time.time + cd;
 
         hp = Mathf.Max(0, hp - dmg);
+        if (anim != null) anim.Hit();   // el sarsılır
         if (hp <= 0)
         {
             dead = true;
