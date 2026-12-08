@@ -30,7 +30,32 @@ public class M10Round : MonoBehaviour
     void Start()
     {
         timeLeft = roundLength;
+        ResolveGameOver();
         ShowHud();
+    }
+
+    private M10GameOver ResolveGameOver()
+    {
+        if (gameOver != null) return gameOver;
+
+        M10GameOver[] found = FindObjectsByType<M10GameOver>(FindObjectsInactive.Include, FindObjectsSortMode.None);
+        if (found != null && found.Length > 0)
+        {
+            gameOver = found[0];
+            return gameOver;
+        }
+
+        foreach (Canvas canvas in FindObjectsByType<Canvas>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+        {
+            Transform panel = canvas.transform.Find("GameOverPanel");
+            if (panel != null)
+            {
+                gameOver = panel.GetComponent<M10GameOver>();
+                if (gameOver == null) gameOver = panel.gameObject.AddComponent<M10GameOver>();
+                return gameOver;
+            }
+        }
+        return null;
     }
 
     void Update()
@@ -39,13 +64,19 @@ public class M10Round : MonoBehaviour
         timeLeft -= Time.deltaTime;
         if (timeLeft < 0f) timeLeft = 0f;
         ShowHud();
-        if (timeLeft <= 0f) EndRound("Sure doldu!");
+        if (timeLeft <= 0f) EndRound("GAME OVER!\nSüre Doldu!");
     }
 
     public void AddPoints(int points)
     {
         if (over) return;
         score += points;
+    }
+
+    public void StopForVictory()
+    {
+        over = true;
+        Stopped = true;
     }
 
     // Süre bitince, ölünce ya da çıkışa girince çağrılır
@@ -57,7 +88,9 @@ public class M10Round : MonoBehaviour
         Time.timeScale = 0f;                // dünya durur
         Cursor.lockState = CursorLockMode.None;   // buton tıklanabilsin
         Cursor.visible = true;
-        if (gameOver != null) gameOver.Show(message, score);
+
+        M10GameOver go = ResolveGameOver();
+        if (go != null) go.Show(message, score);
     }
 
     void ShowHud()

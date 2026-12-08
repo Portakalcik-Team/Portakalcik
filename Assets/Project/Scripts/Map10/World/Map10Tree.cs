@@ -16,12 +16,16 @@ public class Map10Tree : MonoBehaviour
     [SerializeField] private Color leavesColor = new Color(0.18f, 0.65f, 0.22f); // Taze yaprak yeşili
     [SerializeField] private Color fruitColor = new Color(1f, 0.52f, 0.05f);   // Olgun mandalina turuncusu
 
+    [Header("Salınım Animasyonu")]
+    [SerializeField] private RuntimeAnimatorController swayController;
+
     private int currentFruits;
     private readonly List<GameObject> fruitObjects = new List<GameObject>();
     private Transform playerTransform;
     private Map10PlayerCarry playerCarry;
     private InputAction interactAction;
     private bool isPlayerNear = false;
+    private Transform salinimTransform;
 
     public static bool IsPlayerNearAnyTree(Vector3 playerPos, float radius)
     {
@@ -71,45 +75,140 @@ public class Map10Tree : MonoBehaviour
         }
     }
 
+    public void SetSwayController(RuntimeAnimatorController controller)
+    {
+        if (controller == null) return;
+        swayController = controller;
+        EnsureSalinimAnimator();
+    }
+
+    private RuntimeAnimatorController ResolveSwayController()
+    {
+        if (swayController != null) return swayController;
+
+#if UNITY_EDITOR
+        swayController = UnityEditor.AssetDatabase.LoadAssetAtPath<RuntimeAnimatorController>(
+            "Assets/Project/Art/M10_Anim/M10_Agac.controller"
+        );
+#endif
+        return swayController;
+    }
+
+    private float GetBasePivotLocalY()
+    {
+        float scaleY = Mathf.Abs(transform.localScale.y);
+        if (scaleY < 0.01f) scaleY = 1f;
+        return -0.45f / scaleY;
+    }
+
+    private void EnsureSalinimAnimator()
+    {
+        if (salinimTransform == null)
+        {
+            salinimTransform = transform.Find("Salinim");
+        }
+        if (salinimTransform == null) return;
+
+        Animator anim = salinimTransform.GetComponent<Animator>();
+        if (anim == null)
+        {
+            anim = salinimTransform.gameObject.AddComponent<Animator>();
+        }
+        anim.applyRootMotion = false;
+
+        RuntimeAnimatorController ctrl = ResolveSwayController();
+        if (ctrl != null && anim.runtimeAnimatorController != ctrl)
+        {
+            anim.runtimeAnimatorController = ctrl;
+        }
+
+        M10SwayStart sway = salinimTransform.GetComponent<M10SwayStart>();
+        if (sway == null)
+        {
+            sway = salinimTransform.gameObject.AddComponent<M10SwayStart>();
+        }
+        sway.Configure(anim, "Agac_Sallan", 0.8f, 1.2f);
+    }
+
     private void SetupTree()
     {
+        // Alt görsel objelerinden biriyse kesinlikle ağaç olarak kurma
+        string lowerName = gameObject.name.ToLower();
+        if (lowerName == "treevisuals" || lowerName == "salinim")
+            return;
+
         currentFruits = maxFruits;
 
-        // Orijinal sarı küp MeshRenderer'ını gizle (collider kalsın)
+        // Orijinal küp MeshRenderer'ını gizle (collider kalsın)
         MeshRenderer baseRend = GetComponent<MeshRenderer>();
         if (baseRend != null)
         {
             baseRend.enabled = false;
         }
 
-        // Zaten oluşturulmuşsa tekrar oluşturma
-        Transform existing = transform.Find("TreeVisuals");
-        if (existing != null)
+        float baseLocalY = GetBasePivotLocalY();
+
+        // Salinim (taban pivotlu boş animasyon objesi) oluştur veya bul
+        salinimTransform = transform.Find("Salinim");
+        if (salinimTransform == null)
         {
-            fruitObjects.Clear();
-            for (int i = 0; i < existing.childCount; i++)
-            {
-                Transform child = existing.GetChild(i);
-                if (child.name.StartsWith("Mandarin_"))
-                {
-                    fruitObjects.Add(child.gameObject);
-                }
-            }
+            GameObject salinimObj = new GameObject("Salinim");
+            salinimTransform = salinimObj.transform;
+            salinimTransform.SetParent(transform);
+            salinimTransform.localRotation = Quaternion.identity;
+            salinimTransform.localScale = Vector3.one;
+        }
+        salinimTransform.localPosition = new Vector3(0f, baseLocalY, 0f);
+
+        // Zaten Salinim altında veya kökte TreeVisuals varsa kullan
+        Transform existingUnderSalinim = salinimTransform.Find("TreeVisuals");
+        Transform existingUnderRoot = transform.Find("TreeVisuals");
+
+        if (existingUnderSalinim != null)
+        {
+            existingUnderSalinim.localPosition = new Vector3(0f, -baseLocalY, 0f);
+            RefreshFruitObjects(existingUnderSalinim);
+            EnsureSalinimAnimator();
             return;
         }
 
-        // Ağaç görselini oluştur
-        BuildTreeVisuals();
+        if (existingUnderRoot != null)
+        {
+            existingUnderRoot.SetParent(salinimTransform, false);
+            existingUnderRoot.localPosition = new Vector3(0f, -baseLocalY, 0f);
+            existingUnderRoot.localRotation = Quaternion.identity;
+            existingUnderRoot.localScale = Vector3.one;
+            RefreshFruitObjects(existingUnderRoot);
+            EnsureSalinimAnimator();
+            return;
+        }
+
+        // Ağaç görselini Salinim altına oluştur
+        BuildTreeVisuals(salinimTransform, -baseLocalY);
+        EnsureSalinimAnimator();
+    }
+
+    private void RefreshFruitObjects(Transform visualRoot)
+    {
+        fruitObjects.Clear();
+        for (int i = 0; i < visualRoot.childCount; i++)
+        {
+            Transform child = visualRoot.GetChild(i);
+            if (child.name.StartsWith("Mandarin_"))
+            {
+                fruitObjects.Add(child.gameObject);
+            }
+        }
     }
 
     /// <summary>
     /// Ağaç gövdesi, yeşil tacı ve nokta nokta turuncu mandalinaları prosedürel olarak oluşturur
     /// </summary>
-    private void BuildTreeVisuals()
+    private void BuildTreeVisuals(Transform parentRoot, float visualOffsetY)
     {
         Transform visualRoot = new GameObject("TreeVisuals").transform;
-        visualRoot.SetParent(transform);
-        visualRoot.localPosition = Vector3.zero;
+        visualRoot.SetParent(parentRoot);
+        visualRoot.localPosition = new Vector3(0f, visualOffsetY, 0f);
         visualRoot.localRotation = Quaternion.identity;
         visualRoot.localScale = Vector3.one;
 

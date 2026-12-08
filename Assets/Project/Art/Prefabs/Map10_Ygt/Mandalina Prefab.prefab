@@ -125,3 +125,4 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 54cb80d72dc4eca4884973ee21cfc4fa, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Map10Tree
+  swayController: {fileID: 9100000, guid: e57420dfd871421c92bac6050650a527, type: 2}

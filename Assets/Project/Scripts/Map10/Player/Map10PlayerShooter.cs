@@ -25,6 +25,8 @@ public class Map10PlayerShooter : MonoBehaviour
 
     void Update()
     {
+        if (M10Round.Stopped || Time.timeScale <= 0f) return;
+
         bool shootPressed = false;
 
         if (Mouse.current != null && Mouse.current.leftButton.wasPressedThisFrame)
@@ -63,8 +65,12 @@ public class Map10PlayerShooter : MonoBehaviour
     private void Shoot()
     {
         Camera cam = Camera.main;
-        Vector3 aimOrigin = cam != null ? cam.transform.position : (transform.position + Vector3.up * 1.35f);
-        Vector3 aimDirection = cam != null ? cam.transform.forward : transform.forward;
+        Ray aimRay = cam != null
+            ? cam.ViewportPointToRay(new Vector3(0.5f, 0.5f, 0f))
+            : new Ray(transform.position + Vector3.up * 1.35f, transform.forward);
+
+        Vector3 aimOrigin = aimRay.origin;
+        Vector3 aimDirection = aimRay.direction.normalized;
 
         // Silahın geriye tepme efektini tetikle
         if (Map10CameraFollow.Instance != null)
@@ -72,27 +78,56 @@ public class Map10PlayerShooter : MonoBehaviour
             Map10CameraFollow.Instance.TriggerGunRecoil();
         }
 
-        // 1. DİP DİBE / YAKIN MESAFE KONTROLÜ:
-        // Eğer oyuncunun hemen önünde (1.3 metreye kadar) bir düşman varsa anında doğrudan vur!
-        RaycastHit hit;
-        if (Physics.SphereCast(aimOrigin, 0.45f, aimDirection, out hit, 1.3f))
+        // 1. DİP DİBE / YAKIN MESAFE KONTROLÜ (2.4m menzile kadar önündeki canavarı doğrudan vur):
+        RaycastHit[] closeHits = Physics.SphereCastAll(aimRay, 0.45f, 2.4f);
+        System.Array.Sort(closeHits, (a, b) => a.distance.CompareTo(b.distance));
+        foreach (RaycastHit ch in closeHits)
         {
-            Map10Enemy directEnemy = hit.collider.GetComponentInParent<Map10Enemy>();
+            if (ch.collider == null || ch.collider.CompareTag("Player")) continue;
+            if (ch.collider.isTrigger &&
+                ch.collider.GetComponentInParent<Map10Enemy>() == null &&
+                ch.collider.GetComponent<M10Door>() == null)
+                continue;
+
+            Map10Enemy directEnemy = ch.collider.GetComponentInParent<Map10Enemy>();
             if (directEnemy != null)
             {
-                directEnemy.TakeDamage(1, hit.point);
-                SpawnInstantSplash(hit.point);
-                Debug.Log("[Map10] Yakın mesafeden doğrudan mandalina isabeti!");
+                Vector3 hitPos = ch.point != Vector3.zero ? ch.point : directEnemy.transform.position + Vector3.up * 0.4f;
+                directEnemy.TakeDamage(1, hitPos);
+                SpawnInstantSplash(hitPos);
                 return;
+            }
+            // Duvar veya kapı canavardan önceyse arkasındakini vurma
+            break;
+        }
+
+        // 2. CROSSHAIR HEDEF NOKTASINI BUL (Namlu çıkışı tam nişan alınan noktaya yönelsin):
+        Vector3 targetPoint = aimOrigin + aimDirection * 35f;
+        RaycastHit[] farHits = Physics.RaycastAll(aimRay, 60f);
+        System.Array.Sort(farHits, (a, b) => a.distance.CompareTo(b.distance));
+        foreach (RaycastHit fh in farHits)
+        {
+            if (fh.collider == null || fh.collider.CompareTag("Player")) continue;
+            if (fh.collider.isTrigger &&
+                fh.collider.GetComponentInParent<Map10Enemy>() == null &&
+                fh.collider.GetComponent<M10Door>() == null)
+                continue;
+
+            if (fh.distance > 0.35f)
+            {
+                targetPoint = fh.point;
+                break;
             }
         }
 
-        // 2. NORMAL MERMİ FIRLATMA (Namlu ucundan crosshair yönüne):
-        Vector3 spawnPos = aimOrigin + aimDirection * 0.5f;
+        // 3. NORMAL MERMİ FIRLATMA (Namlu ucundan tam hedef noktasına düz yön):
+        Vector3 spawnPos = aimOrigin + aimDirection * 0.42f;
         if (cam != null)
         {
-            spawnPos += cam.transform.right * 0.18f - cam.transform.up * 0.12f;
+            spawnPos += cam.transform.right * 0.15f - cam.transform.up * 0.1f;
         }
+
+        Vector3 shootDir = (targetPoint - spawnPos).normalized;
 
         GameObject bullet = GameObject.CreatePrimitive(PrimitiveType.Sphere);
         bullet.name = "MandarinBullet";
@@ -128,7 +163,7 @@ public class Map10PlayerShooter : MonoBehaviour
         }
 
         Map10MandarinBullet bulletScript = bullet.AddComponent<Map10MandarinBullet>();
-        bulletScript.Launch(aimDirection);
+        bulletScript.Launch(shootDir);
     }
 
     private void SpawnInstantSplash(Vector3 pos)

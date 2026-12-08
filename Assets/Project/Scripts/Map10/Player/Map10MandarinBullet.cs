@@ -2,7 +2,7 @@ using UnityEngine;
 
 public class Map10MandarinBullet : MonoBehaviour
 {
-    [SerializeField] private float speed = 14f;
+    [SerializeField] private float speed = 22f;
     [SerializeField] private float lifetime = 4f;
     [SerializeField] private int damage = 1;
 
@@ -19,17 +19,17 @@ public class Map10MandarinBullet : MonoBehaviour
 
         rb.useGravity = true;
         rb.mass = 0.3f;
-        rb.collisionDetectionMode = CollisionDetectionMode.Continuous;
+        rb.collisionDetectionMode = CollisionDetectionMode.ContinuousDynamic;
 
-        // Hafif yukarı eğim vererek gerçekçi meyve atışı hissi
-        Vector3 launchDir = (direction.normalized + Vector3.up * 0.15f).normalized;
+        // Nişan alınan yöne düz fırlat (yerçekimi mesafe arttıkça doğal olarak aşağı düşürür)
+        Vector3 launchDir = direction.sqrMagnitude > 0.0001f ? direction.normalized : transform.forward;
         rb.linearVelocity = launchDir * speed;
 
         // Kendi etrafında tatlı dönme
         rb.angularVelocity = Random.insideUnitSphere * 15f;
 
         // Başlangıç noktasında hemen düşman var mı kontrol et (yakın mesafe güvenliği)
-        Collider[] overlaps = Physics.OverlapSphere(transform.position, 0.4f);
+        Collider[] overlaps = Physics.OverlapSphere(transform.position, 0.45f);
         foreach (Collider col in overlaps)
         {
             if (col.gameObject != gameObject && !col.CompareTag("Player"))
@@ -55,6 +55,12 @@ public class Map10MandarinBullet : MonoBehaviour
     {
         // Oyuncuya veya diğer mermilere çarpmasın
         if (other.CompareTag("Player") || other.GetComponent<Map10MandarinBullet>() != null)
+            return;
+
+        // Ağaç toplama trigger'ı gibi düşman/kapı olmayan görünmez trigger'lara takılmasın
+        if (other.isTrigger &&
+            other.GetComponentInParent<Map10Enemy>() == null &&
+            other.GetComponent<M10Door>() == null)
             return;
 
         HandleHit(other.gameObject);

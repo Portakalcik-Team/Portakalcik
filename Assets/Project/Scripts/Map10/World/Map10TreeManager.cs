@@ -7,6 +7,9 @@ public class Map10TreeManager : MonoBehaviour
 {
     private static string lastSyncedMapText = "";
 
+    [Header("Ağaç Salınım Controller")]
+    [SerializeField] private RuntimeAnimatorController treeSwayController;
+
     void Awake()
     {
         Transform tv = transform.Find("TreeVisuals");
@@ -98,9 +101,27 @@ public class Map10TreeManager : MonoBehaviour
         AttachTrees();
     }
 
+    private static RuntimeAnimatorController ResolveTreeSwayController()
+    {
+        Map10TreeManager mgr = FindFirstObjectByType<Map10TreeManager>();
+        if (mgr != null && mgr.treeSwayController != null)
+        {
+            return mgr.treeSwayController;
+        }
+
+#if UNITY_EDITOR
+        return UnityEditor.AssetDatabase.LoadAssetAtPath<RuntimeAnimatorController>(
+            "Assets/Project/Art/M10_Anim/M10_Agac.controller"
+        );
+#else
+        return null;
+#endif
+    }
+
     public static void AttachTrees()
     {
         GameObject[] allObjects = FindObjectsByType<GameObject>(FindObjectsSortMode.None);
+        RuntimeAnimatorController swayCtrl = ResolveTreeSwayController();
 
         foreach (GameObject obj in allObjects)
         {
@@ -108,8 +129,21 @@ public class Map10TreeManager : MonoBehaviour
 
             string name = obj.name.ToLower();
 
-            // Manager veya player objelerini kesinlikle atla
-            if (name.Contains("manager") || name.Contains("player") || name.Contains("generator"))
+            // Görsel alt parçalarına yanlışlıkla eklenmiş Map10Tree varsa temizle
+            if (name == "treevisuals" || name == "salinim" || name == "trunk" ||
+                name.StartsWith("leaves_") || name.StartsWith("mandarin_"))
+            {
+                Map10Tree stray = obj.GetComponent<Map10Tree>();
+                if (stray != null)
+                {
+                    if (Application.isPlaying) Destroy(stray);
+                    else DestroyImmediate(stray);
+                }
+                continue;
+            }
+
+            // Manager, player veya spawner pad objelerini kesinlikle atla
+            if (name.Contains("manager") || name.Contains("player") || name.Contains("generator") || name.Contains("pad"))
                 continue;
 
             // Ağaç adlandırmalarına uyuyor mu?
@@ -133,9 +167,14 @@ public class Map10TreeManager : MonoBehaviour
 
             if (isTree)
             {
-                if (obj.GetComponent<Map10Tree>() == null)
+                Map10Tree tree = obj.GetComponent<Map10Tree>();
+                if (tree == null)
                 {
-                    obj.AddComponent<Map10Tree>();
+                    tree = obj.AddComponent<Map10Tree>();
+                }
+                if (tree != null && swayCtrl != null)
+                {
+                    tree.SetSwayController(swayCtrl);
                 }
             }
         }

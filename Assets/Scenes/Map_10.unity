@@ -60569,6 +60569,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5951957fa07bffe44a90903f2b3f6544, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Map10TreeManager
+  treeSwayController: {fileID: 9100000, guid: e57420dfd871421c92bac6050650a527, type: 2}
 --- !u!4 &621096102
 Transform:
   m_ObjectHideFlags: 0
@@ -76935,7 +76936,7 @@ MonoBehaviour:
   roundLength: 90
   scoreText: {fileID: 211641370}
   timeText: {fileID: 1234737930}
-  gameOver: {fileID: 0}
+  gameOver: {fileID: 2116177530}
 --- !u!4 &790359330
 Transform:
   m_ObjectHideFlags: 0
@@ -201266,6 +201267,9 @@ MonoBehaviour:
   maxPitch: 75
   showWeapon: 1
   gunOffset: {x: 0.24, y: -0.22, z: 0.48}
+  showLeftHandMandarin: 1
+  leftHandMandarinOffset: {x: -0.24, y: -0.22, z: 0.46}
+  heldMandarinController: {fileID: 9100000, guid: ce54fcc9e0e345ae8477a78017e6de8e, type: 2}
 --- !u!114 &2108082588
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -202307,6 +202311,7 @@ GameObject:
   - component: {fileID: 2116177527}
   - component: {fileID: 2116177529}
   - component: {fileID: 2116177528}
+  - component: {fileID: 2116177530}
   m_Layer: 5
   m_Name: GameOverPanel
   m_TagString: Untagged
@@ -202373,6 +202378,19 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2116177526}
   m_CullTransparentMesh: 1
+--- !u!114 &2116177530
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2116177526}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 54cb3ff67de26e0468ea4532984ddd00, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::M10GameOver
+  resultText: {fileID: 869029555}
 --- !u!1 &2117007825
 GameObject:
   m_ObjectHideFlags: 0

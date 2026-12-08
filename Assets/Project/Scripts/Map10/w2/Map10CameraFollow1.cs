@@ -15,9 +15,12 @@ public class Map10CameraFollow : MonoBehaviour
     [SerializeField] private float minPitch = -75f;
     [SerializeField] private float maxPitch = 75f;
 
-    [Header("Eldeki Silah Ayarları")]
+    [Header("Eldeki Silah ve Mandalina Ayarları")]
     [SerializeField] private bool showWeapon = true;
     [SerializeField] private Vector3 gunOffset = new Vector3(0.24f, -0.22f, 0.48f);
+    [SerializeField] private bool showLeftHandMandarin = true;
+    [SerializeField] private Vector3 leftHandMandarinOffset = new Vector3(-0.24f, -0.22f, 0.46f);
+    [SerializeField] private RuntimeAnimatorController heldMandarinController;
 
     private float pitch = 0f;
     private float yaw = 0f;
@@ -28,6 +31,8 @@ public class Map10CameraFollow : MonoBehaviour
     private Transform gunContainer;
     private Transform gunBarrel;
     private Transform gunAmmoDisplay;
+    private Transform leftHandMandarinRoot;
+    private Map10PlayerCarry playerCarry;
     private float recoilAmount = 0f;
     private float bobTimer = 0f;
 
@@ -47,6 +52,7 @@ public class Map10CameraFollow : MonoBehaviour
         if (target != null)
         {
             yaw = target.eulerAngles.y;
+            playerCarry = target.GetComponent<Map10PlayerCarry>();
         }
 
         // Duvarların uzakta kaybolmaması ve ufkun gözükmemesi için görüş mesafesini artır
@@ -60,11 +66,47 @@ public class Map10CameraFollow : MonoBehaviour
         Cursor.lockState = CursorLockMode.Locked;
         Cursor.visible = false;
 
-        // Eldeki silahı oluştur
+        // Eldeki silahı ve mandalinayı oluştur
         if (showWeapon)
         {
             BuildFPSWeapon();
         }
+        if (showLeftHandMandarin)
+        {
+            BuildLeftHandMandarin();
+        }
+    }
+
+    private RuntimeAnimatorController ResolveHeldMandarinController()
+    {
+        if (heldMandarinController != null) return heldMandarinController;
+
+#if UNITY_EDITOR
+        heldMandarinController = UnityEditor.AssetDatabase.LoadAssetAtPath<RuntimeAnimatorController>(
+            "Assets/Project/Art/M10_Anim/M10_Mandalina.controller"
+        );
+#endif
+        return heldMandarinController;
+    }
+
+    private Transform CreateSalinimChild(Transform parent)
+    {
+        GameObject salinimObj = new GameObject("Salinim");
+        Transform salinim = salinimObj.transform;
+        salinim.SetParent(parent);
+        salinim.localPosition = Vector3.zero;
+        salinim.localRotation = Quaternion.identity;
+        salinim.localScale = Vector3.one;
+
+        Animator anim = salinimObj.AddComponent<Animator>();
+        anim.applyRootMotion = false;
+        RuntimeAnimatorController ctrl = ResolveHeldMandarinController();
+        if (ctrl != null)
+        {
+            anim.runtimeAnimatorController = ctrl;
+        }
+
+        return salinim;
     }
 
     public void Shake(float duration = 1.2f, float magnitude = 0.4f)
@@ -93,17 +135,21 @@ public class Map10CameraFollow : MonoBehaviour
         gunContainer.localPosition = gunOffset;
         gunContainer.localRotation = Quaternion.Euler(0f, -5f, 0f);
 
+        // Salınım animasyonu için ara boş obje (FPSGunContainer'ın konumu/tepmesi bozulmasın)
+        Transform salinim = CreateSalinimChild(gunContainer);
+
         Shader shader = Shader.Find("Universal Render Pipeline/Lit");
         if (shader == null) shader = Shader.Find("Standard");
 
         Material metalMat = new Material(shader) { color = new Color(0.25f, 0.28f, 0.32f) }; // Silah gövdesi
         Material orangeMat = new Material(shader) { color = new Color(1f, 0.5f, 0f) };        // Turuncu mandalina detayları
+        Material leafMat = new Material(shader) { color = new Color(0.2f, 0.78f, 0.25f) };    // Yeşil mandalina yaprağı
         Material gripMat = new Material(shader) { color = new Color(0.18f, 0.12f, 0.08f) };    // Kabza kahverengisi
 
         // 1. Silah Gövdesi (Body)
         GameObject body = GameObject.CreatePrimitive(PrimitiveType.Cube);
         body.name = "GunBody";
-        body.transform.SetParent(gunContainer);
+        body.transform.SetParent(salinim);
         body.transform.localPosition = new Vector3(0f, 0f, 0f);
         body.transform.localScale = new Vector3(0.08f, 0.1f, 0.28f);
         StripCollider(body);
@@ -113,7 +159,7 @@ public class Map10CameraFollow : MonoBehaviour
         GameObject barrel = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
         barrel.name = "GunBarrel";
         gunBarrel = barrel.transform;
-        gunBarrel.SetParent(gunContainer);
+        gunBarrel.SetParent(salinim);
         gunBarrel.localPosition = new Vector3(0f, 0.02f, 0.16f);
         gunBarrel.localScale = new Vector3(0.065f, 0.1f, 0.065f);
         gunBarrel.localRotation = Quaternion.Euler(90f, 0f, 0f);
@@ -124,21 +170,85 @@ public class Map10CameraFollow : MonoBehaviour
         GameObject chamber = GameObject.CreatePrimitive(PrimitiveType.Sphere);
         chamber.name = "AmmoChamber";
         gunAmmoDisplay = chamber.transform;
-        gunAmmoDisplay.SetParent(gunContainer);
+        gunAmmoDisplay.SetParent(salinim);
         gunAmmoDisplay.localPosition = new Vector3(0f, 0.07f, -0.02f);
-        gunAmmoDisplay.localScale = new Vector3(0.065f, 0.065f, 0.065f);
+        gunAmmoDisplay.localScale = new Vector3(0.075f, 0.068f, 0.075f);
         StripCollider(chamber);
         chamber.GetComponent<Renderer>().material = orangeMat;
+
+        GameObject chamberLeaf = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+        chamberLeaf.name = "AmmoLeaf";
+        chamberLeaf.transform.SetParent(gunAmmoDisplay);
+        chamberLeaf.transform.localPosition = new Vector3(0.12f, 0.5f, 0f);
+        chamberLeaf.transform.localScale = new Vector3(0.38f, 0.16f, 0.22f);
+        chamberLeaf.transform.localRotation = Quaternion.Euler(15f, 25f, 15f);
+        StripCollider(chamberLeaf);
+        chamberLeaf.GetComponent<Renderer>().material = leafMat;
 
         // 4. Kabza (Grip)
         GameObject grip = GameObject.CreatePrimitive(PrimitiveType.Cube);
         grip.name = "GunGrip";
-        grip.transform.SetParent(gunContainer);
+        grip.transform.SetParent(salinim);
         grip.transform.localPosition = new Vector3(0f, -0.09f, -0.05f);
         grip.transform.localScale = new Vector3(0.065f, 0.12f, 0.07f);
         grip.transform.localRotation = Quaternion.Euler(20f, 0f, 0f);
         StripCollider(grip);
         grip.GetComponent<Renderer>().material = gripMat;
+    }
+
+    private void BuildLeftHandMandarin()
+    {
+        Transform old = transform.Find("El_Mandalina");
+        if (old != null) Destroy(old.gameObject);
+
+        GameObject root = new GameObject("El_Mandalina");
+        leftHandMandarinRoot = root.transform;
+        leftHandMandarinRoot.SetParent(transform);
+        leftHandMandarinRoot.localPosition = leftHandMandarinOffset;
+        leftHandMandarinRoot.localRotation = Quaternion.identity;
+        leftHandMandarinRoot.localScale = Vector3.one;
+
+        Transform salinim = CreateSalinimChild(leftHandMandarinRoot);
+
+        Shader shader = Shader.Find("Universal Render Pipeline/Lit");
+        if (shader == null) shader = Shader.Find("Standard");
+
+        Material orangeMat = new Material(shader) { color = new Color(1f, 0.52f, 0.04f) };
+        Material leafMat = new Material(shader) { color = new Color(0.2f, 0.78f, 0.25f) };
+
+        GameObject model = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+        model.name = "Model";
+        model.transform.SetParent(salinim);
+        model.transform.localPosition = Vector3.zero;
+        model.transform.localScale = new Vector3(0.11f, 0.095f, 0.11f);
+        StripCollider(model);
+        model.GetComponent<Renderer>().material = orangeMat;
+
+        GameObject leaf = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+        leaf.name = "Leaf";
+        leaf.transform.SetParent(model.transform);
+        leaf.transform.localPosition = new Vector3(0.12f, 0.52f, 0f);
+        leaf.transform.localScale = new Vector3(0.36f, 0.16f, 0.22f);
+        leaf.transform.localRotation = Quaternion.Euler(15f, 30f, 18f);
+        StripCollider(leaf);
+        leaf.GetComponent<Renderer>().material = leafMat;
+
+        UpdateLeftHandMandarinVisibility();
+    }
+
+    private void UpdateLeftHandMandarinVisibility()
+    {
+        if (leftHandMandarinRoot == null) return;
+        if (playerCarry == null && target != null)
+        {
+            playerCarry = target.GetComponent<Map10PlayerCarry>();
+        }
+
+        bool hasMandarin = playerCarry != null && playerCarry.MandarinCount > 0;
+        if (leftHandMandarinRoot.gameObject.activeSelf != hasMandarin)
+        {
+            leftHandMandarinRoot.gameObject.SetActive(hasMandarin);
+        }
     }
 
     private void StripCollider(GameObject obj)
@@ -184,8 +294,9 @@ public class Map10CameraFollow : MonoBehaviour
             }
         }
 
-        // Silah süzülmesi ve tepme (Bobbing & Recoil)
+        // Silah süzülmesi, tepme (Bobbing & Recoil) ve eldeki mandalina görünürlüğü
         UpdateWeaponAnimation();
+        UpdateLeftHandMandarinVisibility();
     }
 
     private void UpdateWeaponAnimation()
