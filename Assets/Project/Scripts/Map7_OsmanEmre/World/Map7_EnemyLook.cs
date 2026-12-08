@@ -81,7 +81,7 @@ public class Map7_EnemyLook : MonoBehaviour
     // ---------- Kamera sarsıntısı (W05: Impulse) ----------
     private float nextShakeTime = 0f;
 
-    // Düşman oyuncuya değince kamera kısa bir süre sarsılır (her saniyede en fazla bir kez).
+    // Düşman oyuncuya değince kamera kısa bir süre sarsılır ve oyuncu irkilir (W09: Hit trigger).
     void OnTriggerEnter(Collider other)
     {
         if (deathTimer >= 0f) return;                 // ölen düşman sarsmaz
@@ -89,6 +89,9 @@ public class Map7_EnemyLook : MonoBehaviour
         if (Time.time < nextShakeTime) return;
         nextShakeTime = Time.time + 1f;
         Map7_CameraShake.Shake(0.5f);
+
+        Map7_PlayerAnimator pa = other.GetComponentInParent<Map7_PlayerAnimator>();
+        if (pa != null) pa.Hit();
     }
     // ---------- Hasar (Meyve Kepçesi) ----------
     [Header("Hasar")]

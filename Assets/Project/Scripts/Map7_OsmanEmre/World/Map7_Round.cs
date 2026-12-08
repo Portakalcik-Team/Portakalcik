@@ -17,6 +17,7 @@ public class Map7_Round : MonoBehaviour
     private int score;        // bu turdaki puan
     private float timeLeft;   // bitişe kalan saniye
     private bool over;        // tur bitince true olur
+    private float scorePop;   // W09 Stretch: puan gelince ScoreText hafifçe büyüyüp küçülür
 
     public int Score() { return score; }
     public bool IsOver() { return over; }
@@ -35,6 +36,14 @@ public class Map7_Round : MonoBehaviour
         // Geri say, ama sıfırın altına inme
         timeLeft -= Time.deltaTime;
         if (timeLeft < 0f) timeLeft = 0f;
+
+        if (scorePop > 0f)
+        {
+            scorePop = Mathf.Max(0f, scorePop - Time.deltaTime * 4f);
+            if (scoreText != null)
+                scoreText.transform.localScale = Vector3.one * (1f + Mathf.Sin(scorePop * Mathf.PI) * 0.22f);
+        }
+
         ShowHud();
 
         if (timeLeft <= 0f) EndRound("Süre doldu!");
@@ -45,6 +54,7 @@ public class Map7_Round : MonoBehaviour
     {
         if (over) return;
         score += points;
+        scorePop = 1f;
     }
 
     // Süre dolduğunda veya oyuncu çıkışa (Map7_ExitZone) ulaştığında çağrılır

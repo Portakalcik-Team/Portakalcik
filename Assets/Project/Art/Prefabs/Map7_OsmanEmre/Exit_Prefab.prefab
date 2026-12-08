@@ -319,6 +319,7 @@ GameObject:
   - component: {fileID: 4411064706502003621}
   - component: {fileID: 1778677948790603134}
   - component: {fileID: -1241619594820152247}
+  - component: {fileID: 3314718449662016579}
   m_Layer: 0
   m_Name: Exit_Prefab
   m_TagString: Untagged
@@ -447,6 +448,19 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Map7_PlayerTrigger
   message: Level complete!
   removeAfter: 0
+--- !u!114 &3314718449662016579
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2545509090214042363}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c9e3a5b71d4f4023ae8a6c4d2f1b3953, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Map7_ExitZone
+  round: {fileID: 0}
 --- !u!1 &2624988842437327373
 GameObject:
   m_ObjectHideFlags: 0

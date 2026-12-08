@@ -22,6 +22,9 @@ public class Map7_FruitLauncher : MonoBehaviour
     private float charge = 0f;      // 0..1
     private float kick = 0f;        // atış anındaki ileri savrulma animasyonu
     private float emptyTimer = 0f;
+    private float walkBobPhase = 0f;
+    private float jumpPulse = 0f;   // W09: zıplama anında First Person kepçe tepkisi
+    private Rigidbody playerRb;
 
     private Transform handModel, viewModel;
     private Transform handFruit, viewFruit;
@@ -29,9 +32,15 @@ public class Map7_FruitLauncher : MonoBehaviour
     private Vector3 handBasePos, viewBasePos;
     private Quaternion handBaseRot, viewBaseRot;
 
+    public void OnJump()
+    {
+        jumpPulse = 1f;
+    }
+
     void Start()
     {
         bag = GetComponent<Map7_FruitBag>();
+        playerRb = GetComponent<Rigidbody>();
         BuildHandModel();
     }
 
@@ -55,6 +64,7 @@ public class Map7_FruitLauncher : MonoBehaviour
         UpdateModels();
 
         if (kick > 0f) kick = Mathf.Max(0f, kick - Time.deltaTime * 4f);
+        if (jumpPulse > 0f) jumpPulse = Mathf.Max(0f, jumpPulse - Time.deltaTime * 3f);
         if (emptyTimer > 0f) emptyTimer -= Time.deltaTime;
     }
 
@@ -246,8 +256,31 @@ public class Map7_FruitLauncher : MonoBehaviour
         }
         if (viewModel != null)
         {
-            viewModel.localPosition = viewBasePos + pullOffset;
-            viewModel.localRotation = viewBaseRot * Quaternion.Euler(tilt, 0f, 0f);
+            // W09 First Person hissi: dururken nefes alma, yürürken salınma, zıplarken esneme
+            float speed = 0f;
+            if (playerRb != null)
+            {
+                Vector3 v = playerRb.linearVelocity;
+                v.y = 0f;
+                speed = v.magnitude;
+            }
+            Vector3 motionOffset = Vector3.zero;
+            float roll = 0f;
+            if (speed > 0.5f)
+            {
+                walkBobPhase += Time.deltaTime * (5f + speed * 1.3f);
+                motionOffset = new Vector3(Mathf.Cos(walkBobPhase * 0.5f) * 0.018f, Mathf.Abs(Mathf.Sin(walkBobPhase)) * 0.022f - 0.01f, 0f);
+                roll = Mathf.Cos(walkBobPhase * 0.5f) * 3.5f;
+            }
+            else
+            {
+                motionOffset = new Vector3(0f, Mathf.Sin(Time.time * 2.4f) * 0.008f, 0f);
+            }
+            if (jumpPulse > 0f)
+                motionOffset.y += Mathf.Sin(jumpPulse * Mathf.PI) * 0.045f;
+
+            viewModel.localPosition = viewBasePos + pullOffset + motionOffset;
+            viewModel.localRotation = viewBaseRot * Quaternion.Euler(tilt - jumpPulse * 12f, 0f, roll);
         }
     }
 

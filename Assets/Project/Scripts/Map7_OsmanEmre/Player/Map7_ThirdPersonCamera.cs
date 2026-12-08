@@ -1,11 +1,13 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.Rendering;
 using Unity.Cinemachine;
 
 // Map 7 kamera kontrolcüsü (Cinemachine ile, sadece First Person + çıkışta sinematik CM_Overview).
-// - Normal oynanışta CM_FirstPerson aktiftir; mouse bakışı sürer.
-// - Labirentin sonundaki OverviewZone içine girildiğinde CM_Overview (öncelik 20) devreye girer ve çıkışı yukarıdan gösterir.
-// - Oyun bittiğinde (Time.timeScale == 0) imleç serbest kalır, kamera dönmez ve tıklama imleci tekrar kilitlemez.
+// - Normal oynanışta CM_FirstPerson aktiftir; mouse bakışı sürer (labirent yukarıdan görünmez).
+// - Labirentin sonundaki OverviewZone içine girildiğinde CM_Overview (öncelik 20) devreye girer.
+// - W09: Main Camera First Person çizerken gövde ShadowsOnly olur (kendi kafamızın içini görmeyiz),
+//   ancak Scene View'da (Freeze-Frame Test) ve CM_Overview'da kaşifin tüm gövde animasyonları görünür!
 public class Map7_ThirdPersonCamera : MonoBehaviour
 {
     [Header("First person (CM_FirstPerson)")]
@@ -25,10 +27,10 @@ public class Map7_ThirdPersonCamera : MonoBehaviour
 
     private const string RigName = "Map7_CameraRig";
 
+    private Camera mainCam;
     private Transform target;            // oyuncu
     private Transform eyePoint;          // oyuncunun gözü
     private Renderer[] bodyRenderers;
-    private bool lastBodyHidden;
 
     private CinemachineBrain brain;
     private CinemachineCamera cmFirst, cmOverview;
@@ -36,12 +38,56 @@ public class Map7_ThirdPersonCamera : MonoBehaviour
 
     void Awake()
     {
+        mainCam = GetComponent<Camera>();
         EnsureRig();
+    }
+
+    void OnEnable()
+    {
+        RenderPipelineManager.beginCameraRendering += OnBeginCameraRendering;
+        RenderPipelineManager.endCameraRendering += OnEndCameraRendering;
+    }
+
+    void OnDisable()
+    {
+        RenderPipelineManager.beginCameraRendering -= OnBeginCameraRendering;
+        RenderPipelineManager.endCameraRendering -= OnEndCameraRendering;
+        SetBodyShadowsOnly(false);
+        SetCursorLocked(false);
     }
 
     void Start()
     {
         SetCursorLocked(lockCursor);
+    }
+
+    // ---------- Kamera bazlı gövde görünürlüğü (Scene View'da görünür, FP Game View'da ShadowsOnly) ----------
+
+    void OnBeginCameraRendering(ScriptableRenderContext ctx, Camera cam)
+    {
+        if (cam == mainCam && IsFirstPerson)
+            SetBodyShadowsOnly(true);
+    }
+
+    void OnEndCameraRendering(ScriptableRenderContext ctx, Camera cam)
+    {
+        if (cam == mainCam)
+            SetBodyShadowsOnly(false);
+    }
+
+    void SetBodyShadowsOnly(bool shadowsOnly)
+    {
+        if (target == null) return;
+        if (bodyRenderers == null || bodyRenderers.Length == 0)
+        {
+            Transform vis = target.Find("Visual");
+            if (vis != null) bodyRenderers = vis.GetComponentsInChildren<Renderer>(true);
+        }
+        if (bodyRenderers == null) return;
+
+        ShadowCastingMode mode = shadowsOnly ? ShadowCastingMode.ShadowsOnly : ShadowCastingMode.On;
+        foreach (Renderer r in bodyRenderers)
+            if (r != null) r.shadowCastingMode = mode;
     }
 
     // ---------- Rig kurulumu ----------
@@ -154,16 +200,11 @@ public class Map7_ThirdPersonCamera : MonoBehaviour
             GameObject p = GameObject.FindGameObjectWithTag("Player");
             if (p == null) return;
             target = p.transform;
+            bodyRenderers = null;
             eyePoint = FindOrCreateChild(target, "Map7_EyePoint", new Vector3(0f, eyeHeight, 0f));
 
             if (cmFirst != null) cmFirst.Follow = eyePoint;
-            ApplyBodyVisibility(true, true);
         }
-
-        // Overview kamerası açıldığında karakter gövdesi görünsün, First Person'da gizlensin
-        bool hideBody = IsFirstPerson;
-        if (hideBody != lastBodyHidden)
-            ApplyBodyVisibility(hideBody, false);
 
         // Mouse ile kamerayı döndür (sadece imleç kilitliyken)
         if (Mouse.current != null && Cursor.lockState == CursorLockMode.Locked)
@@ -182,25 +223,6 @@ public class Map7_ThirdPersonCamera : MonoBehaviour
         }
     }
 
-    // First person'da gövde görünmez ama gölgesi kalır; sinematik tepe kamerasında gövde görünür
-    void ApplyBodyVisibility(bool hideBody, bool force)
-    {
-        if (target == null) return;
-        if (!force && hideBody == lastBodyHidden) return;
-        lastBodyHidden = hideBody;
-
-        if (bodyRenderers == null || bodyRenderers.Length == 0)
-            bodyRenderers = target.GetComponentsInChildren<Renderer>(true);
-
-        foreach (Renderer r in bodyRenderers)
-        {
-            if (r == null) continue;
-            r.shadowCastingMode = hideBody
-                ? UnityEngine.Rendering.ShadowCastingMode.ShadowsOnly
-                : UnityEngine.Rendering.ShadowCastingMode.On;
-        }
-    }
-
     static Transform FindOrCreateChild(Transform parent, string childName, Vector3 localPos)
     {
         Transform c = parent.Find(childName);
@@ -211,11 +233,6 @@ public class Map7_ThirdPersonCamera : MonoBehaviour
         }
         c.localPosition = localPos;
         return c;
-    }
-
-    void OnDisable()
-    {
-        SetCursorLocked(false);
     }
 
     static void SetCursorLocked(bool locked)

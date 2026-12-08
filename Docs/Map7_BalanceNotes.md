@@ -1,4 +1,4 @@
-# Map 7 - Balance Notes (W06 & W07)
+# Map 7 - Balance & Feel Notes (W06, W07 & W09)
 
 ## Sayılar (Assets/Project/Data/Map7)
 | Veri dosyası | Puan | Yük (yavaşlatma) | Yeniden yetişme |
@@ -27,6 +27,25 @@ Normal meyve: az puan ama güvenli ve hızlı.
 |---|---|---|---|
 | | | | |
 | | | | |
+
+---
+
+## Feel Notes & Freeze-Frame Test — W09 (Animasyonlar)
+
+### Klipler ve Oyuncuya Anlattıkları
+- **Pivot (`Player/Visual` -> `0, -1, 0`):** Fizik kök `Player` objesindedir (`Apply Root Motion` kapalı); tüm görsel parçalar ayak tabanı pivotlu `Visual` altındadır. Böylece karakter esnerken veya eğilirken ayakları zemine gömülmez.
+- **`Map7_Player_Idle.anim` (Loop, Speed 1):** Dururken `Scale Y` `1.00 -> 1.05 -> 1.00` aralığında yumuşakça nefes alır -> *"Karakter canlı ve komut bekliyor."*
+- **`Map7_Player_Walk.anim` (Loop, Speed 2, `MoveSpeed > 0.5`, `Has Exit Time` kapalı):** Gövde ayak tabanından sağa-sola `±6°` salınır, kollar ve bacaklar zıt yönlü adım atar -> *"Karakter zeminde ilerliyor."*
+- **`Map7_Player_Jump.anim` (Tek seferlik, Speed 3, `Any State -> Jump` trigger):** Kalkışta ince-uzun esneme (`0.8, 1.25, 0.8`), ardından basılma (`1.15, 0.85, 1.15`) ve normale dönüş (`1, 1, 1`) -> *"Yerden sıçradı ve toplandı."*
+- **`Map7_Player_Hit.anim` (Seçmeli 4. klip, Speed 2.5, `Any State -> Hit` trigger):** Düşman temas ettiğinde kamera sarsıntısıyla birlikte gövde `-18°` geriye irkilir ve basılıp toparlanır -> *"Tehlikeye çarptım!"*
+- **`Map7_GameOver_Show.anim` (`Update Mode: Unscaled Time`, Speed 2):** Tur bittiğinde `Time.timeScale = 0` olsa bile `CanvasGroup.Alpha` (`0 -> 1`) ve `Scale` (`0.8 -> 1.0`) ile 0.5 saniyede yumuşakça büyüyerek açılır -> *"Tur kapandı, sonuç ekranda."*
+- **First Person & Scene View Uyumu:** Labirentin yukarıdan görünmemesi için kamera First Person'dır (sağ alttaki Meyve Kepçesi nefes alma, yürüme ve zıplama tepkisi verir); aynı anda Scene View'da (ve çıkış bölgesindeki `CM_Overview` kamerasında) kaşifin tüm gövde animasyonları tam görünürdür.
+
+### Freeze-Frame Test Tablosu (doldurulacak)
+| Oyuncu | Durma anı (Pause 1) | Yürüme anı (Pause 2) | Zıplama anı (Pause 3) | 3'te 3 doğru bildi mi? / Büyütülen poz |
+|---|---|---|---|---|
+| | | | | |
+| | | | | |
 
 Sonuç / değiştirdiğim tek sayı:
 -

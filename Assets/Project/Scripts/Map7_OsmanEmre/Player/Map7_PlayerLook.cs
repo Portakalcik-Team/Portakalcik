@@ -2,13 +2,15 @@ using UnityEngine;
 
 // Map 7 oyuncusunu labirent temasına uygun bir "Labirent Kaşifi" olarak kurar:
 // turuncu ceket, kaşif şapkası, sırt çantası (içinde meyve), elinde fener.
-// Düz capsule görünümünü gizler. Collider, Rigidbody ve hareket scriptlerine dokunmaz.
+// W09: Visual alt objesinin pivotu tam ayak tabanındadır (0, -1, 0); böylece nefes alma,
+// paytak yürüme ve zıplama (stretch & squash) animasyonları ayakları zemine gömmeden çalışır.
 public class Map7_PlayerLook : MonoBehaviour
 {
     private Transform visual;
     private Transform legL, legR, armL, armR;
     private Light lantern;
     private Rigidbody rb;
+    private Animator visualAnimator;
     private float seed;
     private float walkPhase;
 
@@ -16,26 +18,46 @@ public class Map7_PlayerLook : MonoBehaviour
     {
         seed = Random.value * 10f;
         rb = GetComponent<Rigidbody>();
-        if (transform.Find("Visual") == null) Build();
+
+        // Visual yoksa veya eski merkez pivotlu (0,0,0) halindeyse ayak pivotlu (0,-1,0) olarak yeniden kur
+        Transform existing = transform.Find("Visual");
+        if (existing == null || existing.localPosition.y > -0.5f) Build();
         else CacheParts();
     }
 
-    // Editör aracı (Map7_BakeEnemies) bunu çağırarak kaşifi prefab'a gerçek alt objeler olarak kaydeder.
+    // Editör aracı bunu çağırarak kaşifi prefab'a gerçek alt objeler olarak kaydeder.
     [ContextMenu("Build Visual")]
     public void Build()
     {
+        RuntimeAnimatorController savedController = null;
         Transform old = transform.Find("Visual");
-        if (old != null) DestroyObj(old.gameObject);
+        if (old != null)
+        {
+            Animator oldAnim = old.GetComponent<Animator>();
+            if (oldAnim != null) savedController = oldAnim.runtimeAnimatorController;
+            DestroyObj(old.gameObject);
+        }
 
         // Eski capsule görünümünü gizle (collider kalır)
         foreach (Renderer r in GetComponentsInChildren<Renderer>())
             r.enabled = false;
 
+        // W09 (Slayt 12 & 14): Visual pivotu tam ayak tabanında (0, -1, 0)
         GameObject v = new GameObject("Visual");
         visual = v.transform;
         visual.SetParent(transform, false);
+        visual.localPosition = new Vector3(0f, -1f, 0f);
+        visual.localRotation = Quaternion.identity;
         Vector3 s = transform.lossyScale;
         visual.localScale = new Vector3(1f / s.x, 1f / s.y, 1f / s.z);
+
+        if (savedController != null)
+        {
+            Animator a = v.AddComponent<Animator>();
+            a.runtimeAnimatorController = savedController;
+            a.applyRootMotion = false;
+            a.cullingMode = AnimatorCullingMode.AlwaysAnimate;
+        }
 
         Color jacket = new Color(1f, 0.5f, 0.1f);       // portakal turuncusu ceket
         Color pants = new Color(0.25f, 0.28f, 0.38f);
@@ -46,26 +68,26 @@ public class Map7_PlayerLook : MonoBehaviour
         Color eye = new Color(0.1f, 0.1f, 0.12f);
         Color glow = new Color(1f, 0.85f, 0.4f);
 
-        // Gövde ve baş (origin = capsule merkezi; boy -1..+1)
-        Part(PrimitiveType.Capsule, "Torso", new Vector3(0f, -0.05f, 0f), new Vector3(0.62f, 0.4f, 0.5f), jacket, visual);
-        Part(PrimitiveType.Cube, "Belt", new Vector3(0f, -0.33f, 0f), new Vector3(0.64f, 0.08f, 0.52f), leather, visual);
-        Part(PrimitiveType.Sphere, "Head", new Vector3(0f, 0.52f, 0f), new Vector3(0.48f, 0.5f, 0.48f), skin, visual);
-        Part(PrimitiveType.Sphere, "EyeL", new Vector3(-0.11f, 0.56f, 0.21f), new Vector3(0.07f, 0.09f, 0.07f), eye, visual);
-        Part(PrimitiveType.Sphere, "EyeR", new Vector3(0.11f, 0.56f, 0.21f), new Vector3(0.07f, 0.09f, 0.07f), eye, visual);
+        // Gövde ve baş (Visual ayak tabanında olduğu için tüm Y değerleri +1 yukarıdadır: boy 0..2)
+        Part(PrimitiveType.Capsule, "Torso", new Vector3(0f, 0.95f, 0f), new Vector3(0.62f, 0.4f, 0.5f), jacket, visual);
+        Part(PrimitiveType.Cube, "Belt", new Vector3(0f, 0.67f, 0f), new Vector3(0.64f, 0.08f, 0.52f), leather, visual);
+        Part(PrimitiveType.Sphere, "Head", new Vector3(0f, 1.52f, 0f), new Vector3(0.48f, 0.5f, 0.48f), skin, visual);
+        Part(PrimitiveType.Sphere, "EyeL", new Vector3(-0.11f, 1.56f, 0.21f), new Vector3(0.07f, 0.09f, 0.07f), eye, visual);
+        Part(PrimitiveType.Sphere, "EyeR", new Vector3(0.11f, 1.56f, 0.21f), new Vector3(0.07f, 0.09f, 0.07f), eye, visual);
         // Kaşif şapkası
-        Part(PrimitiveType.Sphere, "HatTop", new Vector3(0f, 0.68f, 0f), new Vector3(0.52f, 0.3f, 0.52f), hat, visual);
-        Part(PrimitiveType.Cylinder, "HatBrim", new Vector3(0f, 0.62f, 0f), new Vector3(0.82f, 0.015f, 0.82f), hat * 0.9f, visual);
+        Part(PrimitiveType.Sphere, "HatTop", new Vector3(0f, 1.68f, 0f), new Vector3(0.52f, 0.3f, 0.52f), hat, visual);
+        Part(PrimitiveType.Cylinder, "HatBrim", new Vector3(0f, 1.62f, 0f), new Vector3(0.82f, 0.015f, 0.82f), hat * 0.9f, visual);
         // Atkı
-        Part(PrimitiveType.Cylinder, "Scarf", new Vector3(0f, 0.27f, 0f), new Vector3(0.42f, 0.05f, 0.42f), new Color(0.85f, 0.2f, 0.15f), visual);
+        Part(PrimitiveType.Cylinder, "Scarf", new Vector3(0f, 1.27f, 0f), new Vector3(0.42f, 0.05f, 0.42f), new Color(0.85f, 0.2f, 0.15f), visual);
 
         // Sırt çantası: içinden bir portakal görünür
-        Part(PrimitiveType.Cube, "Backpack", new Vector3(0f, 0f, -0.36f), new Vector3(0.5f, 0.55f, 0.25f), leather, visual);
-        Part(PrimitiveType.Cube, "BackpackFlap", new Vector3(0f, 0.22f, -0.37f), new Vector3(0.52f, 0.12f, 0.27f), leather * 0.8f, visual);
-        Part(PrimitiveType.Sphere, "BagFruit", new Vector3(0.1f, 0.34f, -0.36f), new Vector3(0.2f, 0.2f, 0.2f), jacket, visual);
+        Part(PrimitiveType.Cube, "Backpack", new Vector3(0f, 1.0f, -0.36f), new Vector3(0.5f, 0.55f, 0.25f), leather, visual);
+        Part(PrimitiveType.Cube, "BackpackFlap", new Vector3(0f, 1.22f, -0.37f), new Vector3(0.52f, 0.12f, 0.27f), leather * 0.8f, visual);
+        Part(PrimitiveType.Sphere, "BagFruit", new Vector3(0.1f, 1.34f, -0.36f), new Vector3(0.2f, 0.2f, 0.2f), jacket, visual);
 
-        // Bacaklar (pivot kalçada, yürüyüşte sallanır)
-        legL = Pivot("LegL", new Vector3(-0.16f, -0.38f, 0f));
-        legR = Pivot("LegR", new Vector3(0.16f, -0.38f, 0f));
+        // Bacaklar (pivot kalçada, yürüyüş klibinde sallanır)
+        legL = Pivot("LegL", new Vector3(-0.16f, 0.62f, 0f));
+        legR = Pivot("LegR", new Vector3(0.16f, 0.62f, 0f));
         foreach (Transform leg in new[] { legL, legR })
         {
             Part(PrimitiveType.Cylinder, "Leg", new Vector3(0f, -0.25f, 0f), new Vector3(0.22f, 0.25f, 0.22f), pants, leg);
@@ -73,8 +95,8 @@ public class Map7_PlayerLook : MonoBehaviour
         }
 
         // Kollar (pivot omuzda); sağ kol fenerli
-        armL = Pivot("ArmL", new Vector3(-0.42f, 0.18f, 0f));
-        armR = Pivot("ArmR", new Vector3(0.42f, 0.18f, 0f));
+        armL = Pivot("ArmL", new Vector3(-0.42f, 1.18f, 0f));
+        armR = Pivot("ArmR", new Vector3(0.42f, 1.18f, 0f));
         foreach (Transform arm in new[] { armL, armR })
         {
             Part(PrimitiveType.Capsule, "Arm", new Vector3(0f, -0.22f, 0f), new Vector3(0.16f, 0.22f, 0.16f), jacket, arm);
@@ -82,7 +104,7 @@ public class Map7_PlayerLook : MonoBehaviour
         }
 
         // Fener: labirentin karanlığında yolu aydınlatır
-        Transform lan = Pivot("Lantern", new Vector3(0.1f, -0.52f, 0.12f));
+        Transform lan = Pivot("Lantern", new Vector3(0.1f, 0.48f, 0.12f));
         lan.SetParent(armR, false);
         lan.localPosition = new Vector3(0f, -0.58f, 0.1f);
         Part(PrimitiveType.Cylinder, "LanternBody", Vector3.zero, new Vector3(0.14f, 0.1f, 0.14f), new Color(0.2f, 0.2f, 0.22f), lan);
@@ -100,6 +122,7 @@ public class Map7_PlayerLook : MonoBehaviour
     void CacheParts()
     {
         visual = transform.Find("Visual");
+        visualAnimator = visual != null ? visual.GetComponent<Animator>() : null;
         legL = FindPart("LegL"); legR = FindPart("LegR");
         armL = FindPart("ArmL"); armR = FindPart("ArmR");
         Transform lan = FindPart("Lantern");
@@ -116,7 +139,14 @@ public class Map7_PlayerLook : MonoBehaviour
 
     void Update()
     {
-        // Yürüme hızına göre bacak/kol sallanması
+        // Fener ışığı hafifçe titrer
+        if (lantern != null)
+            lantern.intensity = 2.2f + Mathf.Sin((Time.time + seed) * 9f) * 0.12f + Mathf.Sin((Time.time + seed) * 23f) * 0.08f;
+
+        // W09 (Slayt 7: "One object, one mover"): Visual üzerinde Animator Controller aktifse hareketi klipler yapar
+        if (visualAnimator != null && visualAnimator.runtimeAnimatorController != null) return;
+
+        // Yedek: Animator henüz kurulmadıysa kodla kol/bacak sallaması
         float speed = 0f;
         if (rb != null)
         {
@@ -130,11 +160,7 @@ public class Map7_PlayerLook : MonoBehaviour
         if (legL != null) legL.localRotation = Quaternion.Euler(swing, 0f, 0f);
         if (legR != null) legR.localRotation = Quaternion.Euler(-swing, 0f, 0f);
         if (armL != null) armL.localRotation = Quaternion.Euler(-swing * 0.8f, 0f, 0f);
-        if (armR != null) armR.localRotation = Quaternion.Euler(swing * 0.4f, 0f, 0f);   // fener kolu az sallanır
-
-        // Fener hafifçe titrer
-        if (lantern != null)
-            lantern.intensity = 2.2f + Mathf.Sin((Time.time + seed) * 9f) * 0.12f + Mathf.Sin((Time.time + seed) * 23f) * 0.08f;
+        if (armR != null) armR.localRotation = Quaternion.Euler(swing * 0.4f, 0f, 0f);
     }
 
     // ---------- Yardımcılar ----------
