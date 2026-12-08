@@ -127,6 +127,38 @@ Kurulum: **Map0 → Hafta 7 HUD ve Oyun Sonunu Kur**, sonra kaydet. TMP Essentia
 |---|---|---|
 | | | |
 
+## 9. hafta: Animasyon (Visual, Animator, oyun sonu belirmesi)
+
+Kurulum: **Map0 → Hafta 9 Animasyonu Kur**, sonra kaydet. Menüyü tekrar çalıştırmak sorun çıkarmaz, eski Visual silinip yeniden kurulur.
+
+- **Root + Visual:** `Map0_Week1_Oyuncu` kök olarak kaldı (Rigidbody, Collider, scriptler). Kökün Mesh Renderer'ı ve Mesh Filter'ı kaldırıldı. Altında `Visual` boş nesne var, `0, -1, 0` konumunda, yani pivot ayaklarda. Gövde (`Body`, kapsül, collider'ı yok) ve `Map0_Week4_Burun` Visual'ın altında. `Map0_Week3_TasimaNoktasi` kökte kaldı, kargo sallanmıyor.
+- **Klipler (`Assets/Project/Art/Map0_Animations`):** `Map0_Courier_Idle` (nefes, Scale Y 1.05), `Map0_Courier_Walk` (±6° yan yatma), `Map0_Courier_Jump` (0.8 × 1.25 uzama → 1.15 × 0.85 basılma, döngü kapalı), `Map0_Courier_CarryWalk` (seçtiğimiz ek klip: taşırken basık, öne eğik, ağır sallanma).
+- **Animator (`Map0_Courier.controller`, Visual'da, Apply Root Motion kapalı):** parametreler `MoveSpeed` (float), `Jump` (trigger), `Carrying` (bool). Idle ↔ Walk/CarryWalk `MoveSpeed` 0.5 eşiğiyle, Has Exit Time kapalı, 0.1 s geçiş. Any State → Jump anında, Jump → Idle klip bitince. Hızlar: Walk 2, CarryWalk 1.4, Jump 3 (⅓ s).
+- **Scriptler:** `Map0PlayerAnimator` (kökte) her karede yatay hızı `MoveSpeed`'e yazar. `Map0PlayerJump` itmeden hemen sonra `Jumped()` çağırır, `Map0PlayerCarry` kargo alınca ya da bırakılınca `SetCarrying()` çağırır.
+- **Oyun sonu:** `GameOverPanel`'e Canvas Group ve Animator (`Map0_GameOverPanel.controller`) eklendi. `Map0_GameOver_Show` paneli karartıyor, kartı 0.8'den büyütüyor (Speed 2, 0.5 s). **Update Mode: Unscaled Time**, `Time.timeScale = 0` olduğunda da oynuyor.
+- Round Length 90'da bırakıldı.
+
+### Feel notes
+
+| Animasyon | Oyuncuya söylediği |
+|---|---|
+| Idle: nefes (Y 1 → 1.05 → 1, 1 s) | "Canlıyım, seni bekliyorum." |
+| Walk: ±6° sallanma, saniyede 2 adım | "Yürüyorum." 14 m'lik kameradan 6° ancak okunuyor, daha azı fark edilmiyor. |
+| CarryWalk: basık, 8° öne eğik, ±9° ağır sallanma | "Yük taşıyorum, ağır." Kargo kökteki taşıma noktasında duruyor, gövde sallansa da kargo sallanmıyor. |
+| Jump: uzama → basılma → dinlenme, ⅓ s | "Kalktım… indim." Ağır kargoyla zıplama çok alçak (≈0.2 m) ama uzama aynı. Bu biraz abartılı, istersen ağır kargoda Jump hızını düşür. |
+| Oyun sonu: kararma + kart büyüyerek gelir | "Dünya durdu, tur bitti." |
+| Buzlu rampa | **Karar:** tuşa basmadan aşağı kayarken kurye yürümüyor, nefes alıyor. `Map0PlayerAnimator` tuşa basılmıyorsa `MoveSpeed`'i 0 yapıyor. Kayarken yürüse animasyon yalan söylemiş olurdu. |
+
+### Freeze-Frame testi
+
+Hiç oynamamış biri oynasın. Rastgele bir anda **Pause**'a bas ve sor: "Oyuncun şu an ne yapıyor?"
+
+| Deneme | Cevap (ayakta / yürüyor / taşıyor / zıplıyor) | Doğru mu? | Büyütülen poz |
+|---|---|---|---|
+| 1 | | | |
+| 2 | | | |
+| 3 | | | |
+
 ## Commit notu
 
 W01–W04 commitleri **geç** gönderildi.

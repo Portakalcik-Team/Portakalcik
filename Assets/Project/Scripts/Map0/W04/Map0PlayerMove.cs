@@ -66,4 +66,10 @@ public class Map0PlayerMove : MonoBehaviour
     {
         grip = value;
     }
+
+    // animasyon bunu sorar: oyuncu şu an tuşa basıyor mu?
+    public bool IsSteering()
+    {
+        return direction != Vector3.zero;
+    }
 }

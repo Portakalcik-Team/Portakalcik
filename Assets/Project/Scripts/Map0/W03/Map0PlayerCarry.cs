@@ -7,11 +7,13 @@ public class Map0PlayerCarry : MonoBehaviour
     private Map0Cargo carried; // null = eller boş
     private Rigidbody rb;      // oyuncunun gövdesi
     private float baseMass;    // eller boşken kütlesi
+    private Map0PlayerAnimator anim; // taşımayı gösterir
 
     void Start()
     {
         rb = GetComponent<Rigidbody>();
         baseMass = rb.mass;
+        anim = GetComponent<Map0PlayerAnimator>();
     }
 
     public bool IsCarrying()
@@ -30,6 +32,7 @@ public class Map0PlayerCarry : MonoBehaviour
         carried = cargo;
         cargo.PickUp(carryPoint);
         rb.mass = baseMass + cargo.Weight(); // ağır oyuncu
+        if (anim != null) anim.SetCarrying(true);
     }
 
     // tehlikeler bunu çağırır
@@ -40,6 +43,7 @@ public class Map0PlayerCarry : MonoBehaviour
         carried.Drop();
         carried = null;
         rb.mass = baseMass; // yine hafif
+        if (anim != null) anim.SetCarrying(false);
     }
 
     // teslim alanı bunu çağırır
@@ -48,6 +52,7 @@ public class Map0PlayerCarry : MonoBehaviour
         Map0Cargo cargo = carried;
         carried = null; // eller yine boş
         rb.mass = baseMass;
+        if (anim != null) anim.SetCarrying(false);
         return cargo;
     }
 }
