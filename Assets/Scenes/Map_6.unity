@@ -17043,7 +17043,7 @@ AudioSource:
   m_GameObject: {fileID: 1419848345}
   m_Enabled: 1
   serializedVersion: 4
-  OutputAudioMixerGroup: {fileID: 0}
+  OutputAudioMixerGroup: {fileID: 1209096517563784553, guid: c67be9ecb2dbb0d4898a02b97bcc8760, type: 2}
   m_audioClip: {fileID: 0}
   m_Resource: {fileID: 0}
   m_PlayOnAwake: 0
@@ -17083,7 +17083,7 @@ AudioSource:
   m_GameObject: {fileID: 1860000400}
   m_Enabled: 1
   serializedVersion: 4
-  OutputAudioMixerGroup: {fileID: 0}
+  OutputAudioMixerGroup: {fileID: 1209096517563784553, guid: c67be9ecb2dbb0d4898a02b97bcc8760, type: 2}
   m_audioClip: {fileID: 0}
   m_Resource: {fileID: 0}
   m_PlayOnAwake: 0
@@ -17123,7 +17123,7 @@ AudioSource:
   m_GameObject: {fileID: 1860002230}
   m_Enabled: 1
   serializedVersion: 4
-  OutputAudioMixerGroup: {fileID: 0}
+  OutputAudioMixerGroup: {fileID: 1209096517563784553, guid: c67be9ecb2dbb0d4898a02b97bcc8760, type: 2}
   m_audioClip: {fileID: 8300000, guid: 6a061007000700070007000000000006, type: 3}
   m_Resource: {fileID: 8300000, guid: 6a061007000700070007000000000006, type: 3}
   m_PlayOnAwake: 1
@@ -17182,7 +17182,7 @@ AudioSource:
   m_GameObject: {fileID: 1860004100}
   m_Enabled: 1
   serializedVersion: 4
-  OutputAudioMixerGroup: {fileID: 0}
+  OutputAudioMixerGroup: {fileID: 1757412936910838415, guid: c67be9ecb2dbb0d4898a02b97bcc8760, type: 2}
   m_audioClip: {fileID: 8300000, guid: 6a061007000700070007000000000004, type: 3}
   m_Resource: {fileID: 8300000, guid: 6a061007000700070007000000000004, type: 3}
   m_PlayOnAwake: 1
@@ -17222,7 +17222,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_Script: {fileID: 11500000, guid: 6a061001000100010001000000000012, type: 3}
   m_EditorClassIdentifier: Assembly-CSharp::Map6VolumeSettings
-  mixer: {fileID: 0}
+  mixer: {fileID: 24100000, guid: c67be9ecb2dbb0d4898a02b97bcc8760, type: 2}
   musicSlider: {fileID: 1860004203}
   sfxSlider: {fileID: 1860004303}
 --- !u!1 &1860004200
