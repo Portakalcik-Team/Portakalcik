@@ -953,8 +953,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 147012838}
-  - component: {fileID: 147012840}
-  - component: {fileID: 147012839}
+  - component: {fileID: 1860004002}
   m_Layer: 0
   m_Name: Visual
   m_TagString: Untagged
@@ -971,10 +970,12 @@ Transform:
   m_GameObject: {fileID: 147012837}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalPosition: {x: 0, y: -1, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
-  m_Children: []
+  m_Children:
+  - {fileID: 1860004001}
+  - {fileID: 1860000011}
   m_Father: {fileID: 1419848348}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!23 &147012839
@@ -983,7 +984,7 @@ MeshRenderer:
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 147012837}
+  m_GameObject: {fileID: 1860004000}
   m_Enabled: 1
   m_CastShadows: 1
   m_ReceiveShadows: 1
@@ -1032,7 +1033,7 @@ MeshFilter:
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 147012837}
+  m_GameObject: {fileID: 1860004000}
   m_Mesh: {fileID: 10208, guid: 0000000000000000e000000000000000, type: 0}
 --- !u!1 &182096910
 GameObject:
@@ -7851,6 +7852,8 @@ GameObject:
   - component: {fileID: 1860001001}
   - component: {fileID: 1860002001}
   - component: {fileID: 1860002002}
+  - component: {fileID: 1860004003}
+  - component: {fileID: 1860004020}
   m_Layer: 0
   m_Name: Player
   m_TagString: Player
@@ -7897,7 +7900,6 @@ Transform:
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 147012838}
-  - {fileID: 1860000011}
   - {fileID: 1860001003}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
@@ -7977,6 +7979,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Map6PlayerCarry
   carryPoint: {fileID: 709318715}
+  pickupSound: {fileID: 8300000, guid: 6a061007000700070007000000000005, type: 3}
 --- !u!1 &1429097902
 GameObject:
   m_ObjectHideFlags: 0
@@ -10728,6 +10731,7 @@ MonoBehaviour:
   groundLayers:
     serializedVersion: 2
     m_Bits: 8
+  jumpSound: {fileID: 8300000, guid: 6a061007000700070007000000000003, type: 3}
 --- !u!114 &1860000003
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -10763,7 +10767,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1419848345}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 9f47765c5fb547918aa6d4ef73017ebc, type: 3}
   m_Name: 
@@ -10802,11 +10806,11 @@ Transform:
   m_GameObject: {fileID: 1860000010}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0.5, z: 0.45}
+  m_LocalPosition: {x: 0, y: 1.7, z: 0.5}
   m_LocalScale: {x: 0.5, y: 0.2, z: 0.5}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 1419848348}
+  m_Father: {fileID: 147012838}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!23 &1860000012
 MeshRenderer:
@@ -10906,6 +10910,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Map6Hazard
   damage: 20
   shake: {fileID: 1860001053}
+  hitSound: {fileID: 8300000, guid: 6a061007000700070007000000000002, type: 3}
 --- !u!1 &1860000300
 GameObject:
   m_ObjectHideFlags: 0
@@ -11175,6 +11180,7 @@ GameObject:
   - component: {fileID: 1860000403}
   - component: {fileID: 1860000404}
   - component: {fileID: 1860000405}
+  - component: {fileID: 1860004021}
   m_Layer: 0
   m_Name: Map6DeliveryZone
   m_TagString: Untagged
@@ -11231,6 +11237,9 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Map6DeliveryZone
   round: {fileID: 1860002102}
+  deliverSound: {fileID: 8300000, guid: 6a061007000700070007000000000001, type: 3}
+  burstPrefab: {fileID: 1860003002, guid: 6a061004000400040004000000000004, type: 3}
+  popupPrefab: {fileID: 1860003104, guid: 6a061004000400040004000000000005, type: 3}
 --- !u!33 &1860000404
 MeshFilter:
   m_ObjectHideFlags: 0
@@ -12846,6 +12855,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Map6Hazard
   damage: 20
   shake: {fileID: 1860002012}
+  hitSound: {fileID: 8300000, guid: 6a061007000700070007000000000002, type: 3}
 --- !u!114 &1860002012
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -12940,6 +12950,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Map6Hazard
   damage: 25
   shake: {fileID: 1860002022}
+  hitSound: {fileID: 8300000, guid: 6a061007000700070007000000000002, type: 3}
 --- !u!114 &1860002022
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -13034,6 +13045,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Map6Hazard
   damage: 25
   shake: {fileID: 1860002032}
+  hitSound: {fileID: 8300000, guid: 6a061007000700070007000000000002, type: 3}
 --- !u!114 &1860002032
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -13128,6 +13140,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Map6Hazard
   damage: 25
   shake: {fileID: 1860002042}
+  hitSound: {fileID: 8300000, guid: 6a061007000700070007000000000002, type: 3}
 --- !u!114 &1860002042
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -13196,6 +13209,7 @@ MonoBehaviour:
   fruit: 0
   amount: 3
   visual: {fileID: 1860002051}
+  pickupSound: {fileID: 8300000, guid: 6a061007000700070007000000000005, type: 3}
 --- !u!1 &1860002051
 GameObject:
   m_ObjectHideFlags: 0
@@ -13330,6 +13344,7 @@ MonoBehaviour:
   fruit: 0
   amount: 3
   visual: {fileID: 1860002061}
+  pickupSound: {fileID: 8300000, guid: 6a061007000700070007000000000005, type: 3}
 --- !u!1 &1860002061
 GameObject:
   m_ObjectHideFlags: 0
@@ -13464,6 +13479,7 @@ MonoBehaviour:
   fruit: 0
   amount: 3
   visual: {fileID: 1860002071}
+  pickupSound: {fileID: 8300000, guid: 6a061007000700070007000000000005, type: 3}
 --- !u!1 &1860002071
 GameObject:
   m_ObjectHideFlags: 0
@@ -13598,6 +13614,7 @@ MonoBehaviour:
   fruit: 1
   amount: 5
   visual: {fileID: 1860002081}
+  pickupSound: {fileID: 8300000, guid: 6a061007000700070007000000000005, type: 3}
 --- !u!1 &1860002081
 GameObject:
   m_ObjectHideFlags: 0
@@ -14156,6 +14173,9 @@ GameObject:
   - component: {fileID: 1860002232}
   - component: {fileID: 1860002233}
   - component: {fileID: 1860002234}
+  - component: {fileID: 1860004010}
+  - component: {fileID: 1860004011}
+  - component: {fileID: 1860004022}
   m_Layer: 5
   m_Name: GameOverPanel
   m_TagString: Untagged
@@ -14175,6 +14195,8 @@ RectTransform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
+  - {fileID: 1860004201}
+  - {fileID: 1860004301}
   - {fileID: 1860002241}
   - {fileID: 1860002251}
   m_Father: {fileID: 1860002201}
@@ -16943,6 +16965,814 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 214f7357a122d334b9c62111fd09b0cd, type: 3}
+--- !u!1 &1860004000
+GameObject:
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1860004001}
+  - component: {fileID: 147012840}
+  - component: {fileID: 147012839}
+  m_Layer: 0
+  m_Name: Body
+  m_IsActive: 1
+--- !u!4 &1860004001
+Transform:
+  m_GameObject: {fileID: 1860004000}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 1, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_Children: []
+  m_Father: {fileID: 147012838}
+--- !u!95 &1860004002
+Animator:
+  serializedVersion: 7
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 147012837}
+  m_Enabled: 1
+  m_Avatar: {fileID: 0}
+  m_Controller: {fileID: 9100000, guid: 6a061008000800080008000000000004, type: 2}
+  m_CullingMode: 0
+  m_UpdateMode: 0
+  m_ApplyRootMotion: 0
+  m_LinearVelocityBlending: 0
+  m_StabilizeFeet: 0
+  m_AnimatePhysics: 0
+  m_WarningMessage: 
+  m_HasTransformHierarchy: 1
+  m_AllowConstantClipSamplingOptimization: 1
+  m_KeepAnimatorStateOnDisable: 0
+  m_WriteDefaultValuesOnDisable: 0
+--- !u!114 &1860004003
+MonoBehaviour:
+  m_GameObject: {fileID: 1419848345}
+  m_Enabled: 1
+  m_Script: {fileID: 11500000, guid: 6a061001000100010001000000000010, type: 3}
+  m_EditorClassIdentifier: Assembly-CSharp::Map6PlayerAnimator
+  animator: {fileID: 1860004002}
+--- !u!225 &1860004010
+CanvasGroup:
+  m_GameObject: {fileID: 1860002230}
+  m_Enabled: 1
+  m_Alpha: 1
+  m_Interactable: 1
+  m_BlocksRaycasts: 1
+  m_IgnoreParentGroups: 0
+--- !u!95 &1860004011
+Animator:
+  serializedVersion: 7
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 1860002230}
+  m_Enabled: 1
+  m_Avatar: {fileID: 0}
+  m_Controller: {fileID: 9100000, guid: 6a061008000800080008000000000006, type: 2}
+  m_CullingMode: 0
+  m_UpdateMode: 2
+  m_ApplyRootMotion: 0
+  m_LinearVelocityBlending: 0
+  m_StabilizeFeet: 0
+  m_AnimatePhysics: 0
+  m_WarningMessage: 
+  m_HasTransformHierarchy: 1
+  m_AllowConstantClipSamplingOptimization: 1
+  m_KeepAnimatorStateOnDisable: 0
+  m_WriteDefaultValuesOnDisable: 0
+--- !u!82 &1860004020
+AudioSource:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 1419848345}
+  m_Enabled: 1
+  serializedVersion: 4
+  OutputAudioMixerGroup: {fileID: 0}
+  m_audioClip: {fileID: 0}
+  m_Resource: {fileID: 0}
+  m_PlayOnAwake: 0
+  m_Volume: 1
+  m_Pitch: 1
+  Loop: 0
+  Mute: 0
+  Spatialize: 0
+  SpatializePostEffects: 0
+  Priority: 128
+  DopplerLevel: 1
+  MinDistance: 1
+  MaxDistance: 500
+  Pan2D: 0
+  rolloffMode: 0
+  BypassEffects: 0
+  BypassListenerEffects: 0
+  BypassReverbZones: 0
+  spatialBlendCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+--- !u!82 &1860004021
+AudioSource:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 1860000400}
+  m_Enabled: 1
+  serializedVersion: 4
+  OutputAudioMixerGroup: {fileID: 0}
+  m_audioClip: {fileID: 0}
+  m_Resource: {fileID: 0}
+  m_PlayOnAwake: 0
+  m_Volume: 1
+  m_Pitch: 1
+  Loop: 0
+  Mute: 0
+  Spatialize: 0
+  SpatializePostEffects: 0
+  Priority: 128
+  DopplerLevel: 1
+  MinDistance: 1
+  MaxDistance: 500
+  Pan2D: 0
+  rolloffMode: 0
+  BypassEffects: 0
+  BypassListenerEffects: 0
+  BypassReverbZones: 0
+  spatialBlendCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+--- !u!82 &1860004022
+AudioSource:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 1860002230}
+  m_Enabled: 1
+  serializedVersion: 4
+  OutputAudioMixerGroup: {fileID: 0}
+  m_audioClip: {fileID: 8300000, guid: 6a061007000700070007000000000006, type: 3}
+  m_Resource: {fileID: 8300000, guid: 6a061007000700070007000000000006, type: 3}
+  m_PlayOnAwake: 1
+  m_Volume: 1
+  m_Pitch: 1
+  Loop: 0
+  Mute: 0
+  Spatialize: 0
+  SpatializePostEffects: 0
+  Priority: 128
+  DopplerLevel: 1
+  MinDistance: 1
+  MaxDistance: 500
+  Pan2D: 0
+  rolloffMode: 0
+  BypassEffects: 0
+  BypassListenerEffects: 0
+  BypassReverbZones: 0
+  spatialBlendCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+--- !u!1 &1860004100
+GameObject:
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1860004101}
+  - component: {fileID: 1860004102}
+  - component: {fileID: 1860004103}
+  m_Layer: 0
+  m_Name: Audio
+  m_IsActive: 1
+--- !u!4 &1860004101
+Transform:
+  m_GameObject: {fileID: 1860004100}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_Children: []
+  m_Father: {fileID: 0}
+--- !u!82 &1860004102
+AudioSource:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 1860004100}
+  m_Enabled: 1
+  serializedVersion: 4
+  OutputAudioMixerGroup: {fileID: 0}
+  m_audioClip: {fileID: 8300000, guid: 6a061007000700070007000000000004, type: 3}
+  m_Resource: {fileID: 8300000, guid: 6a061007000700070007000000000004, type: 3}
+  m_PlayOnAwake: 1
+  m_Volume: 0.4
+  m_Pitch: 1
+  Loop: 1
+  Mute: 0
+  Spatialize: 0
+  SpatializePostEffects: 0
+  Priority: 128
+  DopplerLevel: 1
+  MinDistance: 1
+  MaxDistance: 500
+  Pan2D: 0
+  rolloffMode: 0
+  BypassEffects: 0
+  BypassListenerEffects: 0
+  BypassReverbZones: 0
+  spatialBlendCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+--- !u!114 &1860004103
+MonoBehaviour:
+  m_GameObject: {fileID: 1860004100}
+  m_Enabled: 1
+  m_Script: {fileID: 11500000, guid: 6a061001000100010001000000000012, type: 3}
+  m_EditorClassIdentifier: Assembly-CSharp::Map6VolumeSettings
+  mixer: {fileID: 0}
+  musicSlider: {fileID: 1860004203}
+  sfxSlider: {fileID: 1860004303}
+--- !u!1 &1860004200
+GameObject:
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1860004201}
+  - component: {fileID: 1860004203}
+  m_Layer: 5
+  m_Name: MusicSlider
+  m_IsActive: 1
+--- !u!224 &1860004201
+RectTransform:
+  m_GameObject: {fileID: 1860004200}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_Children:
+  - {fileID: 1860004205}
+  - {fileID: 1860004209}
+  - {fileID: 1860004215}
+  - {fileID: 1860004221}
+  m_Father: {fileID: 1860002231}
+  m_AnchorMin: {x: 0.5, y: 0.5}
+  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchoredPosition: {x: 100, y: -390}
+  m_SizeDelta: {x: 400, y: 20}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &1860004203
+MonoBehaviour:
+  m_GameObject: {fileID: 1860004200}
+  m_Enabled: 1
+  m_Script: {fileID: 11500000, guid: 67db9e8f0e2ae9c40bc1e2b64352a6b4, type: 3}
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Slider
+  m_Navigation:
+    m_Mode: 3
+  m_Transition: 1
+  m_Colors:
+    m_NormalColor: {r: 1, g: 1, b: 1, a: 1}
+    m_HighlightedColor: {r: 0.96, g: 0.96, b: 0.96, a: 1}
+    m_PressedColor: {r: 0.78, g: 0.78, b: 0.78, a: 1}
+    m_SelectedColor: {r: 0.96, g: 0.96, b: 0.96, a: 1}
+    m_DisabledColor: {r: 0.78, g: 0.78, b: 0.78, a: 0.5}
+    m_ColorMultiplier: 1
+    m_FadeDuration: 0.1
+  m_Interactable: 1
+  m_TargetGraphic: {fileID: 1860004219}
+  m_FillRect: {fileID: 1860004211}
+  m_HandleRect: {fileID: 1860004217}
+  m_Direction: 0
+  m_MinValue: 0
+  m_MaxValue: 1
+  m_WholeNumbers: 0
+  m_Value: 0.8
+  m_OnValueChanged:
+    m_PersistentCalls:
+      m_Calls:
+      - m_Target: {fileID: 1860004103}
+        m_TargetAssemblyTypeName: Map6VolumeSettings, Assembly-CSharp
+        m_MethodName: SetMusic
+        m_Mode: 0
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
+--- !u!1 &1860004204
+GameObject:
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1860004205}
+  - component: {fileID: 1860004206}
+  - component: {fileID: 1860004207}
+  m_Layer: 5
+  m_Name: Background
+  m_IsActive: 1
+--- !u!224 &1860004205
+RectTransform:
+  m_GameObject: {fileID: 1860004204}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_Children: []
+  m_Father: {fileID: 1860004201}
+  m_AnchorMin: {x: 0, y: 0.25}
+  m_AnchorMax: {x: 1, y: 0.75}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 0, y: 0}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!222 &1860004206
+CanvasRenderer:
+  m_GameObject: {fileID: 1860004204}
+--- !u!114 &1860004207
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 1860004204}
+  m_Enabled: 1
+  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
+  m_Color: {r: 0.3, g: 0.3, b: 0.3, a: 1}
+  m_RaycastTarget: 1
+  m_Maskable: 1
+  m_Sprite: {fileID: 0}
+  m_Type: 0
+  m_FillCenter: 1
+--- !u!1 &1860004208
+GameObject:
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1860004209}
+  m_Layer: 5
+  m_Name: Fill Area
+  m_IsActive: 1
+--- !u!224 &1860004209
+RectTransform:
+  m_GameObject: {fileID: 1860004208}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_Children:
+  - {fileID: 1860004211}
+  m_Father: {fileID: 1860004201}
+  m_AnchorMin: {x: 0, y: 0.25}
+  m_AnchorMax: {x: 1, y: 0.75}
+  m_AnchoredPosition: {x: -5, y: 0}
+  m_SizeDelta: {x: -20, y: 0}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!1 &1860004210
+GameObject:
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1860004211}
+  - component: {fileID: 1860004212}
+  - component: {fileID: 1860004213}
+  m_Layer: 5
+  m_Name: Fill
+  m_IsActive: 1
+--- !u!224 &1860004211
+RectTransform:
+  m_GameObject: {fileID: 1860004210}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_Children: []
+  m_Father: {fileID: 1860004209}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 0.8, y: 1}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 10, y: 0}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!222 &1860004212
+CanvasRenderer:
+  m_GameObject: {fileID: 1860004210}
+--- !u!114 &1860004213
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 1860004210}
+  m_Enabled: 1
+  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
+  m_Color: {r: 0.95, g: 0.72, b: 0.12, a: 1}
+  m_RaycastTarget: 1
+  m_Maskable: 1
+  m_Sprite: {fileID: 0}
+  m_Type: 0
+  m_FillCenter: 1
+--- !u!1 &1860004214
+GameObject:
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1860004215}
+  m_Layer: 5
+  m_Name: Handle Slide Area
+  m_IsActive: 1
+--- !u!224 &1860004215
+RectTransform:
+  m_GameObject: {fileID: 1860004214}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_Children:
+  - {fileID: 1860004217}
+  m_Father: {fileID: 1860004201}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 1, y: 1}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: -20, y: 0}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!1 &1860004216
+GameObject:
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1860004217}
+  - component: {fileID: 1860004218}
+  - component: {fileID: 1860004219}
+  m_Layer: 5
+  m_Name: Handle
+  m_IsActive: 1
+--- !u!224 &1860004217
+RectTransform:
+  m_GameObject: {fileID: 1860004216}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_Children: []
+  m_Father: {fileID: 1860004215}
+  m_AnchorMin: {x: 0.8, y: 0}
+  m_AnchorMax: {x: 0.8, y: 1}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 20, y: 0}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!222 &1860004218
+CanvasRenderer:
+  m_GameObject: {fileID: 1860004216}
+--- !u!114 &1860004219
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 1860004216}
+  m_Enabled: 1
+  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_RaycastTarget: 1
+  m_Maskable: 1
+  m_Sprite: {fileID: 0}
+  m_Type: 0
+  m_FillCenter: 1
+--- !u!1 &1860004220
+GameObject:
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1860004221}
+  - component: {fileID: 1860004222}
+  - component: {fileID: 1860004223}
+  m_Layer: 5
+  m_Name: Text (TMP)
+  m_IsActive: 1
+--- !u!224 &1860004221
+RectTransform:
+  m_GameObject: {fileID: 1860004220}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_Children: []
+  m_Father: {fileID: 1860004201}
+  m_AnchorMin: {x: 0.5, y: 0.5}
+  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchoredPosition: {x: -320, y: 0}
+  m_SizeDelta: {x: 220, y: 50}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!222 &1860004222
+CanvasRenderer:
+  m_GameObject: {fileID: 1860004220}
+--- !u!114 &1860004223
+MonoBehaviour:
+  m_GameObject: {fileID: 1860004220}
+  m_Enabled: 1
+  m_Script: {fileID: 11500000, guid: f4688fdb7df04437aeb418b961361dc5, type: 3}
+  m_EditorClassIdentifier: Unity.TextMeshPro::TMPro.TextMeshProUGUI
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_RaycastTarget: 0
+  m_text: "Music"
+  m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
+  m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
+  m_fontColor32:
+    serializedVersion: 2
+    rgba: 4294967295
+  m_fontColor: {r: 1, g: 1, b: 1, a: 1}
+  m_fontSize: 36
+  m_fontSizeBase: 36
+  m_HorizontalAlignment: 4
+  m_VerticalAlignment: 512
+  m_textAlignment: 65535
+--- !u!1 &1860004300
+GameObject:
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1860004301}
+  - component: {fileID: 1860004303}
+  m_Layer: 5
+  m_Name: SfxSlider
+  m_IsActive: 1
+--- !u!224 &1860004301
+RectTransform:
+  m_GameObject: {fileID: 1860004300}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_Children:
+  - {fileID: 1860004305}
+  - {fileID: 1860004309}
+  - {fileID: 1860004315}
+  - {fileID: 1860004321}
+  m_Father: {fileID: 1860002231}
+  m_AnchorMin: {x: 0.5, y: 0.5}
+  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchoredPosition: {x: 100, y: -470}
+  m_SizeDelta: {x: 400, y: 20}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &1860004303
+MonoBehaviour:
+  m_GameObject: {fileID: 1860004300}
+  m_Enabled: 1
+  m_Script: {fileID: 11500000, guid: 67db9e8f0e2ae9c40bc1e2b64352a6b4, type: 3}
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Slider
+  m_Navigation:
+    m_Mode: 3
+  m_Transition: 1
+  m_Colors:
+    m_NormalColor: {r: 1, g: 1, b: 1, a: 1}
+    m_HighlightedColor: {r: 0.96, g: 0.96, b: 0.96, a: 1}
+    m_PressedColor: {r: 0.78, g: 0.78, b: 0.78, a: 1}
+    m_SelectedColor: {r: 0.96, g: 0.96, b: 0.96, a: 1}
+    m_DisabledColor: {r: 0.78, g: 0.78, b: 0.78, a: 0.5}
+    m_ColorMultiplier: 1
+    m_FadeDuration: 0.1
+  m_Interactable: 1
+  m_TargetGraphic: {fileID: 1860004319}
+  m_FillRect: {fileID: 1860004311}
+  m_HandleRect: {fileID: 1860004317}
+  m_Direction: 0
+  m_MinValue: 0
+  m_MaxValue: 1
+  m_WholeNumbers: 0
+  m_Value: 0.8
+  m_OnValueChanged:
+    m_PersistentCalls:
+      m_Calls:
+      - m_Target: {fileID: 1860004103}
+        m_TargetAssemblyTypeName: Map6VolumeSettings, Assembly-CSharp
+        m_MethodName: SetSfx
+        m_Mode: 0
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
+--- !u!1 &1860004304
+GameObject:
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1860004305}
+  - component: {fileID: 1860004306}
+  - component: {fileID: 1860004307}
+  m_Layer: 5
+  m_Name: Background
+  m_IsActive: 1
+--- !u!224 &1860004305
+RectTransform:
+  m_GameObject: {fileID: 1860004304}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_Children: []
+  m_Father: {fileID: 1860004301}
+  m_AnchorMin: {x: 0, y: 0.25}
+  m_AnchorMax: {x: 1, y: 0.75}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 0, y: 0}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!222 &1860004306
+CanvasRenderer:
+  m_GameObject: {fileID: 1860004304}
+--- !u!114 &1860004307
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 1860004304}
+  m_Enabled: 1
+  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
+  m_Color: {r: 0.3, g: 0.3, b: 0.3, a: 1}
+  m_RaycastTarget: 1
+  m_Maskable: 1
+  m_Sprite: {fileID: 0}
+  m_Type: 0
+  m_FillCenter: 1
+--- !u!1 &1860004308
+GameObject:
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1860004309}
+  m_Layer: 5
+  m_Name: Fill Area
+  m_IsActive: 1
+--- !u!224 &1860004309
+RectTransform:
+  m_GameObject: {fileID: 1860004308}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_Children:
+  - {fileID: 1860004311}
+  m_Father: {fileID: 1860004301}
+  m_AnchorMin: {x: 0, y: 0.25}
+  m_AnchorMax: {x: 1, y: 0.75}
+  m_AnchoredPosition: {x: -5, y: 0}
+  m_SizeDelta: {x: -20, y: 0}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!1 &1860004310
+GameObject:
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1860004311}
+  - component: {fileID: 1860004312}
+  - component: {fileID: 1860004313}
+  m_Layer: 5
+  m_Name: Fill
+  m_IsActive: 1
+--- !u!224 &1860004311
+RectTransform:
+  m_GameObject: {fileID: 1860004310}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_Children: []
+  m_Father: {fileID: 1860004309}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 0.8, y: 1}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 10, y: 0}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!222 &1860004312
+CanvasRenderer:
+  m_GameObject: {fileID: 1860004310}
+--- !u!114 &1860004313
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 1860004310}
+  m_Enabled: 1
+  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
+  m_Color: {r: 0.95, g: 0.72, b: 0.12, a: 1}
+  m_RaycastTarget: 1
+  m_Maskable: 1
+  m_Sprite: {fileID: 0}
+  m_Type: 0
+  m_FillCenter: 1
+--- !u!1 &1860004314
+GameObject:
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1860004315}
+  m_Layer: 5
+  m_Name: Handle Slide Area
+  m_IsActive: 1
+--- !u!224 &1860004315
+RectTransform:
+  m_GameObject: {fileID: 1860004314}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_Children:
+  - {fileID: 1860004317}
+  m_Father: {fileID: 1860004301}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 1, y: 1}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: -20, y: 0}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!1 &1860004316
+GameObject:
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1860004317}
+  - component: {fileID: 1860004318}
+  - component: {fileID: 1860004319}
+  m_Layer: 5
+  m_Name: Handle
+  m_IsActive: 1
+--- !u!224 &1860004317
+RectTransform:
+  m_GameObject: {fileID: 1860004316}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_Children: []
+  m_Father: {fileID: 1860004315}
+  m_AnchorMin: {x: 0.8, y: 0}
+  m_AnchorMax: {x: 0.8, y: 1}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 20, y: 0}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!222 &1860004318
+CanvasRenderer:
+  m_GameObject: {fileID: 1860004316}
+--- !u!114 &1860004319
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 1860004316}
+  m_Enabled: 1
+  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_RaycastTarget: 1
+  m_Maskable: 1
+  m_Sprite: {fileID: 0}
+  m_Type: 0
+  m_FillCenter: 1
+--- !u!1 &1860004320
+GameObject:
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1860004321}
+  - component: {fileID: 1860004322}
+  - component: {fileID: 1860004323}
+  m_Layer: 5
+  m_Name: Text (TMP)
+  m_IsActive: 1
+--- !u!224 &1860004321
+RectTransform:
+  m_GameObject: {fileID: 1860004320}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_Children: []
+  m_Father: {fileID: 1860004301}
+  m_AnchorMin: {x: 0.5, y: 0.5}
+  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchoredPosition: {x: -320, y: 0}
+  m_SizeDelta: {x: 220, y: 50}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!222 &1860004322
+CanvasRenderer:
+  m_GameObject: {fileID: 1860004320}
+--- !u!114 &1860004323
+MonoBehaviour:
+  m_GameObject: {fileID: 1860004320}
+  m_Enabled: 1
+  m_Script: {fileID: 11500000, guid: f4688fdb7df04437aeb418b961361dc5, type: 3}
+  m_EditorClassIdentifier: Unity.TextMeshPro::TMPro.TextMeshProUGUI
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_RaycastTarget: 0
+  m_text: "Effects"
+  m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
+  m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
+  m_fontColor32:
+    serializedVersion: 2
+    rgba: 4294967295
+  m_fontColor: {r: 1, g: 1, b: 1, a: 1}
+  m_fontSize: 36
+  m_fontSizeBase: 36
+  m_HorizontalAlignment: 4
+  m_VerticalAlignment: 512
+  m_textAlignment: 65535
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
@@ -16972,3 +17802,4 @@ SceneRoots:
   - {fileID: 1860002101}
   - {fileID: 1860002201}
   - {fileID: 1860002301}
+  - {fileID: 1860004101}

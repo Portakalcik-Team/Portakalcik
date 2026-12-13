@@ -10,6 +10,9 @@ public class Map6Hazard : MonoBehaviour
     [Header("Kamera Sarsıntısı (Impulse) Özelliği")]
     [SerializeField] private CinemachineImpulseSource shake = null;
 
+    [Header("Çarpma Sesi Özelliği")]
+    [SerializeField] private AudioClip hitSound = null;
+
     void Start()
     {
         if (shake == null) shake = GetComponent<CinemachineImpulseSource>();
@@ -43,9 +46,16 @@ public class Map6Hazard : MonoBehaviour
             }
         }
 
-        if (hitSomething && shake != null)
+        if (hitSomething)
         {
-            shake.GenerateImpulse();
+            if (shake != null) shake.GenerateImpulse();
+
+            if (hitSound != null)
+            {
+                AudioSource voice = other.GetComponent<AudioSource>();
+                if (voice == null) voice = other.GetComponentInParent<AudioSource>();
+                if (voice != null) voice.PlayOneShot(hitSound);
+            }
         }
     }
 }

@@ -19,6 +19,9 @@ public class Map6CameraMode : MonoBehaviour
     [SerializeField] private Vector3 topDownCarryLocalPosition = new Vector3(0f, 1.6f, 0f);
     [SerializeField] private string toggleKeyPath = "<Keyboard>/c";
 
+    [Header("FPS Gövde Gizleme Özelliği")]
+    [SerializeField] private Transform visualRoot = null;
+
     private Map6PlayerMove playerMove;
     private Map6MouseLook mouseLook;
     private Map6PlayerVisuals playerVisuals;
@@ -30,6 +33,7 @@ public class Map6CameraMode : MonoBehaviour
         playerMove = GetComponent<Map6PlayerMove>();
         mouseLook = GetComponent<Map6MouseLook>();
         playerVisuals = GetComponent<Map6PlayerVisuals>();
+        if (visualRoot == null) visualRoot = transform.Find("Visual");
     }
 
     void Start()
@@ -91,9 +95,18 @@ public class Map6CameraMode : MonoBehaviour
             mouseLook.SetMouseLookEnabled(fps);
         }
 
-        if (playerVisuals != null)
+        if (playerVisuals != null && playerVisuals.enabled)
         {
             playerVisuals.SetHeadVisible(!fps);
+        }
+
+        if (visualRoot != null)
+        {
+            MeshRenderer[] renderers = visualRoot.GetComponentsInChildren<MeshRenderer>(true);
+            foreach (MeshRenderer r in renderers)
+            {
+                r.enabled = !fps;
+            }
         }
 
         if (carryPoint != null)

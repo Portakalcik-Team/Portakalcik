@@ -8,6 +8,9 @@ public class Map6FruitTree : MonoBehaviour
     [SerializeField] private int amount = 3;
     [SerializeField] private GameObject visual = null;
 
+    [Header("Meyve Toplama Sesi Özelliği")]
+    [SerializeField] private AudioClip pickupSound = null;
+
     private bool harvested = false;
 
     void OnTriggerEnter(Collider other)
@@ -20,6 +23,13 @@ public class Map6FruitTree : MonoBehaviour
 
         bag.Add(fruit, amount);
         harvested = true;
+
+        if (pickupSound != null)
+        {
+            AudioSource voice = other.GetComponent<AudioSource>();
+            if (voice == null) voice = other.GetComponentInParent<AudioSource>();
+            if (voice != null) voice.PlayOneShot(pickupSound);
+        }
 
         if (visual != null)
         {
