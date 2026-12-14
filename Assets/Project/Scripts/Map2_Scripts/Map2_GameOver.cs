@@ -6,9 +6,12 @@ public class Map2_GameOver : MonoBehaviour
 {
     // the big text in the middle of the panel
     [SerializeField] private TMP_Text resultText;
+    // reaching the exit and running out of time must not sound the same
+    [SerializeField] private AudioClip winSound;
+    [SerializeField] private AudioClip timeUpSound;
 
     // the Round calls this when the round ends
-    public void Show(string message, int score)
+    public void Show(string message, int score, bool won)
     {
         // the best score is kept on this computer - "Map2_best", so other maps keep their own
         int best = PlayerPrefs.GetInt("Map2_best", 0);
@@ -17,6 +20,11 @@ public class Map2_GameOver : MonoBehaviour
 
         resultText.text = message + "\nScore " + score + "\nBest " + best;
         gameObject.SetActive(true);   // the panel appears
+
+        // sound does not care about timeScale: it plays although the world stands still
+        AudioSource speaker = GetComponent<AudioSource>();
+        AudioClip jingle = won ? winSound : timeUpSound;
+        if (speaker != null && jingle != null) speaker.PlayOneShot(jingle);
 
         // first person locks the mouse - free it, or the button can't be clicked
         Cursor.lockState = CursorLockMode.None;

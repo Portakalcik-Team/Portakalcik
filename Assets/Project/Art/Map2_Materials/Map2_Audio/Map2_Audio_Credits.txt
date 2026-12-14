@@ -1,0 +1,28 @@
+Map 2 - sounds and where they come from
+=======================================
+Every file here is free to use. CC0 needs no credit; we name the authors anyway.
+
+Course sound pack (CIF417 Week 10, made for the course, free to use)
+  Map2_pickup.wav, Map2_deliver.wav, Map2_jump.wav, Map2_hit.wav, Map2_round_over.wav
+
+Kenney (www.kenney.nl) - CC0
+  Map2_win.ogg              jingles_STEEL02, https://opengameart.org/content/85-short-music-jingles
+  Map2_step_01 - 04.ogg     footstep00 - 03, https://opengameart.org/content/50-rpg-sound-effects
+  Map2_throw.ogg            cloth1, same pack
+  Map2_door.ogg             doorOpen_1, same pack
+
+AntumDeluge - CC0
+  Map2_bat_01 - 03.ogg      https://opengameart.org/content/bat-screeches
+
+rubberduck - CC0
+  Map2_beetle_01 - 03.ogg   bug_01 - 03, https://opengameart.org/content/80-cc0-creature-sfx
+  Map2_splat.ogg            spit_03, same pack
+  Map2_beetle_die.ogg       bug_04, same pack
+  Map2_bat_die.ogg          monster_02, same pack
+
+Wolfgang_ (recorded by Ted Kerr) - CC0
+  Map2_crickets.wav         https://opengameart.org/content/crickets-ambient-noise-loopable
+                            (changed: mono, louder, the end blended into the start)
+
+Paul Wortmann - CC0
+  Map2_music.ogg            https://opengameart.org/content/dark-cavern-ambient (track 002)

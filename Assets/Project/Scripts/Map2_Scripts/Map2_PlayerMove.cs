@@ -17,6 +17,8 @@ public class Map2_PlayerMove : MonoBehaviour
     // read by Map2_CameraFeel: FOV kick and strafe tilt
     public bool IsSprinting { get; private set; }
     public Vector2 MoveInput => input;
+    // read by Map2_Footsteps: no steps while we slide on ice
+    public bool HasGrip => grip >= 1f;
 
     void Start()
     {

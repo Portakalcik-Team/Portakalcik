@@ -214,6 +214,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e9eb69b24d735fe44b751044ae0318e7, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Map2_FruitPickup
+  round: {fileID: 0}
+  burstPrefab: {fileID: 6326113106377761895, guid: ff1cdab68081f494bb744c9261816e50, type: 3}
+  popupPrefab: {fileID: 4258526236853767904, guid: 97f462d2fb14b6c42a1909d4c394a6fa, type: 3}
 --- !u!114 &6214255917163924801
 MonoBehaviour:
   m_ObjectHideFlags: 0

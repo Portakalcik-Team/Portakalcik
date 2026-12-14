@@ -28,7 +28,7 @@ public class Map2_Round : MonoBehaviour
         if (timeLeft < 0f) timeLeft = 0f;
         ShowHud();
 
-        if (timeLeft <= 0f) EndRound("Time's up!");
+        if (timeLeft <= 0f) EndRound("Time's up!", false);
     }
 
     // the trees call this
@@ -45,15 +45,15 @@ public class Map2_Round : MonoBehaviour
         int bonus = Mathf.CeilToInt(timeLeft);
         score += bonus;
         ShowHud();
-        EndRound("Map 2 complete!\nTime bonus +" + bonus);
+        EndRound("Map 2 complete!\nTime bonus +" + bonus, true);
     }
 
     // time's up - or the exit ends the round
-    public void EndRound(string message)
+    public void EndRound(string message, bool won)
     {
         if (over) return;
         over = true;
-        gameOver.Show(message, score);   // first the end screen...
+        gameOver.Show(message, score, won);   // first the end screen...
         Time.timeScale = 0f;             // ...then stop the world (no panel = no frozen game)
     }
 

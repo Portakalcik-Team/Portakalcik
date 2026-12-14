@@ -4,6 +4,7 @@ using Unity.Cinemachine;
 public class Map2_MonsterHit : MonoBehaviour
 {
     [SerializeField] private int damage = 5;
+    [SerializeField] private AudioClip hitSound;
     private CinemachineImpulseSource shake;   // null = no shake
 
     void Start()
@@ -23,5 +24,8 @@ public class Map2_MonsterHit : MonoBehaviour
         // ...and the hand flinches (the collider may sit on a child, so look upwards too)
         Map2_PlayerAnimator anim = other.GetComponentInParent<Map2_PlayerAnimator>();
         if (anim != null) anim.Hit();
+        // ...and we hear it, from the player's own speaker
+        AudioSource voice = other.GetComponentInParent<AudioSource>();
+        if (voice != null && hitSound != null) voice.PlayOneShot(hitSound);
     }
 }
