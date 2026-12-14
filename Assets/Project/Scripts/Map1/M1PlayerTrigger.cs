@@ -41,6 +41,7 @@ public class M1PlayerTrigger : MonoBehaviour
     float messageUntil, nextHurtTime, nextExitMsg, startTime, endTime;
     bool dead, won;
     M1PlayerAnimator anim;   // elin animasyonu (yoksa sorun değil)
+    M1PlayerSound snd;       // sesler (yoksa sorun değil)
 
     static readonly string[] FruitNames = { "Mandalina", "Portakal", "Limon" };
 
@@ -64,6 +65,7 @@ public class M1PlayerTrigger : MonoBehaviour
         Time.timeScale = 1f;
         startTime = Time.time;
         anim = GetComponent<M1PlayerAnimator>();
+        snd = GetComponent<M1PlayerSound>();
     }
 
     void Update()
@@ -110,6 +112,9 @@ public class M1PlayerTrigger : MonoBehaviour
         else                                        { type = 0; amount = mandalinaPerTree; }
 
         AddFruit(type, amount);
+        if (snd != null) snd.Pickup();              // toplama sesi
+        if (M1Feedback.Instance != null)            // ağacın üstünde yükselen +2
+            M1Feedback.Instance.Celebrate(tree.transform.position + Vector3.up * 2f, "+2", new Color(1f, 0.82f, 0.25f));
         Show(FruitName(type) + " toplandı! +" + amount);
         if (M1Round.Instance != null) M1Round.Instance.AddPoints(2);   // her ağaç +2 puan
         Darken(tree);                               // ağaç kalır, sadece soluk görünür
@@ -137,6 +142,7 @@ public class M1PlayerTrigger : MonoBehaviour
 
         hp = Mathf.Max(0, hp - dmg);
         if (anim != null) anim.Hit();   // el sarsılır
+        if (snd != null) snd.Hurt();    // hasar sesi
         if (hp <= 0)
         {
             dead = true;
@@ -161,6 +167,7 @@ public class M1PlayerTrigger : MonoBehaviour
         if (requireOrange) portakal--;
 
         won = true;
+        if (snd != null) snd.Win();     // çıkış sesi
         Stopped = true;
         endTime = Time.time;
         Cursor.lockState = CursorLockMode.None;
@@ -171,6 +178,8 @@ public class M1PlayerTrigger : MonoBehaviour
         {
             int bonus = 600 + Mathf.CeilToInt(M1Round.Instance.TimeLeft) * 3 + mandalina * 20 + portakal * 30;
             M1Round.Instance.AddPoints(bonus);
+            if (M1Feedback.Instance != null)   // çıkışta büyük kutlama
+                M1Feedback.Instance.Celebrate(transform.position + transform.forward * 1.5f + Vector3.up, "+" + bonus, new Color(1f, 0.82f, 0.25f));
             M1Round.Instance.EndRound("BOLUM TAMAM!");
             return;
         }
@@ -217,6 +226,8 @@ public class M1PlayerTrigger : MonoBehaviour
             line += (i == selectedFruit ? "[" : " ") + (i + 1) + " " + FruitNames[i] + ": " + counts[i] + (i == selectedFruit ? "]" : " ") + "   ";
         if (hud) line = "Can: " + hp + "     " + line;
         GUI.Label(new Rect(15, hud ? 95 : 38, 1200, 30), line, small);
+
+        GUI.Label(new Rect(15, Screen.height - 45, 700, 30), "V: kamera (1. / 3. şahıs)", small);
 
         // Nişangah
         if (!Stopped) GUI.Label(new Rect(Screen.width / 2f - 6f, Screen.height / 2f - 14f, 30, 30), "+", small);

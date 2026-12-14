@@ -12,6 +12,7 @@ public class M1PlayerJump : MonoBehaviour
     Collider col;
     bool jumpPressed;
     M1PlayerAnimator anim;         // elin animasyonu (yoksa sorun değil)
+    M1PlayerSound snd;             // sesler (yoksa sorun değil)
 
     void Awake()
     {
@@ -19,6 +20,7 @@ public class M1PlayerJump : MonoBehaviour
         col = GetComponent<Collider>();
         rb.useGravity = true;          // zıplayınca geri inebilsin
         anim = GetComponent<M1PlayerAnimator>();
+        snd = GetComponent<M1PlayerSound>();
     }
 
     void Update()
@@ -35,6 +37,7 @@ public class M1PlayerJump : MonoBehaviour
             Vector3 vel = rb.linearVelocity;
             rb.linearVelocity = new Vector3(vel.x, v, vel.z);
             if (anim != null) anim.Jumped();
+            if (snd != null) snd.Jump();
         }
         jumpPressed = false;
     }
