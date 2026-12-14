@@ -9,6 +9,7 @@ public class Map5Canavar : MonoBehaviour
     [SerializeField] private Transform player;        // bakacağı oyuncu
     [SerializeField] private float speed = 2.5f;      // saniyede kaç metre
     [SerializeField] private float pushForce = 10f;   // oyuncuyu ne kadar iter
+    [SerializeField] private AudioClip hitSound;      // W10: çarpınca çalacak ses (boş kalabilir)
 
     private Vector3 pointA;          // A noktası = başladığı yer
     private bool goingToB = true;
@@ -49,5 +50,9 @@ public class Map5Canavar : MonoBehaviour
 
         // W05: kameraya kısa bir sarsıntı gönder
         if (shake != null) shake.GenerateImpulse();
+
+        // W10: çarpma sesini oyuncunun hoparlörü çalar
+        AudioSource voice = other.GetComponent<AudioSource>();
+        if (voice != null && hitSound != null) voice.PlayOneShot(hitSound);
     }
 }

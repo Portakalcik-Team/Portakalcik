@@ -71,6 +71,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Map5PlayerTrigger
   message: "Ah!"
   removeAfter: 0
+  sound: {fileID: 8300000, guid: 9d73403f7bc1be740973d2a683b62b8f, type: 3}
 --- !u!1 &5800000000000000005
 GameObject:
   m_ObjectHideFlags: 0

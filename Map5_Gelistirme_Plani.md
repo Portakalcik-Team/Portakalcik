@@ -153,3 +153,32 @@ Oyun testi: (testi yapınca buraya yaz: skoru ve süreyi bir bakışta okudu mu,
 - Buz (`Map5_Week3_Buz`): tuşa basmadan kayarken de sallanıyor, çünkü `MoveSpeed` gerçek hızı ölçüyor. Karar: **doğru, böyle kalsın.** Oyuncu gerçekten hareket ediyor; sallanma "kayıyorum, dikkat" bilgisi veriyor. Buz kısa olduğu için uzun sürmüyor.
 - Ağır kargoyla zıplama küçük ama uzama aynı büyüklükte. Karar: **kalsın.** Ağır kargoyla zıplama ~0.5 m (hafifte ~0.8 m); uzama yine de "zıpladım" diyor, alçak zıplama da "ağırım" diyor. İkisi birlikte okunuyor.
 - Freeze-Frame testi: Animator kontrolü yapıldı (hız 3 → yürüme, 0 → durma, Jump → zıplama → durma, hepsi doğru). Hiç oynamamış biriyle Pause testi henüz yapılmadı: (sonucu buraya)
+
+## 10. hafta — Ses ve geri bildirim (W10)
+
+- Sesler: `Assets/Project/Audio/Map5/W10_Sounds` (6 wav). Oyuncunun ve teslim alanının kendi `Audio Source`'u var (2D, Play On Awake kapalı).
+- `Map5PlayerCarry` kargo alınca `pickup` çalar. `Map5PlayerTrigger` her nesnenin kendi `Sound` sesini oyuncunun hoparlöründen çalar (nesne silinse de ses kesilmesin diye).
+- `Map5DeliveryZone` teslimi kargonun olduğu yerde kutlar: `deliver` sesi + `Map5_Burst` (30 altın parçacık, kendini siler) + `Map5_Popup` ("+puan", 1 sn'de yükselip solar).
+- `Map5_Popup` yazısı beyaz ve siyah kenarlı (skor yazısıyla aynı malzeme); slayttaki koyu renk yerine bu seçildi, koyu duvar önünde ve gölgede de okunsun diye.
+- Müzik: `Map5_Week10_Audio` (`music_loop`, Loop, ses 0.4). Bitiş müziği: `GameOverPanel` üstünde `round_over`, panel açılınca kendiliğinden çalar (ses `timeScale = 0`'dan etkilenmez).
+- `Map5_GameMixer`: Master altında `Music` ve `SFX` grupları; `MusicVolume` ve `SfxVolume` koddan ayarlanır.
+- Bitiş ekranında iki slider (Müzik, Efektler). `Map5VolumeSettings` 0–1 değerini desibele çevirir ve saklar (`PlayerPrefs`: `Map5_music`, `Map5_sfx`).
+
+### Geri bildirim notları (Feedback notes)
+| Eylem | Oyunun cevabı |
+|---|---|
+| Kargo alma | Kısa "blip" |
+| Meyve toplama | Kısa "blip" |
+| Tehlikeye değme | "Hit" sesi (kargo düşerse kamera sarsıntısı da) |
+| Canavara çarpma | "Hit" sesi + geri itilme + kamera sarsıntısı (kargo varsa düşer) |
+| Teslim | Çan sesi + altın patlama + yükselen "+puan" |
+| Süre bitti / çıkış bulundu | Bitiş müziği + bitiş ekranı |
+| Tur boyunca | Döngüde çalan müzik |
+| Sesi fazla bulursa | Müzik ve Efektler slider'ları; ayar bir sonraki açılışta hatırlanır |
+
+Gözler kapalı testi:
+
+Ses kapalı testi:
+
+### Credits
+- W10_Sounds — ders için sentezlenmiş, serbest kullanım (kursun ses paketi)
