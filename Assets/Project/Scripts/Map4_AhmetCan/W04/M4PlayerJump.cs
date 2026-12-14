@@ -7,16 +7,21 @@ public class M4PlayerJump : MonoBehaviour                                   // O
     [SerializeField] private float jumpForce = 4f;                          // Zıplama itiş gücü; kütle arttıkça aynı güç daha az yükseltir
     // hangi katmanlar zemin sayılır: Ground seç!
     [SerializeField] private LayerMask groundLayers;                        // Zemin sayılacak katmanlar (Inspector'da Ground seçilir)
+    // yeni (W10): sık duyulur, o yüzden kısık
+    [SerializeField] private AudioClip jumpSound;                           // Zıplarken çalan ses (jump)
+    [SerializeField] private float jumpVolume = 0.5f;                       // 50. seferde de sinir bozmasın: yarım ses
 
     private Rigidbody rb;                                                   // Oyuncunun fizik bedeni
     private InputAction jumpAction;                                         // "Jump" tuş eylemi
     private M4PlayerAnimator anim;   // yeni (W09): zıplamayı gösterir      // Gövdeye "zıpladın" diyecek script
+    private AudioSource voice;       // yeni (W10): oyuncunun hoparlörü     // Aynı nesnedeki Audio Source; yoksa null
 
     void Start()                                                            // Oyun başlayınca bir kez çalışır
     {
         rb = GetComponent<Rigidbody>();                                     // Kendi Rigidbody bileşenini bul ve sakla
         jumpAction = InputSystem.actions.FindAction("Jump");                // Input ayarlarından "Jump" eylemini bul
         anim = GetComponent<M4PlayerAnimator>();                            // Aynı nesnedeki animasyon scripti; yoksa null
+        voice = GetComponent<AudioSource>();                                // Oyuncunun hoparlörünü bul
     }
 
     void Update()                                                           // Her karede çalışır
@@ -29,6 +34,7 @@ public class M4PlayerJump : MonoBehaviour                                   // O
         rb.AddForce(Vector3.up * jumpForce, ForceMode.Impulse);             // Yukarı yönde tek seferlik anlık itiş uygula
         // yeni (W09): gövde de bunu göstersin
         if (anim != null) anim.Jumped();                                    // Animasyon scripti varsa Jump tetiğini ateşle
+        if (voice != null) voice.PlayOneShot(jumpSound, jumpVolume);        // yeni (W10): kısa, yumuşak bir zıplama sesi
     }
 
     // ayağımızın altında Ground var mı?

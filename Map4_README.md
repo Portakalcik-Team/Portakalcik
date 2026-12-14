@@ -39,3 +39,40 @@ Sahne: `Assets/Scenes/Map_4.unity` · Scriptler: `Assets/Project/Scripts/Map4_Ah
 | 1 | | | | |
 | 2 | | | | |
 | 3 | | | | |
+
+## W10 — Ses ve Geri Bildirim
+
+**Kurulum:** Map_4 açıkken menüden **Tools → Map4 → Hafta 10 Ses ve Geri Bildirim Kur**, ardından **Ctrl+S**. Bu adımı tekrar çalıştırmak bir şeyi bozmaz. Prefablar zaten varsa onlara dokunmaz, yani elle yapılan ayarlar kalır.
+
+| Parça | Nerede | Ne yapar |
+|---|---|---|
+| Sesler | `Assets/Map4ACM/Audio/W10_Sounds/` | Ders paketindeki 6 wav dosyası (pickup, deliver, jump, hit, round_over, music_loop) |
+| `M4_GameMixer` | `Assets/Map4ACM/Audio/` | Master altında Music ve SFX grupları var. `MusicVolume` ve `SfxVolume` script'e açık. |
+| `Player` → Audio Source | sahne | Oyuncunun hoparlörü: 2D, Play On Awake kapalı, çıkışı SFX. Meyve blip'i, zıplama ve çarpma sesleri buradan çalar. |
+| `Exit` → Audio Source | sahne | Teslim zili buradan çalar. |
+| `Audio` | sahne | Müzik çalar (0.4 ses, Loop açık, çıkışı Music) ve `M4VolumeSettings` bu nesnede. |
+| `GameOverPanel` → Audio Source | sahne | `round_over` Play On Awake ile çalar. Panel açılınca jingle gelir, timeScale 0 sesi durdurmaz. |
+| `MusicSlider`, `SfxSlider` | GameOverPanel | Ses seviyesi `M4_music` / `M4_sfx` anahtarlarıyla PlayerPrefs'e kaydedilir. |
+| `M4Burst.prefab` | `Assets/Map4ACM/` | 30 altın parçacık bir anda çıkar. Stop Action Destroy olduğu için kendini siler. |
+| `M4Popup.prefab` + `M4Popup` | `Assets/Map4ACM/`, `W10/` | Dünyada duran 3D yazı: 1 s yükselir, solar ve silinir. Varsayılan rengi turuncu, kayıpta kırmızı. |
+
+**Birinci şahıs farkı:** Derste patlama ve "+3" kargonun yanında çıkıyor. Bizde yük kafada ve görünmüyor, bu yüzden ikisi de **gözün 3 m önünde** çıkıyor (`M4Popup.InFrontOfEyes`). Slayttaki hız 6 parçacıkları yüzümüze fırlatıyordu, 4'e düşürüldü.
+
+## Feedback notes
+
+| Oyuncu… | Cevap | Büyüklük |
+|---|---|---|
+| meyve alır | kısa `pickup` blip'i | küçük: birkaç saniyede bir olur |
+| zıplar | `jump`, yarım ses | en küçük: 50. seferde de rahatsız etmesin |
+| diken böceğine çarpar | `hit` + kamera sarsıntısı (W05) + yük düştüyse kırmızı "-3" | orta: kötü bir olay, ses ve görüntü birlikte |
+| çıkışta teslim eder | `deliver` zili + altın patlama + turuncu "+3" | büyük: oyunun amacı bu. Boş elle girince hiçbir şey olmaz. |
+| 90 saniye oynar | döngüdeki müzik | arka plan |
+| süre biter | `round_over` jingle'ı + bitiş ekranı | en büyük: dünya durur |
+| sesi fazla bulur | bitiş ekranında hatırlanan iki slider | — |
+
+### Gözler kapalı / ses kapalı testi (başka gruptan biriyle)
+
+| Test | Fark edilmeyen an | Değişiklik |
+|---|---|---|
+| Gözler kapalı ("aldım!", "teslim!", "bitti!") | | |
+| Ses kapalı (Game view → Mute Audio) | | |
