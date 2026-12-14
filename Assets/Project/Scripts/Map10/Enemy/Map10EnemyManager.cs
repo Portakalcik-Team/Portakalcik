@@ -4,6 +4,46 @@ using UnityEngine;
 [ExecuteAlways]
 public class Map10EnemyManager : MonoBehaviour
 {
+    [Header("Özel 3D Canavar Modeli")]
+    [SerializeField] private GameObject monsterModelPrefab;
+
+    private const string MonsterPrefabAssetPath = "Assets/Project/Art/Prefabs/Map10_Ygt/M10_MonsterModel.prefab";
+
+    public void SetMonsterModelPrefab(GameObject prefab)
+    {
+        monsterModelPrefab = prefab;
+    }
+
+    private static GameObject ResolveMonsterModelPrefab()
+    {
+        Map10EnemyManager mgr = FindAnyObjectByType<Map10EnemyManager>();
+        if (mgr != null && mgr.monsterModelPrefab != null)
+            return mgr.monsterModelPrefab;
+
+#if UNITY_EDITOR
+        GameObject editorPrefab = UnityEditor.AssetDatabase.LoadAssetAtPath<GameObject>(MonsterPrefabAssetPath);
+        if (editorPrefab != null)
+        {
+            if (mgr != null) mgr.monsterModelPrefab = editorPrefab;
+            return editorPrefab;
+        }
+#endif
+        return null;
+    }
+
+    private static bool IsInsideEnemyVisualHierarchy(Transform t)
+    {
+        Transform cur = t;
+        while (cur != null)
+        {
+            string n = cur.name;
+            if (n == "EnemyVisuals" || n == "CustomMonsterModel" || n == "ScalePivot" || n == "MeshRoot")
+                return true;
+            cur = cur.parent;
+        }
+        return false;
+    }
+
     void OnEnable()
     {
         EnsureMap();
@@ -37,11 +77,13 @@ public class Map10EnemyManager : MonoBehaviour
 
     public static void AttachEnemies()
     {
+        GameObject modelPrefab = ResolveMonsterModelPrefab();
         GameObject[] allObjects = FindObjectsByType<GameObject>(FindObjectsSortMode.None);
 
         foreach (GameObject obj in allObjects)
         {
             if (obj == null) continue;
+            if (IsInsideEnemyVisualHierarchy(obj.transform)) continue;
 
             string name = obj.name.ToLower();
 
@@ -76,6 +118,11 @@ public class Map10EnemyManager : MonoBehaviour
                 if (enemy == null)
                 {
                     enemy = obj.AddComponent<Map10Enemy>();
+                }
+
+                if (modelPrefab != null)
+                {
+                    enemy.SetMonsterModelPrefab(modelPrefab);
                 }
                 else
                 {

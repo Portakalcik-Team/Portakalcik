@@ -7,8 +7,17 @@ public class Map10TreeManager : MonoBehaviour
 {
     private static string lastSyncedMapText = "";
 
-    [Header("Ağaç Salınım Controller")]
+    [Header("Ağaç Salınım Controller ve Materyaller")]
     [SerializeField] private RuntimeAnimatorController treeSwayController;
+    [SerializeField] private GameObject treeModelPrefab;
+    [SerializeField] private Material treeTrunkMaterial;
+    [SerializeField] private Material treeLeavesMaterial;
+    [SerializeField] private Material treeFruitMaterial;
+
+    public void SetTreeModelPrefab(GameObject prefab)
+    {
+        if (prefab != null) treeModelPrefab = prefab;
+    }
 
     void Awake()
     {
@@ -70,7 +79,15 @@ public class Map10TreeManager : MonoBehaviour
         Transform walls = genMap != null ? genMap.transform.Find("Walls") : null;
         int wallCount = walls != null ? walls.childCount : 0;
 
-        bool needsRegen = force || (lastSyncedMapText != gen.mapText) || (genMap == null) || (wallCount < 200);
+        bool mapExists = genMap != null && wallCount >= 200;
+        bool textChanged = !string.IsNullOrEmpty(lastSyncedMapText) && lastSyncedMapText != gen.mapText;
+        bool needsRegen = force || !mapExists || textChanged;
+
+        if (!needsRegen)
+        {
+            lastSyncedMapText = gen.mapText;
+            return;
+        }
 
         if (needsRegen)
         {
@@ -118,10 +135,40 @@ public class Map10TreeManager : MonoBehaviour
 #endif
     }
 
+    private static GameObject ResolveTreeModelPrefab(Map10TreeManager mgr)
+    {
+        if (mgr != null && mgr.treeModelPrefab != null)
+        {
+            return mgr.treeModelPrefab;
+        }
+
+#if UNITY_EDITOR
+        return UnityEditor.AssetDatabase.LoadAssetAtPath<GameObject>(
+            "Assets/Project/Art/Prefabs/Map10_Ygt/M10_MandarinTreeModel.prefab"
+        );
+#else
+        return null;
+#endif
+    }
+
     public static void AttachTrees()
     {
         GameObject[] allObjects = FindObjectsByType<GameObject>(FindObjectsSortMode.None);
         RuntimeAnimatorController swayCtrl = ResolveTreeSwayController();
+        Map10TreeManager mgr = FindFirstObjectByType<Map10TreeManager>();
+        GameObject modelPrefab = ResolveTreeModelPrefab(mgr);
+        Material trunkMat = mgr != null ? mgr.treeTrunkMaterial : null;
+        Material leavesMat = mgr != null ? mgr.treeLeavesMaterial : null;
+        Material fruitMat = mgr != null ? mgr.treeFruitMaterial : null;
+
+#if UNITY_EDITOR
+        if (trunkMat == null)
+        {
+            trunkMat = UnityEditor.AssetDatabase.LoadAssetAtPath<Material>(
+                "Assets/Project/Art/Ygt_Materials/Agaclar1.mat"
+            );
+        }
+#endif
 
         foreach (GameObject obj in allObjects)
         {
@@ -129,9 +176,11 @@ public class Map10TreeManager : MonoBehaviour
 
             string name = obj.name.ToLower();
 
-            // Görsel alt parçalarına yanlışlıkla eklenmiş Map10Tree varsa temizle
-            if (name == "treevisuals" || name == "salinim" || name == "trunk" ||
-                name.StartsWith("leaves_") || name.StartsWith("mandarin_"))
+            // Görsel alt parçalarına veya 'Trees' konteynerine yanlışlıkla eklenmiş Map10Tree varsa temizle
+            if (name == "trees" || name == "treevisuals" || name == "salinim" || name == "trunk" ||
+                name == "customtreemodel" || name == "fruitcontainer" || name == "meshroot" ||
+                name == "scalepivot" || name == "leaf" ||
+                name.StartsWith("tree_small") || name.StartsWith("leaves_") || name.StartsWith("mandarin_"))
             {
                 Map10Tree stray = obj.GetComponent<Map10Tree>();
                 if (stray != null)
@@ -139,6 +188,40 @@ public class Map10TreeManager : MonoBehaviour
                     if (Application.isPlaying) Destroy(stray);
                     else DestroyImmediate(stray);
                 }
+                if (name == "trees")
+                {
+                    Transform straySal = obj.transform.Find("Salinim");
+                    if (straySal != null)
+                    {
+                        if (Application.isPlaying) Destroy(straySal.gameObject);
+                        else DestroyImmediate(straySal.gameObject);
+                    }
+                    Transform strayVis = obj.transform.Find("TreeVisuals");
+                    if (strayVis != null)
+                    {
+                        if (Application.isPlaying) Destroy(strayVis.gameObject);
+                        else DestroyImmediate(strayVis.gameObject);
+                    }
+                }
+                continue;
+            }
+
+            // Bir ağacın görsel alt parçalarını (Salinim / TreeVisuals / FBX alt objeleri) asla ayrı ağaç yapma
+            Transform p = obj.transform.parent;
+            bool insideTreeVisual = false;
+            while (p != null)
+            {
+                string pn = p.name.ToLower();
+                if (pn == "treevisuals" || pn == "salinim" || pn == "customtreemodel" ||
+                    pn == "scalepivot" || pn == "meshroot" || pn == "fruitcontainer")
+                {
+                    insideTreeVisual = true;
+                    break;
+                }
+                p = p.parent;
+            }
+            if (insideTreeVisual)
+            {
                 continue;
             }
 
@@ -172,9 +255,17 @@ public class Map10TreeManager : MonoBehaviour
                 {
                     tree = obj.AddComponent<Map10Tree>();
                 }
+                if (tree != null && modelPrefab != null)
+                {
+                    tree.SetTreeModelPrefab(modelPrefab);
+                }
                 if (tree != null && swayCtrl != null)
                 {
                     tree.SetSwayController(swayCtrl);
+                }
+                if (tree != null)
+                {
+                    tree.SetMaterials(trunkMat, leavesMat, fruitMat);
                 }
             }
         }

@@ -17,7 +17,10 @@ public class Map10CameraFollow : MonoBehaviour
 
     [Header("Eldeki Silah ve Mandalina Ayarları")]
     [SerializeField] private bool showWeapon = true;
-    [SerializeField] private Vector3 gunOffset = new Vector3(0.24f, -0.22f, 0.48f);
+    [SerializeField] private GameObject customWeaponPrefab;
+    [SerializeField] private Vector3 gunOffset = new Vector3(0.24f, -0.20f, 0.38f);
+    [SerializeField] private Vector3 gunRotation = new Vector3(1.5f, -4.5f, 1.5f);
+    [SerializeField] private float weaponTargetLength = 0.56f;
     [SerializeField] private bool showLeftHandMandarin = true;
     [SerializeField] private Vector3 leftHandMandarinOffset = new Vector3(-0.24f, -0.22f, 0.46f);
     [SerializeField] private RuntimeAnimatorController heldMandarinController;
@@ -32,13 +35,37 @@ public class Map10CameraFollow : MonoBehaviour
     private Transform gunBarrel;
     private Transform gunAmmoDisplay;
     private Transform leftHandMandarinRoot;
+    private Renderer leftHandModelRenderer;
+    private Material normalHandMat;
+    private Material heavyHandMat;
     private Map10PlayerCarry playerCarry;
     private float recoilAmount = 0f;
+    private float recoilPitch = 0f;
     private float bobTimer = 0f;
+    private float hitMarkerTimer = 0f;
+
+    // Bitiş (Finish) göğe yükselme sinematik kamerası
+    private bool isFinishCinematic = false;
+    private Vector3 finishStartPos;
+    private Vector3 finishBackDir;
+    private float finishElapsed = 0f;
+    private float startPitch = 0f;
+    private float startYaw = 0f;
 
     void Awake()
     {
+        if (GetComponent<Camera>() == null)
+        {
+            enabled = false;
+            return;
+        }
+
         Instance = this;
+        isFinishCinematic = false;
+        if (!gameObject.CompareTag("MainCamera"))
+        {
+            gameObject.tag = "MainCamera";
+        }
     }
 
     void Start()
@@ -115,12 +142,109 @@ public class Map10CameraFollow : MonoBehaviour
         shakeMagnitude = magnitude;
     }
 
+    public void SetCustomWeaponPrefab(GameObject prefab)
+    {
+        if (prefab != null) customWeaponPrefab = prefab;
+    }
+
     /// <summary>
     /// Ateş edildiğinde silahın geriye tepme efekti
     /// </summary>
     public void TriggerGunRecoil()
     {
-        recoilAmount = 0.12f;
+        recoilAmount = 0.08f;
+        recoilPitch = 7.5f;
+    }
+
+    public void TriggerHitMarker()
+    {
+        hitMarkerTimer = 0.18f;
+    }
+
+    /// <summary>
+    /// Finishe gelince eldeki silah/mandalinayı gizleyip kamerayı yavaşça göğe yükseltir.
+    /// </summary>
+    public void StartFinishCinematic(Vector3 playerPos)
+    {
+        if (isFinishCinematic) return;
+        isFinishCinematic = true;
+        finishElapsed = 0f;
+        finishStartPos = transform.position;
+        startPitch = pitch;
+        startYaw = yaw;
+
+        finishBackDir = -transform.forward;
+        finishBackDir.y = 0f;
+        if (finishBackDir.sqrMagnitude < 0.01f) finishBackDir = Vector3.back;
+        finishBackDir.Normalize();
+
+        if (gunContainer != null) gunContainer.gameObject.SetActive(false);
+        if (leftHandMandarinRoot != null) leftHandMandarinRoot.gameObject.SetActive(false);
+
+        Camera cam = GetComponent<Camera>();
+        if (cam != null) cam.farClipPlane = 400f;
+
+        Cursor.lockState = CursorLockMode.None;
+        Cursor.visible = true;
+    }
+
+    private GameObject ResolveCustomWeaponPrefab()
+    {
+        if (customWeaponPrefab != null) return customWeaponPrefab;
+
+#if UNITY_EDITOR
+        customWeaponPrefab = UnityEditor.AssetDatabase.LoadAssetAtPath<GameObject>(
+            "Assets/Awbmecreations/Free Low Poly Weapons/Prefabs/Weapon_3 New.prefab"
+        );
+#endif
+        return customWeaponPrefab;
+    }
+
+    private Bounds CalculateSpaceLocalBounds(Transform spaceRoot, Transform targetHierarchy)
+    {
+        MeshFilter[] filters = targetHierarchy.GetComponentsInChildren<MeshFilter>(true);
+        bool hasAny = false;
+        Bounds total = new Bounds();
+
+        foreach (MeshFilter mf in filters)
+        {
+            if (mf == null || mf.sharedMesh == null) continue;
+            Bounds mb = mf.sharedMesh.bounds;
+            Vector3 c = mb.center;
+            Vector3 e = mb.extents;
+
+            for (int ix = -1; ix <= 1; ix += 2)
+            for (int iy = -1; iy <= 1; iy += 2)
+            for (int iz = -1; iz <= 1; iz += 2)
+            {
+                Vector3 localPt = c + new Vector3(e.x * ix, e.y * iy, e.z * iz);
+                Vector3 spacePt = spaceRoot.InverseTransformPoint(mf.transform.TransformPoint(localPt));
+                if (!hasAny)
+                {
+                    total = new Bounds(spacePt, Vector3.zero);
+                    hasAny = true;
+                }
+                else
+                {
+                    total.Encapsulate(spacePt);
+                }
+            }
+        }
+
+        return hasAny ? total : new Bounds(Vector3.zero, Vector3.one * 0.2f);
+    }
+
+    private Transform FindChildContaining(Transform parent, string token)
+    {
+        if (parent == null) return null;
+        for (int i = 0; i < parent.childCount; i++)
+        {
+            Transform c = parent.GetChild(i);
+            if (c.name.ToLower().Contains(token)) return c;
+            Transform nested = FindChildContaining(c, token);
+            if (nested != null) return nested;
+        }
+        return null;
     }
 
     private void BuildFPSWeapon()
@@ -133,10 +257,57 @@ public class Map10CameraFollow : MonoBehaviour
         gunContainer = container.transform;
         gunContainer.SetParent(transform);
         gunContainer.localPosition = gunOffset;
-        gunContainer.localRotation = Quaternion.Euler(0f, -5f, 0f);
+        gunContainer.localRotation = Quaternion.Euler(gunRotation);
 
         // Salınım animasyonu için ara boş obje (FPSGunContainer'ın konumu/tepmesi bozulmasın)
         Transform salinim = CreateSalinimChild(gunContainer);
+
+        GameObject weaponPrefab = ResolveCustomWeaponPrefab();
+        if (weaponPrefab != null)
+        {
+            GameObject weapon = Instantiate(weaponPrefab, salinim);
+            weapon.name = "FPSRifleModel";
+            weapon.transform.localPosition = Vector3.zero;
+            weapon.transform.localRotation = Quaternion.identity;
+            weapon.transform.localScale = Vector3.one;
+
+            foreach (Collider c in weapon.GetComponentsInChildren<Collider>(true))
+            {
+                if (Application.isPlaying) Destroy(c);
+                else DestroyImmediate(c);
+            }
+
+            // Namlu eksenini (+Z ileri, dipçik -Z geri) ve FPS görüş boyutunu otomatik hizala
+            Bounds b = CalculateSpaceLocalBounds(salinim, weapon.transform);
+            if (b.size.x > b.size.z * 1.15f)
+            {
+                weapon.transform.localRotation = Quaternion.Euler(0f, 90f, 0f);
+                b = CalculateSpaceLocalBounds(salinim, weapon.transform);
+            }
+
+            Transform stockTr = FindChildContaining(weapon.transform, "stock");
+            if (stockTr != null)
+            {
+                Bounds stockB = CalculateSpaceLocalBounds(salinim, stockTr);
+                if (stockB.center.z > b.center.z)
+                {
+                    weapon.transform.localRotation = Quaternion.Euler(0f, 180f, 0f) * weapon.transform.localRotation;
+                    b = CalculateSpaceLocalBounds(salinim, weapon.transform);
+                }
+            }
+
+            float maxLen = Mathf.Max(b.size.x, b.size.y, b.size.z);
+            if (maxLen > 0.001f)
+            {
+                float scaleFactor = Mathf.Max(0.25f, weaponTargetLength) / maxLen;
+                weapon.transform.localScale = Vector3.one * scaleFactor;
+                b = CalculateSpaceLocalBounds(salinim, weapon.transform);
+            }
+
+            // Dipçik kameranın sağ alt arkasına gizlensin, gövde ve namlu temizce öne uzansın
+            weapon.transform.localPosition = new Vector3(-b.center.x, -b.center.y, -b.center.z + 0.06f);
+            return;
+        }
 
         Shader shader = Shader.Find("Universal Render Pipeline/Lit");
         if (shader == null) shader = Shader.Find("Standard");
@@ -213,7 +384,10 @@ public class Map10CameraFollow : MonoBehaviour
         Shader shader = Shader.Find("Universal Render Pipeline/Lit");
         if (shader == null) shader = Shader.Find("Standard");
 
-        Material orangeMat = new Material(shader) { color = new Color(1f, 0.52f, 0.04f) };
+        normalHandMat = new Material(shader) { color = new Color(1f, 0.52f, 0.04f) };
+        heavyHandMat = new Material(shader) { color = new Color(1f, 0.78f, 0.08f) };
+        heavyHandMat.EnableKeyword("_EMISSION");
+        heavyHandMat.SetColor("_EmissionColor", new Color(0.65f, 0.32f, 0.02f));
         Material leafMat = new Material(shader) { color = new Color(0.2f, 0.78f, 0.25f) };
 
         GameObject model = GameObject.CreatePrimitive(PrimitiveType.Sphere);
@@ -222,7 +396,8 @@ public class Map10CameraFollow : MonoBehaviour
         model.transform.localPosition = Vector3.zero;
         model.transform.localScale = new Vector3(0.11f, 0.095f, 0.11f);
         StripCollider(model);
-        model.GetComponent<Renderer>().material = orangeMat;
+        leftHandModelRenderer = model.GetComponent<Renderer>();
+        if (leftHandModelRenderer != null) leftHandModelRenderer.material = normalHandMat;
 
         GameObject leaf = GameObject.CreatePrimitive(PrimitiveType.Sphere);
         leaf.name = "Leaf";
@@ -244,10 +419,28 @@ public class Map10CameraFollow : MonoBehaviour
             playerCarry = target.GetComponent<Map10PlayerCarry>();
         }
 
-        bool hasMandarin = playerCarry != null && playerCarry.MandarinCount > 0;
-        if (leftHandMandarinRoot.gameObject.activeSelf != hasMandarin)
+        bool hasHeavy = playerCarry != null && playerCarry.HeavyMandarinCount > 0;
+        bool hasNormal = playerCarry != null && playerCarry.MandarinCount > 0;
+        bool visible = hasHeavy || hasNormal;
+
+        if (leftHandMandarinRoot.gameObject.activeSelf != visible)
         {
-            leftHandMandarinRoot.gameObject.SetActive(hasMandarin);
+            leftHandMandarinRoot.gameObject.SetActive(visible);
+        }
+
+        if (visible)
+        {
+            Vector3 targetScale = hasHeavy ? Vector3.one * 1.75f : Vector3.one;
+            leftHandMandarinRoot.localScale = Vector3.Lerp(leftHandMandarinRoot.localScale, targetScale, Time.deltaTime * 12f);
+
+            if (leftHandModelRenderer != null)
+            {
+                Material desiredMat = hasHeavy ? heavyHandMat : normalHandMat;
+                if (desiredMat != null && leftHandModelRenderer.sharedMaterial != desiredMat)
+                {
+                    leftHandModelRenderer.sharedMaterial = desiredMat;
+                }
+            }
         }
     }
 
@@ -263,6 +456,31 @@ public class Map10CameraFollow : MonoBehaviour
 
     void Update()
     {
+        if (isFinishCinematic)
+        {
+            if (Cursor.lockState != CursorLockMode.None || !Cursor.visible)
+            {
+                Cursor.lockState = CursorLockMode.None;
+                Cursor.visible = true;
+            }
+            return;
+        }
+
+        if (M10AudioManager.IsSettingsOpen || M10Round.Stopped)
+        {
+            if (Cursor.lockState != CursorLockMode.None || !Cursor.visible)
+            {
+                Cursor.lockState = CursorLockMode.None;
+                Cursor.visible = true;
+            }
+
+            if (M10AudioManager.IsSettingsOpen && Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame)
+            {
+                M10AudioManager.Instance?.CloseSettingsPanel();
+            }
+            return;
+        }
+
         // Escape tuşuna basınca fare kilidini aç / kapat
         if (Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame)
         {
@@ -295,6 +513,7 @@ public class Map10CameraFollow : MonoBehaviour
         }
 
         // Silah süzülmesi, tepme (Bobbing & Recoil) ve eldeki mandalina görünürlüğü
+        if (hitMarkerTimer > 0f) hitMarkerTimer -= Time.deltaTime;
         UpdateWeaponAnimation();
         UpdateLeftHandMandarinVisibility();
     }
@@ -303,8 +522,9 @@ public class Map10CameraFollow : MonoBehaviour
     {
         if (gunContainer == null) return;
 
-        // Geriye tepme sönümlenmesi
-        recoilAmount = Mathf.Lerp(recoilAmount, 0f, Time.deltaTime * 12f);
+        // Geriye tepme ve namlu şahlanması sönümlenmesi
+        recoilAmount = Mathf.Lerp(recoilAmount, 0f, Time.deltaTime * 14f);
+        recoilPitch = Mathf.Lerp(recoilPitch, 0f, Time.deltaTime * 14f);
 
         // Yürüme salınımı (Bobbing)
         Vector3 bobOffset = Vector3.zero;
@@ -323,13 +543,38 @@ public class Map10CameraFollow : MonoBehaviour
             }
         }
 
-        // Silah pozisyonunu güncelle
+        // Silah pozisyonunu ve tepme açısını güncelle
         Vector3 targetPos = gunOffset + bobOffset - Vector3.forward * recoilAmount;
         gunContainer.localPosition = Vector3.Lerp(gunContainer.localPosition, targetPos, Time.deltaTime * 18f);
+        gunContainer.localRotation = Quaternion.Euler(gunRotation + new Vector3(-recoilPitch, 0f, 0f));
     }
 
     void LateUpdate()
     {
+        if (isFinishCinematic)
+        {
+            finishElapsed += Time.unscaledDeltaTime;
+
+            // Çok yavaş ve sinematik biçimde göğe yükseliş + hafif geri çekilme
+            float riseHeight = finishElapsed * 1.65f;
+            float backDrift = Mathf.Min(18f, finishElapsed * 0.45f);
+            Vector3 cinematicPos = finishStartPos + Vector3.up * riseHeight + finishBackDir * backDrift;
+
+            if (shakeTimer > 0f)
+            {
+                cinematicPos += Random.insideUnitSphere * shakeMagnitude;
+                shakeTimer -= Time.unscaledDeltaTime;
+            }
+
+            float pitchProgress = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(finishElapsed / 6f));
+            float cinematicPitch = Mathf.Lerp(startPitch, 60f, pitchProgress);
+            float cinematicYaw = startYaw + finishElapsed * 3.5f;
+
+            transform.position = cinematicPos;
+            transform.rotation = Quaternion.Euler(cinematicPitch, cinematicYaw, 0f);
+            return;
+        }
+
         if (target == null) return;
 
         // Göz seviyesi FPV pozisyonu
@@ -348,6 +593,8 @@ public class Map10CameraFollow : MonoBehaviour
 
     void OnGUI()
     {
+        if (isFinishCinematic || M10AudioManager.IsSettingsOpen || M10Round.Stopped) return;
+
         // Ekranın tam ortasına şık küçük bir Nişangah (Crosshair)
         if (Cursor.lockState == CursorLockMode.Locked)
         {
@@ -365,6 +612,17 @@ public class Map10CameraFollow : MonoBehaviour
             GUI.DrawTexture(new Rect(centerX + 10f, centerY - lineThick / 2f, lineLen, lineThick), Texture2D.whiteTexture);
             GUI.DrawTexture(new Rect(centerX - lineThick / 2f, centerY - 10f - lineLen, lineThick, lineLen), Texture2D.whiteTexture);
             GUI.DrawTexture(new Rect(centerX - lineThick / 2f, centerY + 10f, lineThick, lineLen), Texture2D.whiteTexture);
+
+            // Vuruş isabet göstergesi (Hit Marker)
+            if (hitMarkerTimer > 0f)
+            {
+                GUI.color = new Color(1f, 0.25f, 0.1f, Mathf.Clamp01(hitMarkerTimer * 6f));
+                float hm = 7f;
+                GUI.DrawTexture(new Rect(centerX - hm - 3f, centerY - hm - 3f, 5f, 2f), Texture2D.whiteTexture);
+                GUI.DrawTexture(new Rect(centerX + hm - 2f, centerY - hm - 3f, 5f, 2f), Texture2D.whiteTexture);
+                GUI.DrawTexture(new Rect(centerX - hm - 3f, centerY + hm + 1f, 5f, 2f), Texture2D.whiteTexture);
+                GUI.DrawTexture(new Rect(centerX + hm - 2f, centerY + hm + 1f, 5f, 2f), Texture2D.whiteTexture);
+            }
             GUI.color = Color.white;
         }
     }

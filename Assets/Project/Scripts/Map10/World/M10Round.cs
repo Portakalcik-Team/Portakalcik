@@ -17,8 +17,16 @@ public class M10Round : MonoBehaviour
     private bool over;
 
     public static bool Stopped;
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ResetStatics()
+    {
+        Stopped = false;
+        Instance = null;
+    }
     public bool Over { get { return over; } }
     public float TimeLeft { get { return timeLeft; } }
+    public int Score { get { return score; } }
 
     void Awake()
     {
@@ -77,6 +85,8 @@ public class M10Round : MonoBehaviour
     {
         over = true;
         Stopped = true;
+        if (scoreText != null) scoreText.gameObject.SetActive(false);
+        if (timeText != null) timeText.gameObject.SetActive(false);
     }
 
     // Süre bitince, ölünce ya da çıkışa girince çağrılır

@@ -68,7 +68,9 @@ public class Map10Environment : MonoBehaviour
 
         var vel = dustParticles.velocityOverLifetime;
         vel.enabled = true;
+        vel.x = new ParticleSystem.MinMaxCurve(-0.04f, 0.04f);
         vel.y = new ParticleSystem.MinMaxCurve(0.05f, 0.2f);
+        vel.z = new ParticleSystem.MinMaxCurve(-0.04f, 0.04f);
 
         ParticleSystemRenderer rend = dustObj.GetComponent<ParticleSystemRenderer>();
         Shader shader = Shader.Find("Universal Render Pipeline/Lit");

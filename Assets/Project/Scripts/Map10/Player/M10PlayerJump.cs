@@ -20,6 +20,8 @@ public class M10PlayerJump : MonoBehaviour
 
     void Update()
     {
+        if (M10Round.Stopped || M10AudioManager.IsSettingsOpen || Map10Finish.IsLevelFinished) return;
+
         bool jumpPressed = false;
 
         if (jumpAction != null && jumpAction.WasPressedThisFrame())
@@ -49,6 +51,8 @@ public class M10PlayerJump : MonoBehaviour
             Vector3 v = rb.linearVelocity;
             v.y = jumpForce;
             rb.linearVelocity = v;
+
+            M10AudioManager.EnsureInstance().PlayJump();
         }
     }
 
