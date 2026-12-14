@@ -293,6 +293,7 @@ public static class M4Week10Setup
             object master = ctrlType.GetProperty("masterGroup", any).GetValue(mixer);
             EnsureGroup(mixer, ctrlType, master, "Music", "MusicVolume");
             EnsureGroup(mixer, ctrlType, master, "SFX", "SfxVolume");
+            EnsureView(mixer, ctrlType);
 
             EditorUtility.SetDirty(mixer);
             AssetDatabase.SaveAssets();
@@ -307,6 +308,32 @@ public static class M4Week10Setup
         }
     }
 
+    // Audio Mixer penceresi sadece View'daki grupları gösterir; yoksa bütün gruplarla bir "View" kur
+    private static void EnsureView(AudioMixer mixer, Type ctrlType)
+    {
+        const BindingFlags any = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
+        PropertyInfo viewsProp = ctrlType.GetProperty("views", any);
+        Array views = (Array)viewsProp.GetValue(mixer);
+        if (views.Length > 0) return;
+
+        ArrayList guids = new ArrayList();
+        Type guidType = null;
+        foreach (object g in (IEnumerable)ctrlType.GetMethod("GetAllAudioGroupsSlow", any).Invoke(mixer, null))
+        {
+            object id = g.GetType().GetProperty("groupID", any).GetValue(g);
+            guidType = id.GetType();
+            guids.Add(id);
+        }
+
+        Type viewType = ctrlType.Assembly.GetType("UnityEditor.Audio.MixerGroupView", true);
+        object view = Activator.CreateInstance(viewType);
+        viewType.GetField("name", any).SetValue(view, "View");
+        viewType.GetField("guids", any).SetValue(view, guids.ToArray(guidType));
+        Array newViews = Array.CreateInstance(viewType, 1);
+        newViews.SetValue(view, 0);
+        viewsProp.SetValue(mixer, newViews);
+    }
+
     private static void EnsureGroup(AudioMixer mixer, Type ctrlType, object master, string name, string exposedName)
     {
         const BindingFlags any = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
@@ -315,8 +342,9 @@ public static class M4Week10Setup
         {
             group = (AudioMixerGroup)ctrlType.GetMethod("CreateNewGroup", any).Invoke(mixer, new object[] { name, false });
             ctrlType.GetMethod("AddChildToParent", any).Invoke(mixer, new object[] { group, master });
-            MethodInfo toView = ctrlType.GetMethod("AddGroupToCurrentView", any);
-            if (toView != null) toView.Invoke(mixer, new object[] { group });
+            // yeni mixer'da hiç View yok: o durumda EnsureView hepsini ekler
+            Array views = (Array)ctrlType.GetProperty("views", any).GetValue(mixer);
+            if (views.Length > 0) ctrlType.GetMethod("AddGroupToCurrentView", any).Invoke(mixer, new object[] { group });
         }
 
         PropertyInfo exposedProp = ctrlType.GetProperty("exposedParameters", any);
