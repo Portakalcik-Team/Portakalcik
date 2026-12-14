@@ -8,6 +8,10 @@ public class M3DeliveryZone : MonoBehaviour
     // bu puana ulasinca bolum biter (Inspector'da Target Score)
     [SerializeField] private int targetScore = 10;
 
+    [SerializeField] private AudioClip deliverSound;
+    [SerializeField] private ParticleSystem burstPrefab;
+    [SerializeField] private M3Popup popupPrefab;
+
     void OnTriggerEnter(Collider other)
     {
         // Kim? kargo tasiyan oyuncu
@@ -17,7 +21,13 @@ public class M3DeliveryZone : MonoBehaviour
 
         // Ne yap? kargoyu al, puani tura ekle, kargoyu yok et
         M3Cargo cargo = carry.HandOver();
-        round.AddPoints(cargo.Points());
+        int points = cargo.Points();
+        round.AddPoints(points);
+
+        Vector3 spot = cargo.transform.position;
+        GetComponent<AudioSource>().PlayOneShot(deliverSound);
+        Instantiate(burstPrefab, spot, Quaternion.identity);
+        Instantiate(popupPrefab, spot, Quaternion.identity).Show(points);
         Destroy(cargo.gameObject);
 
         // yeterli puan toplandi mi? bolum tamamlandi

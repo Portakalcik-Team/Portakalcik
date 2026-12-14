@@ -10,12 +10,14 @@ public class M3Round : MonoBehaviour
     [SerializeField] private M3GameOver gameOver;
     [SerializeField] private Animator scoreAnim;   // W09: puan gelince skor yazisi ziplar
 
+    private Color normalTimeColor;
     private int score;
     private float timeLeft;
     private bool over;
 
     void Start()
     {
+        normalTimeColor = timeText.color;
         timeLeft = roundLength;
         ShowHud();
     }
@@ -57,6 +59,7 @@ public class M3Round : MonoBehaviour
     {
         scoreText.text = "Skor " + score;
 
+        timeText.color = timeLeft <= 10f ? new Color32(255, 65, 65, 255) : normalTimeColor;
         int seconds = Mathf.CeilToInt(timeLeft);
         int minutes = seconds / 60;
         timeText.text = minutes + ":" + (seconds % 60).ToString("00");

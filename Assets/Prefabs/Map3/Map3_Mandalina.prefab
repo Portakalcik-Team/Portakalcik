@@ -69,6 +69,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Map3PlayerTrigger
   message: "Mandalina topland\u0131!"
   removeAfter: 1
+  sound: {fileID: 8300000, guid: 9f6184b9832f7574288ff64178bc7432, type: 3}
 --- !u!1 &7752854133560173099
 GameObject:
   m_ObjectHideFlags: 0

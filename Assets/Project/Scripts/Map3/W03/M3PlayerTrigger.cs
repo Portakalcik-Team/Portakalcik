@@ -8,6 +8,7 @@ public class M3PlayerTrigger : MonoBehaviour
     // ikisi de her nesne icin Inspector'dan ayarlanir
     [SerializeField] private string message = "Mandalina toplandı!";
     [SerializeField] private bool removeAfter = true;
+    [SerializeField] private AudioClip sound;
 
     // ayni fizik adiminda birden fazla oyuncu collider'i girerse mesaj bir kez yazilsin
     private float lastTriggerTime = -1f;
@@ -21,6 +22,10 @@ public class M3PlayerTrigger : MonoBehaviour
         if (removed) return;                              // bir kez toplandi
         if (Mathf.Approximately(lastTriggerTime, Time.fixedTime)) return;
         lastTriggerTime = Time.fixedTime;
+
+        // Toplanan nesne silinse de ses oyuncuda tamamlanir.
+        if (sound != null && player.TryGetComponent(out AudioSource voice))
+            voice.PlayOneShot(sound);
 
         // Act: mesaji yaz, istenirse nesneyi collider'lariyla birlikte kaldir
         Debug.Log(message, this);   // Console'da mesaja tiklayinca nesne Hierarchy'de isaretlenir
