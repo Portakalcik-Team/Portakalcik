@@ -9,6 +9,11 @@ public class Map2_FruitData : ScriptableObject
     [SerializeField] private int points = 1;                // score per pick
     [SerializeField] private float regrowTime = 0f;         // seconds until the tree grows a new one; 0 = only once
 
+    // how the game answers a pick: the bigger the fruit, the bigger the answer
+    [SerializeField] private AudioClip pickSound;
+    [SerializeField] private int burstCount = 10;           // how many sparks fly
+    [SerializeField] private Color burstColor = Color.yellow;
+
     // other scripts may read them, never change them
     public Map2_FruitType Type()
     {
@@ -28,5 +33,20 @@ public class Map2_FruitData : ScriptableObject
     public float RegrowTime()
     {
         return regrowTime;
+    }
+
+    public AudioClip PickSound()
+    {
+        return pickSound;
+    }
+
+    public int BurstCount()
+    {
+        return burstCount;
+    }
+
+    public Color BurstColor()
+    {
+        return burstColor;
     }
 }

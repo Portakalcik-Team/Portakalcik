@@ -14,5 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Map2_FruitData
   type: 1
   amount: 7
-  points: 2
+  points: 0
   regrowTime: 20
+  pickSound: {fileID: 8300000, guid: 4ff21f6765fe8a548874527bdea5dfb2, type: 3}
+  burstCount: 16
+  burstColor: {r: 1, g: 0.6, b: 0.15, a: 1}

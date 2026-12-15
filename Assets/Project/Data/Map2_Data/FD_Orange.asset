@@ -16,3 +16,6 @@ MonoBehaviour:
   amount: 2
   points: 5
   regrowTime: 0
+  pickSound: {fileID: 8300000, guid: 27228cb14828819479e60ab5d7645ca3, type: 3}
+  burstCount: 40
+  burstColor: {r: 1, g: 0.45, b: 0.05, a: 1}
