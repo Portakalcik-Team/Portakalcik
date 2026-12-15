@@ -5,15 +5,18 @@ public class Map9Carry : MonoBehaviour
 {
     // başın üstündeki nokta (CarryPoint)
     [SerializeField] private Transform carryPoint;
+    [SerializeField] private AudioClip pickupSound;   // yeni (Hafta 10)
 
     private Map9Portakal carried;    // null = eller boş
     private Rigidbody rb;
     private float baseMass;          // portakalsız kütle
+    private AudioSource voice;       // yeni: oyuncunun hoparlörü
 
     void Start()
     {
         rb = GetComponent<Rigidbody>();
         baseMass = rb.mass;
+        voice = GetComponent<AudioSource>();
     }
 
     public bool IsCarrying()
@@ -32,6 +35,8 @@ public class Map9Carry : MonoBehaviour
         carried = portakal;
         portakal.PickUp(carryPoint);
         rb.mass = baseMass + portakal.Weight();   // ağır portakal zıplamayı düşürür
+        voice.pitch = Random.Range(0.9f, 1.1f);    // yeni: 50. kerede de bıktırmasın
+        voice.PlayOneShot(pickupSound);           // yeni: kısa bir blip
         Debug.Log("Portakal elinde — çıkışa götür!");
     }
 
