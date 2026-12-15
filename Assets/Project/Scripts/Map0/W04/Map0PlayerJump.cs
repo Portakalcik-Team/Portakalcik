@@ -9,6 +9,7 @@ public class Map0PlayerJump : MonoBehaviour
 
     private Rigidbody rb;
     private InputAction jumpAction;
+    private Map0PlayerAnimator anim; // yeni: zıplamayı gösterir
 
     void Start()
     {
@@ -19,6 +20,8 @@ public class Map0PlayerJump : MonoBehaviour
         jumpAction.AddBinding("<Keyboard>/space");
         jumpAction.AddBinding("<Gamepad>/buttonSouth");
         jumpAction.Enable();
+
+        anim = GetComponent<Map0PlayerAnimator>();
     }
 
     void OnDestroy()
@@ -34,6 +37,9 @@ public class Map0PlayerJump : MonoBehaviour
 
         // yukarı tek bir itme
         rb.AddForce(Vector3.up * jumpForce, ForceMode.Impulse);
+
+        // yeni: gövde de göstersin
+        if (anim != null) anim.Jumped();
     }
 
     // ayağımızın altında Ground var mı?
