@@ -109,6 +109,7 @@ public class Map7_ThrownFruit : MonoBehaviour
             Keyboard.current != null && Keyboard.current.eKey.wasPressedThisFrame)
         {
             bag.Add(type, 1);
+            Map7_AudioManager.PlayPickup(false);
             Destroy(gameObject);
         }
     }
@@ -121,6 +122,7 @@ public class Map7_ThrownFruit : MonoBehaviour
         if (enemy == null) return;
 
         enemy.Hit(type, golden ? 2 : 0);
+        Map7_AudioManager.PlaySplat();
         Splat(transform.position, golden ? new Color(1f, 0.84f, 0f) : FruitColor(type));
         Destroy(gameObject);
     }
@@ -134,6 +136,7 @@ public class Map7_ThrownFruit : MonoBehaviour
 
     void OnGUI()
     {
+        if (Time.timeScale == 0f) return;
         if (!landed || player == null) return;
         if (Vector3.Distance(transform.position, player.position) > PickupRange) return;
 

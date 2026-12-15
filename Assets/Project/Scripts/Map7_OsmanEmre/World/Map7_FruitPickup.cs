@@ -171,10 +171,12 @@ public class Map7_FruitPickup : MonoBehaviour
 
         fruitsLeft--;
         cooldown = pickInterval;
+        Vector3 celebrateSpot = transform.position + Vector3.up * 1.5f;
 
         if (treeFruits != null)
         {
             Transform picked = aimed;
+            celebrateSpot = picked.position;
             SetAimed(null);
             aimedBaseScale = Vector3.zero;
 
@@ -187,10 +189,15 @@ public class Map7_FruitPickup : MonoBehaviour
         }
         else if (fruitsLeft <= 0 && fruit != null)
         {
+            celebrateSpot = fruit.transform.position;
             Destroy(fruit);   // eski tip tek küre meyve
         }
 
         bagInRange.Add(fruitType, 1);
+
+        // W10: Toplama sesi + meyvenin olduğu yerde yükselen "+1" / "+3" Popup ve parçacık patlaması
+        Map7_AudioManager.PlayPickup(IsGolden());
+        Map7_AudioManager.CelebrateFruit(celebrateSpot, Points(), IsGolden(), Map7_ThrownFruit.FruitColor(fruitType));
 
         // Skor ve yük (Altın meyve yavaşlatır)
         Map7_Score score = bagInRange.GetComponent<Map7_Score>();
@@ -264,6 +271,8 @@ public class Map7_FruitPickup : MonoBehaviour
 
     void OnGUI()
     {
+        if (Time.timeScale == 0f) return;
+
         string text = null;
         string name = (IsGolden() ? "Altın " : "") + fruitType;
         if (messageTimer > 0f) text = message;
