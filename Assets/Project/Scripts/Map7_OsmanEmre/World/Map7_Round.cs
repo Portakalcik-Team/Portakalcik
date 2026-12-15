@@ -46,7 +46,7 @@ public class Map7_Round : MonoBehaviour
 
         ShowHud();
 
-        if (timeLeft <= 0f) EndRound("Süre doldu!");
+        if (timeLeft <= 0f) EndRound("Süre doldu!", false);
     }
 
     // Meyve toplandığında Map7_Score burayı çağırır
@@ -57,13 +57,13 @@ public class Map7_Round : MonoBehaviour
         scorePop = 1f;
     }
 
-    // Süre dolduğunda veya oyuncu çıkışa (Map7_ExitZone) ulaştığında çağrılır
-    public void EndRound(string message)
+    // Süre dolduğunda (won=false) veya oyuncu çıkışa ulaştığında (won=true) çağrılır
+    public void EndRound(string message, bool won = false)
     {
         if (over) return;
         over = true;
         Time.timeScale = 0f;   // dünyayı durdur
-        if (gameOver != null) gameOver.Show(message, score);
+        if (gameOver != null) gameOver.Show(message, score, won);
     }
 
     // Skor ve kalan süreyi ekrana (Canvas TMP) yazar
@@ -75,6 +75,8 @@ public class Map7_Round : MonoBehaviour
             int seconds = Mathf.CeilToInt(timeLeft);
             int minutes = seconds / 60;
             timeText.text = minutes + ":" + (seconds % 60).ToString("00");
+            // W10 Stretch (Slayt 59): son 10 saniyede saat kırmızıya döner
+            timeText.color = (timeLeft <= 10f) ? new Color(1f, 0.28f, 0.28f) : Color.white;
         }
     }
 

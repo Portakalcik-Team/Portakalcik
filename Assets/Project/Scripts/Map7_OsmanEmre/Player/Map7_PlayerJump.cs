@@ -31,10 +31,11 @@ public class Map7_PlayerJump : MonoBehaviour
         // one short kick upwards
         rb.AddForce(Vector3.up * jumpForce, ForceMode.Impulse);
 
-        // W09 (Slayt 36): gövdeye zıplama klibini oynatmasını söyle
+        // W09 (Slayt 36): gövdeye zıplama klibini oynatmasını söyle + W10 zıplama sesi
         if (anim == null) anim = GetComponent<Map7_PlayerAnimator>();
         if (anim != null) anim.Jumped();
         if (launcher != null) launcher.OnJump();
+        Map7_AudioManager.PlayJump();
     }
 
     // is there Ground right under our feet?

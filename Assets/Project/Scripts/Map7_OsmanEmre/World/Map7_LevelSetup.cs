@@ -31,6 +31,11 @@ public class Map7_LevelSetup : MonoBehaviour
 
     void Setup(Map7_Round round)
     {
+        // Karanlık labirent atmosferini uygula (MapGenerator Path_ zeminlerini ürettikten sonra)
+        Map7_DarkAtmosphere dark = FindFirstObjectByType<Map7_DarkAtmosphere>();
+        if (dark == null && round != null) dark = round.gameObject.AddComponent<Map7_DarkAtmosphere>();
+        if (dark != null) dark.ApplyAtmosphere();
+
         // Çıkış objesine Map7_ExitZone bağla (oyuncu ulaşınca oyun bitsin)
         foreach (Map7_PropLook prop in FindObjectsByType<Map7_PropLook>(FindObjectsSortMode.None))
         {

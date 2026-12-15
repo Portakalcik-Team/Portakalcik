@@ -75,6 +75,11 @@ public class Map7_ThirdPersonCamera : MonoBehaviour
             SetBodyShadowsOnly(false);
     }
 
+    public void InvalidateBodyRenderers()
+    {
+        bodyRenderers = null;
+    }
+
     void SetBodyShadowsOnly(bool shadowsOnly)
     {
         if (target == null) return;

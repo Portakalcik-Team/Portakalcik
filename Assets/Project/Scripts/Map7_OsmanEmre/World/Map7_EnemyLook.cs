@@ -89,6 +89,7 @@ public class Map7_EnemyLook : MonoBehaviour
         if (Time.time < nextShakeTime) return;
         nextShakeTime = Time.time + 1f;
         Map7_CameraShake.Shake(0.5f);
+        Map7_AudioManager.PlayHit();
 
         Map7_PlayerAnimator pa = other.GetComponentInParent<Map7_PlayerAnimator>();
         if (pa != null) pa.Hit();

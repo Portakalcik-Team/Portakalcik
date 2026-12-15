@@ -23,8 +23,8 @@ public class Map7_GameOver : MonoBehaviour
         resultText = text;
     }
 
-    // Tur bitince Map7_Round bunu çağırır
-    public void Show(string message, int score)
+    // Tur bitince Map7_Round bunu çağırır (won: çıkışa ulaşıldıysa true, süre bittiyse false)
+    public void Show(string message, int score, bool won = false)
     {
         // En iyi skor bu bilgisayarda saklanır (Stop ve Unity kapanmasından sonra da kalır)
         int best = PlayerPrefs.GetInt(BestKey, 0);
@@ -54,6 +54,9 @@ public class Map7_GameOver : MonoBehaviour
         }
 
         gameObject.SetActive(true);   // panel görünür olur (Animator klibi 0:00'dan başlar)
+
+        // W10: Kazanma (level_complete 1+2) veya süre bitmesi (game_over 1+2) seslerini aynı anda çal
+        Map7_AudioManager.PlayRoundEnd(won, gameObject);
 
         // First person'da fare kilitliydi: "Tekrar oyna" butonuna tıklanabilsin diye serbest bırak
         Cursor.lockState = CursorLockMode.None;
