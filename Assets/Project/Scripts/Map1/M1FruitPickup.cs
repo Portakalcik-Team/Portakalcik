@@ -12,8 +12,6 @@ public class M1FruitPickup : MonoBehaviour
 
     public static int TotalPoints;   // bu oyundaki toplam meyve puanı
 
-    void Awake() { TotalPoints = TotalPoints; }
-
     // Spawner yüksekte (ağaç tepesinde) doğurur, meyve yere düşer
     void Update()
     {
@@ -41,7 +39,12 @@ public class M1FruitPickup : MonoBehaviour
         if (inv == null) return;
 
         inv.AddFruit(type.fruitIndex, type.amount);
+        var snd = inv.GetComponent<M1PlayerSound>();   // oyuncunun hoparlörü (meyve yok olunca ses kesilmesin)
+        if (snd != null) snd.Pickup();
+        if (M1Feedback.Instance != null)   // altın patlama ve yükselen puan
+            M1Feedback.Instance.Celebrate(transform.position, "+" + type.points, new Color(1f, 0.82f, 0.25f));
         TotalPoints += type.points;
+        if (M1Round.Instance != null) M1Round.Instance.AddPoints(type.points);   // turun skoruna da ekle
 
         string msg = "+" + type.points + " puan (" + type.displayName + ")  Toplam: " + TotalPoints;
         if (type.slowSeconds > 0f)

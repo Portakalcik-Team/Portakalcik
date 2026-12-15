@@ -11,6 +11,9 @@ public class M1PlayerThrow : MonoBehaviour
     public float fruitSize = 0.3f;
 
     M1PlayerTrigger inv;
+    M1PlayerAnimator anim;   // elin animasyonu (yoksa sorun değil)
+    M1PlayerSound snd;       // sesler (yoksa sorun değil)
+    M1PlayerBody body;       // 3. şahıs figürü (yoksa sorun değil)
     Collider playerCol;
     float nextThrow;
 
@@ -25,6 +28,9 @@ public class M1PlayerThrow : MonoBehaviour
     {
         inv = GetComponent<M1PlayerTrigger>();
         playerCol = GetComponent<Collider>();
+        anim = GetComponent<M1PlayerAnimator>();
+        snd = GetComponent<M1PlayerSound>();
+        body = GetComponent<M1PlayerBody>();
     }
 
     void Update()
@@ -53,17 +59,31 @@ public class M1PlayerThrow : MonoBehaviour
         if (cam == null) return;
 
         inv.AddFruit(type, -1);
+        if (anim != null) anim.Threw();   // el geri teper
+        if (snd != null) snd.Throw();     // fırlatma sesi
+        if (body != null) body.Threw();   // 3. şahısta sağ kol savrulur
 
         var go = GameObject.CreatePrimitive(PrimitiveType.Sphere);
         // Adı "Firlatilan_..." olsun: ağaç gibi algılanmasın
         go.name = "Firlatilan_" + M1PlayerTrigger.FruitName(type);
-        go.transform.position = cam.transform.position + cam.transform.forward * 0.8f;
+        // 1. şahıs: kameranın önünden. 3. şahıs: oyuncunun başından, nişangahın baktığı noktaya doğru
+        Vector3 origin = cam.transform.position;
+        Vector3 aim = cam.transform.forward;
+        if (M1FirstPersonCamera.ThirdPerson)
+        {
+            origin = transform.position + Vector3.up * 0.7f;
+            Vector3 target = cam.transform.position + cam.transform.forward * 60f;
+            if (Physics.Raycast(cam.transform.position, cam.transform.forward, out RaycastHit aimHit, 60f, ~0, QueryTriggerInteraction.Ignore))
+                target = aimHit.point;
+            aim = (target - origin).normalized;
+        }
+        go.transform.position = origin + aim * 0.8f;
         go.transform.localScale = Vector3.one * fruitSize;
         go.GetComponent<Renderer>().material.color = Colors[type];
 
         var rb = go.AddComponent<Rigidbody>();
         rb.collisionDetectionMode = CollisionDetectionMode.ContinuousDynamic;
-        rb.linearVelocity = cam.transform.forward * throwSpeed;   // Unity 6 (eski sürümlerde rb.velocity)
+        rb.linearVelocity = aim * throwSpeed;   // Unity 6 (eski sürümlerde rb.velocity)
 
         if (playerCol != null) Physics.IgnoreCollision(go.GetComponent<Collider>(), playerCol);
 

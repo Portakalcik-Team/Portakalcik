@@ -44,6 +44,13 @@ public class M1FruitProjectile : MonoBehaviour
         bool died = enemy.TakeDamage(damage);
         if (owner != null)
         {
+            var snd = owner.GetComponent<M1PlayerSound>();
+            if (snd != null) snd.EnemyHit();   // vurma sesi
+        }
+        if (M1Feedback.Instance != null)       // düşmanın üstünde patlama ve -hasar
+            M1Feedback.Instance.Celebrate(enemyObj.transform.position + Vector3.up * 1.5f, "-" + damage, new Color(1f, 0.3f, 0.35f));
+        if (owner != null)
+        {
             string label = enemyObj.name.Split('_')[0];
             owner.Show(died
                 ? label + " yenildi!" + (enemy.openedDoor ? " Kapı açıldı!" : "")
