@@ -71,6 +71,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Map3PlayerTrigger
   message: Ah!
   removeAfter: 0
+  sound: {fileID: 8300000, guid: 17b802001a524ae4b9ac41dbae6c153b, type: 3}
 --- !u!114 &1791133733389514663
 MonoBehaviour:
   m_ObjectHideFlags: 0
