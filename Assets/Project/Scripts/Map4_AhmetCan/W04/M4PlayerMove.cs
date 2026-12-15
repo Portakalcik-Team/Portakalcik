@@ -9,6 +9,8 @@ public class M4PlayerMove : MonoBehaviour                                   // O
     [SerializeField] private float maxSpeed = 5f;        // en yüksek hız (m/s)
     [SerializeField] private float acceleration = 40f;   // hız ne kadar çabuk değişir
 
+    public float MaxSpeed => maxSpeed;   // yeni: canavarlar takip hızını buna göre ayarlar (× 0.9)
+
     private Rigidbody rb;                                                   // Oyuncunun fizik bedeni
     private InputAction moveAction;                                         // "Move" tuş eylemi (WASD / ok / çubuk)
     private Vector3 direction;   // tuşların gösterdiği yön                 // Her karede okunan hareket yönü

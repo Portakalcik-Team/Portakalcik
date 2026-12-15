@@ -11,5 +11,35 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Scenes/Map_4.unity
     guid: d485d17efa33f4c2a9a3f7024e0b93e2
+  - enabled: 1
+    path: Assets/Scenes/Map_0.unity
+    guid: 411f29fb5e9ab483197cdc2680c6da34
+  - enabled: 1
+    path: Assets/Scenes/Map_1.unity
+    guid: 799d2e6293f1347ecad024e521f858a1
+  - enabled: 1
+    path: Assets/Scenes/Map_2.unity
+    guid: bc3a5e818073a4c4cacd016a9634af33
+  - enabled: 1
+    path: Assets/Scenes/Map_3.unity
+    guid: dacd2f00a17104b14b7da19802b7539f
+  - enabled: 1
+    path: Assets/Scenes/Map_5.unity
+    guid: de06605bd24474af78764bb9e9f4cfc9
+  - enabled: 1
+    path: Assets/Scenes/Map_6.unity
+    guid: d33fff7cdbef946559fdc869c26f6eb1
+  - enabled: 1
+    path: Assets/Scenes/Map_7.unity
+    guid: 758db0f5b1c474740928fc50c5684747
+  - enabled: 1
+    path: Assets/Scenes/Map_8.unity
+    guid: 4df80ac188bfa4565afcdb15d97ca1a3
+  - enabled: 1
+    path: Assets/Scenes/Map_9.unity
+    guid: fb2fe1cefb8684e0d9a7f6262c8eae06
+  - enabled: 1
+    path: Assets/Scenes/Map_10.unity
+    guid: 9a9678da36ec147ac8728d5a6573fc28
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}

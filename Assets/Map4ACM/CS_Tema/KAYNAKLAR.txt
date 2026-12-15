@@ -1,0 +1,34 @@
+Map4 çöl teması · Dışarıdan alınan varlıklar
+Hepsi Poly Haven (https://polyhaven.com) · Lisans: CC0 (serbest, atıf gerekmez)
+
+Dokular
+- plaster_stone_wall_01   https://polyhaven.com/a/plaster_stone_wall_01   (duvarlar)
+- sandy_gravel_02         https://polyhaven.com/a/sandy_gravel_02         (zemin)
+
+Modeller
+- wooden_crate_01         https://polyhaven.com/a/wooden_crate_01
+- wooden_military_crate   https://polyhaven.com/a/wooden_military_crate
+- old_military_crate      https://polyhaven.com/a/old_military_crate
+- wooden_barrels_01       https://polyhaven.com/a/wooden_barrels_01
+
+Gökyüzü (HDRI)
+- kloofendal_43d_clear_puresky  https://polyhaven.com/a/kloofendal_43d_clear_puresky
+
+Taktik asker karakteri bu proje için ilkel şekillerden yapıldı (M4CsThemeSetup).
+
+--- Unity Asset Store (Standard Unity Asset Store EULA) ---
+Zemin   : Realistic Terrain Textures FREE (Objective Environment) · Ground003 (toprak + kuru dallar)
+          → Textures/Terrain/Ground003_*  (2048 px'e küçültüldü)
+Duvar   : Viking Village 3D Sample Project (Unity Technologies) · wood_tiled_02 (ev tahta kaplaması)
+          → Textures/Viking/wood_tiled_02_*  (paketin tamamı import EDİLMEDİ: içinde Packages/manifest.json var)
+Oyuncu  : Sci-Fi Character 08 Renegade (Maksim Bugrimov) → Assets/Sci_Fi_Character_08
+Canavar : Alien Bugs 05 Free (PixeliusVita)            → Diken Böceği
+          Demon Horror Creature with Weapon (AC Game Assets) → Gölge Yarasa
+          Hungry Zombie (Andryuha1981)                → Orman Tilkisi
+          Morbid Creatures Mutant 1 (Serhats Marketplace) → Orman Tilkisi
+Not: Paketlerin "Standard" malzemeleri URP Lit'e çevrildi (M4MaterialConverter).
+
+--- Gece teması ---
+- rogland_clear_night (Poly Haven, CC0)  https://polyhaven.com/a/rogland_clear_night
+  Yıldızlı gece gökyüzü; şu an sisin ardında kaldığı için gökyüzü olarak sis_kubbesi.png kullanılıyor.
+- Sky/ay.png, Sky/sis_kubbesi.png, Sky/M4_Ay.shader: bu proje için üretildi.

@@ -36,6 +36,7 @@ public class M4Round : MonoBehaviour                                        // S
     {
         if (over) return;                                                   // Tur bittikten sonra puan yok
         score += points;                                                    // Puanı skora ekle; HUD bir sonraki karede gösterir
+        PortakalcikSession.AddScore(points);   // yeni: ortak HUD            // Haritalar arası taşınan toplam puana da ekle
     }
 
     // süre doldu ya da başka bir script turu bitiriyor
