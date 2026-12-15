@@ -1,0 +1,15 @@
+Map9 sesleri - kaynaklar (Hafta 10)
+===================================
+Hepsi CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/).
+Atif zorunlu degil; yine de tesekkurler.
+
+m9_pickup.ogg        <- pluck_002.ogg            Kenney - Interface Sounds  https://kenney.nl/assets/interface-sounds
+m9_deliver.ogg       <- confirmation_001.ogg     Kenney - Interface Sounds  https://kenney.nl/assets/interface-sounds
+m9_hit.ogg           <- impactPunch_medium_000   Kenney - Impact Sounds     https://kenney.nl/assets/impact-sounds
+m9_jump.ogg          <- phaseJump1.ogg           Kenney - Digital Audio     https://kenney.nl/assets/digital-audio
+m9_round_over.ogg    <- jingles_PIZZI07.ogg      Kenney - Music Jingles     https://kenney.nl/assets/music-jingles
+m9_music_loop.wav    <- HappyClappyLoop.wav      OwlishMedia                https://opengameart.org/content/happy-clappy-loop
+                        (16-bit PCM'e cevrildi, icerik ayni)
+m9_win_fanfare.wav   <- Heavy_ConceptB.wav       cynicmusic                 https://opengameart.org/content/victory-fanfare-short
+                        (bastaki 0.12 sn sessizlik kesildi)
+m9_firework_1..4.ogg <- fw_01, fw_02, fw_03, fw_06  rubberduck              https://opengameart.org/content/25-cc0-bang-firework-sfx

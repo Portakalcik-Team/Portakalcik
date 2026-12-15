@@ -1,12 +1,21 @@
 using UnityEngine;
 
-// Seviye 9: çıkış — portakal teslim edilir, hedef skora ulaşınca seviye biter
+// Seviye 9: çıkış — portakal teslim edilir, puanı Round'a ödenir
 public class Map9ExitZone : MonoBehaviour
 {
-    [SerializeField] private int targetScore = 5;
+    // skoru artık Round tutuyor
+    [SerializeField] private Map9Round round;
+    // yeni: bir zil, bir parçacık patlaması, yükselen bir "+3" (Hafta 10)
+    [SerializeField] private AudioClip deliverSound;
+    [SerializeField] private ParticleSystem burstPrefab;
+    [SerializeField] private Map9Popup popupPrefab;
 
-    private int score;
-    private bool completed;   // true = bitiş mesajı yazıldı
+    private AudioSource speaker;   // yeni: bu objenin hoparlörü
+
+    void Start()
+    {
+        speaker = GetComponent<AudioSource>();
+    }
 
     void OnTriggerEnter(Collider other)
     {
@@ -21,24 +30,21 @@ public class Map9ExitZone : MonoBehaviour
             return;
         }
 
-        // Act: portakalı teslim al, puanı ekle
+        // Act: portakalı teslim al — puanı iki kez lazım, değişkende tut
         Map9Portakal portakal = carry.HandOver();
-        int puan = portakal.Points();
-        score += puan;
-        Debug.Log("Portakal teslim edildi! +" + puan + "  Skor: " + score + "/" + targetScore);
+        int points = portakal.Points();
 
-        // hedefe ulaşıldı: bir kez yaz
-        if (score >= targetScore && !completed)
-        {
-            completed = true;
-            Debug.Log("Seviye 9 tamamlandı!");
-
-            // çantada ne birikti?
-            Map9Bag bag = other.GetComponent<Map9Bag>();
-            if (bag != null) Debug.Log("Çantada: " + bag.Summary());
-        }
-
-        // en sonda sahneden kaldır
+        // yeni: kutlama gözün olduğu yerde — birinci şahısta portakal başın üstünde, görünmez:
+        // kameranın 2.5 m önü
+        Transform eye = Camera.main.transform;
+        Vector3 spot = eye.position + eye.forward * 2.5f;
+        speaker.PlayOneShot(deliverSound);
+        Instantiate(burstPrefab, spot, Quaternion.identity);
+        Map9Popup popup = Instantiate(popupPrefab, spot, Quaternion.identity);
+        popup.Show("+" + points);
         Destroy(portakal.gameObject);
+
+        // en sona: 5. puanda Round zamanı durdurur — kutlama ondan önce başlasın
+        round.AddPoints(points);
     }
 }
