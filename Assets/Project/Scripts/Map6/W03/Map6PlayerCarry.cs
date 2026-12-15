@@ -5,14 +5,20 @@ public class Map6PlayerCarry : MonoBehaviour
 {
     [Header("Kargo Taşıma Özelliği")]
     [SerializeField] private Transform carryPoint;
+
+    [Header("Kargo Alma Sesi Özelliği")]
+    [SerializeField] private AudioClip pickupSound = null;
+
     private Map6Cargo carried; // Boşsa eller serbest
     private Rigidbody rb;
     private float baseMass = 1f;
+    private AudioSource voice;
 
     void Start()
     {
         rb = GetComponent<Rigidbody>();
         if (rb != null) baseMass = rb.mass;
+        voice = GetComponent<AudioSource>();
     }
 
     void Awake()
@@ -63,6 +69,7 @@ public class Map6PlayerCarry : MonoBehaviour
         carried = cargo;
         cargo.PickUp(carryPoint);
         if (rb != null) rb.mass = baseMass + cargo.Weight();
+        if (voice != null && pickupSound != null) voice.PlayOneShot(pickupSound);
     }
 
     // Tehlike veya bırakma tuşu çağırır

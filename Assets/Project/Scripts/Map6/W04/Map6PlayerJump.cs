@@ -10,8 +10,13 @@ public class Map6PlayerJump : MonoBehaviour
     [Header("Zemin Algılama Katmanı Özelliği")]
     [SerializeField] private LayerMask groundLayers; // Sadece Ground katmanı
 
+    [Header("Zıplama Sesi Özelliği")]
+    [SerializeField] private AudioClip jumpSound = null;
+
     private Rigidbody rb;
     private InputAction jumpAction;
+    private Map6PlayerAnimator anim;
+    private AudioSource voice;
 
     void Awake()
     {
@@ -29,6 +34,8 @@ public class Map6PlayerJump : MonoBehaviour
     void Start()
     {
         rb = GetComponent<Rigidbody>();
+        anim = GetComponent<Map6PlayerAnimator>();
+        voice = GetComponent<AudioSource>();
 
         // Zıplama aksiyonunu tanımla
         jumpAction = new InputAction("Jump", InputActionType.Button);
@@ -68,6 +75,10 @@ public class Map6PlayerJump : MonoBehaviour
 
         // Yukarı yönlü anlık kuvvet
         rb.AddForce(Vector3.up * jumpForce, ForceMode.Impulse);
+
+        // Hafta 9 & 10: Zıplama animasyonu ve sesi
+        if (anim != null) anim.Jumped();
+        if (voice != null && jumpSound != null) voice.PlayOneShot(jumpSound);
     }
 
     // Oyuncunun altında Ground katmanı var mı kontrolü
