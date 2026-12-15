@@ -19,6 +19,11 @@ public class Map10Enemy : MonoBehaviour
     [SerializeField] private Color hornColor = new Color(0.2f, 0.05f, 0.25f);    // Sivri boynuzlar
     [SerializeField] private Color teethColor = new Color(0.95f, 0.95f, 0.85f);  // Sivri dişler
 
+    [Header("Özel 3D Canavar Modeli")]
+    [SerializeField] private GameObject customMonsterPrefab;
+
+    private const string DefaultMonsterPrefabPath = "Assets/Project/Art/Prefabs/Map10_Ygt/M10_MonsterModel.prefab";
+
     private Transform playerTransform;
     private Rigidbody rb;
     private bool isAggro = false;
@@ -27,7 +32,13 @@ public class Map10Enemy : MonoBehaviour
     private Vector3 spawnPosition;
     private float hitFlashTimer = 0f;
     private Renderer[] bodyRenderers;
+    private Color[] originalRendererColors;
     private Color originalBodyColor;
+    private AudioSource enemyAudio;
+    private float footstepTimer = 0f;
+    private float biteTimer = 0f;
+    private float lastScreamTime = -10f;
+    private bool isDead = false;
 
     public int CurrentHealth => currentHealth;
     public int MaxHealth => maxHealth;
@@ -68,9 +79,15 @@ public class Map10Enemy : MonoBehaviour
         CapsuleCollider capsule = GetComponent<CapsuleCollider>();
         if (capsule == null) capsule = gameObject.AddComponent<CapsuleCollider>();
 
-        capsule.center = new Vector3(0f, 0.4f, 0f);
-        capsule.radius = 0.3f;
-        capsule.height = 0.8f;
+        // Görsel gövdeyle birebir örtüşen, parent scale'den bağımsız dünya boyutlu kapsül collider
+        float sx = Mathf.Max(0.2f, Mathf.Abs(transform.localScale.x));
+        float sy = Mathf.Max(0.2f, Mathf.Abs(transform.localScale.y));
+        float sz = Mathf.Max(0.2f, Mathf.Abs(transform.localScale.z));
+        float sXZ = Mathf.Max(sx, sz);
+
+        capsule.center = new Vector3(0f, 0.625f / sy, 0f);
+        capsule.radius = 0.44f / sXZ;
+        capsule.height = 1.25f / sy;
 
         // Pürüzsüz kaygan materyal (sıkışınca zıplayıp üstünden rahatça kayabilsin)
         PhysicsMaterial slickMat = new PhysicsMaterial("MonsterSlick")
@@ -86,7 +103,24 @@ public class Map10Enemy : MonoBehaviour
         if (Application.isPlaying)
         {
             FindPlayer();
+            SetupEnemyAudio();
         }
+    }
+
+    private void SetupEnemyAudio()
+    {
+        enemyAudio = GetComponent<AudioSource>();
+        if (enemyAudio == null)
+        {
+            enemyAudio = gameObject.AddComponent<AudioSource>();
+        }
+        enemyAudio.playOnAwake = false;
+        enemyAudio.loop = false;
+        enemyAudio.spatialBlend = 0.85f;
+        enemyAudio.minDistance = 2f;
+        enemyAudio.maxDistance = 18f;
+        enemyAudio.rolloffMode = AudioRolloffMode.Linear;
+        enemyAudio.volume = M10AudioManager.Instance != null ? M10AudioManager.Instance.MonsterVolume : 0.8f;
     }
 
     private void FindPlayer()
@@ -98,6 +132,62 @@ public class Map10Enemy : MonoBehaviour
         }
     }
 
+    public void SetMonsterModelPrefab(GameObject prefab, bool forceRebuild = false)
+    {
+        if (prefab == null) return;
+
+        bool changed = customMonsterPrefab != prefab;
+        customMonsterPrefab = prefab;
+
+        Transform existing = transform.Find("EnemyVisuals");
+        bool needsUpgrade = existing == null || existing.Find("CustomMonsterModel") == null;
+
+        if (forceRebuild || changed || needsUpgrade)
+        {
+            if (existing != null)
+            {
+                DestroyVisualObject(existing.gameObject);
+            }
+            visualContainer = null;
+            SetupEnemyVisuals();
+        }
+    }
+
+    private GameObject ResolveCustomMonsterPrefab()
+    {
+        if (customMonsterPrefab != null) return customMonsterPrefab;
+
+#if UNITY_EDITOR
+        customMonsterPrefab = UnityEditor.AssetDatabase.LoadAssetAtPath<GameObject>(DefaultMonsterPrefabPath);
+#endif
+        return customMonsterPrefab;
+    }
+
+    private void DestroyVisualObject(GameObject go)
+    {
+        if (go == null) return;
+        go.name = "EnemyVisuals_Old";
+        go.transform.SetParent(null, false);
+        if (Application.isPlaying)
+        {
+            Destroy(go);
+        }
+        else
+        {
+            DestroyImmediate(go);
+        }
+    }
+
+    private Vector3 ComputeCompensatedVisualScale(float targetScaleMultiplier)
+    {
+        Vector3 parentScale = transform.localScale;
+        return new Vector3(
+            (Mathf.Abs(parentScale.x) > 0.0001f ? 1f / Mathf.Abs(parentScale.x) : 1f) * targetScaleMultiplier,
+            (Mathf.Abs(parentScale.y) > 0.0001f ? 1f / Mathf.Abs(parentScale.y) : 1f) * targetScaleMultiplier,
+            (Mathf.Abs(parentScale.z) > 0.0001f ? 1f / Mathf.Abs(parentScale.z) : 1f) * targetScaleMultiplier
+        );
+    }
+
     public void SetupEnemyVisuals()
     {
         // Orijinal kaba küp MeshRenderer'ını gizle
@@ -107,21 +197,28 @@ public class Map10Enemy : MonoBehaviour
             baseRend.enabled = false;
         }
 
-        // Zaten görsel oluşturulmuşsa boyutunu güncelle ve devam et
+        GameObject modelPrefab = ResolveCustomMonsterPrefab();
         Transform existing = transform.Find("EnemyVisuals");
+
         if (existing != null)
         {
-            float shrink = 0.55f;
-            Vector3 parentScale = transform.localScale;
-            existing.localScale = new Vector3(
-                (parentScale.x != 0 ? 1f / parentScale.x : 1f) * shrink,
-                (parentScale.y != 0 ? 1f / parentScale.y : 1f) * shrink,
-                (parentScale.z != 0 ? 1f / parentScale.z : 1f) * shrink
-            );
-            visualContainer = existing;
-            leftEye = existing.Find("LeftEye");
-            rightEye = existing.Find("RightEye");
-            return;
+            Transform customTr = existing.Find("CustomMonsterModel");
+            bool hasCustom = customTr != null;
+            bool hasStrayCam = existing.GetComponentInChildren<Camera>(true) != null;
+            if ((!hasCustom || hasStrayCam) && modelPrefab != null)
+            {
+                DestroyVisualObject(existing.gameObject);
+            }
+            else
+            {
+                existing.localScale = ComputeCompensatedVisualScale(hasCustom ? 1f : 0.55f);
+                visualContainer = existing;
+                leftEye = existing.Find("LeftEye");
+                rightEye = existing.Find("RightEye");
+                if (hasCustom) SanitizeCustomMonsterInstance(customTr.gameObject);
+                CacheRendererColors(existing);
+                return;
+            }
         }
 
         BuildMonsterVisuals();
@@ -138,14 +235,39 @@ public class Map10Enemy : MonoBehaviour
         visualContainer.localPosition = Vector3.zero;
         visualContainer.localRotation = Quaternion.identity;
 
-        // Boyutu orantıla — canavar %55 küçültülmüş (köşede sıkıştırmasın)
-        float shrink = 0.55f;
-        Vector3 parentScale = transform.localScale;
-        visualContainer.localScale = new Vector3(
-            (parentScale.x != 0 ? 1f / parentScale.x : 1f) * shrink,
-            (parentScale.y != 0 ? 1f / parentScale.y : 1f) * shrink,
-            (parentScale.z != 0 ? 1f / parentScale.z : 1f) * shrink
-        );
+        GameObject modelPrefab = ResolveCustomMonsterPrefab();
+        if (modelPrefab != null)
+        {
+            // Özel 3D model prefab'ı zaten 0.98m minyon yüksekliğe normalize edilmiştir; ekstra 0.55 küçültme uygulamayız
+            visualContainer.localScale = ComputeCompensatedVisualScale(1f);
+
+            GameObject instance = null;
+#if UNITY_EDITOR
+            if (!Application.isPlaying)
+            {
+                instance = UnityEditor.PrefabUtility.InstantiatePrefab(modelPrefab, visualContainer) as GameObject;
+            }
+#endif
+            if (instance == null)
+            {
+                instance = Instantiate(modelPrefab, visualContainer);
+            }
+
+            instance.name = "CustomMonsterModel";
+            instance.transform.localPosition = Vector3.zero;
+            instance.transform.localRotation = Quaternion.identity;
+            instance.transform.localScale = Vector3.one;
+
+            SanitizeCustomMonsterInstance(instance);
+
+            leftEye = null;
+            rightEye = null;
+            CacheRendererColors(visualContainer);
+            return;
+        }
+
+        // Boyutu orantıla — prosedürel yedek model %55 küçültülmüş (köşede sıkıştırmasın)
+        visualContainer.localScale = ComputeCompensatedVisualScale(0.55f);
 
         Shader shader = Shader.Find("Universal Render Pipeline/Lit");
         if (shader == null) shader = Shader.Find("Standard");
@@ -218,8 +340,7 @@ public class Map10Enemy : MonoBehaviour
         CreateArm(visualContainer, new Vector3(0.75f, 0.65f, 0.2f), Quaternion.Euler(15f, 0f, -35f), bodyMat);
 
         // Renderers önbelleğe al
-        bodyRenderers = visualContainer.GetComponentsInChildren<Renderer>();
-        originalBodyColor = bodyColor;
+        CacheRendererColors(visualContainer);
     }
 
     private void CreateHorn(Transform parent, Vector3 localPos, Vector3 rot, Material mat)
@@ -272,11 +393,20 @@ public class Map10Enemy : MonoBehaviour
     {
         if (!Application.isPlaying) return;
 
+        if (M10Round.Stopped || Time.timeScale <= 0f || Map10Finish.IsLevelFinished)
+        {
+            if (rb != null) rb.linearVelocity = new Vector3(0f, rb.linearVelocity.y, 0f);
+            return;
+        }
+
         if (playerTransform == null)
         {
             FindPlayer();
             return;
         }
+
+        if (biteTimer > 0f) biteTimer -= Time.deltaTime;
+        if (footstepTimer > 0f) footstepTimer -= Time.deltaTime;
 
         float dist = Vector3.Distance(transform.position, playerTransform.position);
 
@@ -285,6 +415,12 @@ public class Map10Enemy : MonoBehaviour
         {
             isAggro = true;
             Debug.Log($"[Map10Enemy] Canavar tetiklendi! Oyuncuyu kovalıyor.");
+
+            if (Time.time - lastScreamTime >= 6f)
+            {
+                lastScreamTime = Time.time;
+                M10AudioManager.EnsureInstance().PlayMonsterScreaming(enemyAudio);
+            }
 
             // Bobber varsa kapat ki hareket edebilsin
             Map10Bobber bobber = GetComponent<Map10Bobber>();
@@ -344,6 +480,13 @@ public class Map10Enemy : MonoBehaviour
             {
                 transform.position += moveDir * moveSpeed * Time.deltaTime;
             }
+
+            // Canavar yaklaşırken ayak sesi (M10monster_footstep)
+            if (currentDist <= 14f && footstepTimer <= 0f)
+            {
+                footstepTimer = 0.48f;
+                M10AudioManager.EnsureInstance().PlayMonsterFootstep(enemyAudio);
+            }
         }
         else
         {
@@ -351,6 +494,13 @@ public class Map10Enemy : MonoBehaviour
             {
                 rb.linearVelocity = new Vector3(0f, rb.linearVelocity.y, 0f);
             }
+        }
+
+        // Canavar oyuncunun dibine gelip vurduğunda / ısırdığında (M10monster_bite)
+        float verticalDiff = Mathf.Abs(transform.position.y - playerTransform.position.y);
+        if (currentDist <= 1.35f && verticalDiff < 1.2f)
+        {
+            TryBitePlayer();
         }
 
         // Yürürken hafif canavar salınımı (waddle)
@@ -361,12 +511,38 @@ public class Map10Enemy : MonoBehaviour
         }
     }
 
+    private void TryBitePlayer()
+    {
+        if (biteTimer > 0f || M10Round.Stopped) return;
+
+        biteTimer = 1.6f;
+        M10AudioManager.EnsureInstance().PlayMonsterBite(enemyAudio);
+        if (Map10CameraFollow.Instance != null)
+        {
+            Map10CameraFollow.Instance.Shake(0.22f, 0.25f);
+        }
+    }
+
+    void OnCollisionEnter(Collision collision)
+    {
+        if (!Application.isPlaying) return;
+        if (collision.gameObject.CompareTag("Player"))
+        {
+            isAggro = true;
+            TryBitePlayer();
+        }
+    }
+
     /// <summary>
     /// Mandalina mermisi çarpınca hasar alır
     /// </summary>
     public void TakeDamage(int damage, Vector3 hitPoint)
     {
+        if (isDead) return;
+
         currentHealth -= damage;
+        if (M10Round.Instance != null) M10Round.Instance.AddPoints(1);
+
         Debug.Log($"[Map10Enemy] Canavar mandalinayla vuruldu! Kalan Can: {currentHealth}/{maxHealth}");
 
         // Vurulunca anında oyuncuya agro olur
@@ -390,6 +566,123 @@ public class Map10Enemy : MonoBehaviour
         }
     }
 
+    private void SanitizeCustomMonsterInstance(GameObject instance)
+    {
+        if (instance == null) return;
+
+        // Alt objelerde varsa collider/rigidbody/kamera/ışık/audio listener kaldır
+        foreach (Collider col in instance.GetComponentsInChildren<Collider>(true))
+        {
+            if (col == null) continue;
+            if (Application.isPlaying) Destroy(col);
+            else DestroyImmediate(col);
+        }
+        foreach (Rigidbody childRb in instance.GetComponentsInChildren<Rigidbody>(true))
+        {
+            if (childRb == null) continue;
+            if (Application.isPlaying) Destroy(childRb);
+            else DestroyImmediate(childRb);
+        }
+        foreach (AudioListener al in instance.GetComponentsInChildren<AudioListener>(true))
+        {
+            if (al == null) continue;
+            if (Application.isPlaying) Destroy(al);
+            else DestroyImmediate(al);
+        }
+        foreach (Component comp in instance.GetComponentsInChildren<Component>(true))
+        {
+            if (comp == null) continue;
+            string tName = comp.GetType().Name;
+            if (tName == "UniversalAdditionalCameraData" || tName == "UniversalAdditionalLightData")
+            {
+                if (Application.isPlaying) Destroy(comp);
+                else DestroyImmediate(comp);
+            }
+        }
+        foreach (Camera cam in instance.GetComponentsInChildren<Camera>(true))
+        {
+            if (cam == null) continue;
+            cam.enabled = false;
+            if (Application.isPlaying) Destroy(cam);
+            else DestroyImmediate(cam);
+        }
+        foreach (Light l in instance.GetComponentsInChildren<Light>(true))
+        {
+            if (l == null) continue;
+            l.enabled = false;
+            if (Application.isPlaying) Destroy(l);
+            else DestroyImmediate(l);
+        }
+
+        // Performans: 27 canavarda gölge, probe ve motion vector yükünü kapat
+        foreach (Renderer r in instance.GetComponentsInChildren<Renderer>(true))
+        {
+            if (r == null) continue;
+            r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            r.lightProbeUsage = UnityEngine.Rendering.LightProbeUsage.Off;
+            r.reflectionProbeUsage = UnityEngine.Rendering.ReflectionProbeUsage.Off;
+            r.motionVectorGenerationMode = MotionVectorGenerationMode.ForceNoMotion;
+
+            if (r is SkinnedMeshRenderer smr)
+            {
+                smr.quality = SkinQuality.Bone2;
+                smr.updateWhenOffscreen = false;
+                smr.skinnedMotionVectors = false;
+            }
+        }
+    }
+
+    private void CacheRendererColors(Transform root)
+    {
+        originalBodyColor = bodyColor;
+        if (root == null)
+        {
+            bodyRenderers = null;
+            originalRendererColors = null;
+            return;
+        }
+
+        Renderer[] all = root.GetComponentsInChildren<Renderer>(true);
+        var filtered = new System.Collections.Generic.List<Renderer>(all.Length);
+        var colors = new System.Collections.Generic.List<Color>(all.Length);
+
+        for (int i = 0; i < all.Length; i++)
+        {
+            Renderer r = all[i];
+            if (r == null || r is ParticleSystemRenderer) continue;
+            if (r.gameObject.name.ToLowerInvariant().Contains("eye_out")) continue;
+
+            Material sharedMat = r.sharedMaterial;
+            Color c = Color.white;
+            if (sharedMat != null)
+            {
+                if (sharedMat.HasProperty("_BaseColor"))
+                    c = sharedMat.GetColor("_BaseColor");
+                else if (sharedMat.HasProperty("_Color"))
+                    c = sharedMat.color;
+            }
+
+            filtered.Add(r);
+            colors.Add(c);
+        }
+
+        bodyRenderers = filtered.ToArray();
+        originalRendererColors = colors.ToArray();
+    }
+
+    private static void SetMaterialColor(Material mat, Color color)
+    {
+        if (mat == null) return;
+        if (mat.HasProperty("_BaseColor"))
+        {
+            mat.SetColor("_BaseColor", color);
+        }
+        if (mat.HasProperty("_Color"))
+        {
+            mat.color = color;
+        }
+    }
+
     private void FlashColor(Color color)
     {
         if (bodyRenderers == null) return;
@@ -399,7 +692,7 @@ public class Map10Enemy : MonoBehaviour
         {
             if (bodyRenderers[i] != null && bodyRenderers[i].material != null)
             {
-                bodyRenderers[i].material.color = color;
+                SetMaterialColor(bodyRenderers[i].material, color);
             }
         }
     }
@@ -411,13 +704,23 @@ public class Map10Enemy : MonoBehaviour
         {
             if (bodyRenderers[i] != null && bodyRenderers[i].material != null)
             {
-                bodyRenderers[i].material.color = originalBodyColor;
+                Color restore = (originalRendererColors != null && i < originalRendererColors.Length)
+                    ? originalRendererColors[i]
+                    : originalBodyColor;
+                SetMaterialColor(bodyRenderers[i].material, restore);
             }
         }
     }
 
     private void Die()
     {
+        if (isDead) return;
+        isDead = true;
+
+        if (M10Round.Instance != null) M10Round.Instance.AddPoints(5);
+        M10ScorePopup.Spawn(transform.position + Vector3.up * 1.35f, "+5", new Color(1f, 0.85f, 0.15f), 28);
+
+
         Debug.Log("[Map10Enemy] 💀 Canavar yenildi ve öldü!");
 
         // Ölüm parçalanma efekti (mandalina ile patlayan canavar parçacıkları)
@@ -448,10 +751,12 @@ public class Map10Enemy : MonoBehaviour
         Destroy(gameObject);
     }
 
+    private static GUIStyle healthLabelStyle;
+
     void OnGUI()
     {
         // Tetiklenmiş canavarın üzerinde can barı (5 bölmeli) göster
-        if (Application.isPlaying && isAggro && currentHealth > 0 && Camera.main != null)
+        if (Application.isPlaying && !M10Round.Stopped && !Map10Finish.IsLevelFinished && isAggro && currentHealth > 0 && Camera.main != null)
         {
             Vector3 screenPos = Camera.main.WorldToScreenPoint(transform.position + Vector3.up * 1.8f);
 
@@ -465,23 +770,25 @@ public class Map10Enemy : MonoBehaviour
                 // Arka plan kutusu
                 GUI.Box(new Rect(x - 2, y - 2, barWidth + 4, barHeight + 4), "");
 
-                // Doluluk oranı
+                // Doluluk oranı (her kare Texture2D üretmeden beyaz doku üzerinden çiz)
                 float healthPercent = (float)currentHealth / maxHealth;
-                Color barColor = Color.Lerp(Color.red, Color.green, healthPercent);
-
-                Texture2D barTex = new Texture2D(1, 1);
-                barTex.SetPixel(0, 0, barColor);
-                barTex.Apply();
-
-                GUI.DrawTexture(new Rect(x, y, barWidth * healthPercent, barHeight), barTex);
+                Color prevColor = GUI.color;
+                GUI.color = Color.Lerp(Color.red, Color.green, healthPercent);
+                GUI.DrawTexture(new Rect(x, y, barWidth * healthPercent, barHeight), Texture2D.whiteTexture);
+                GUI.color = prevColor;
 
                 // Yazı
-                GUIStyle style = new GUIStyle();
-                style.fontSize = 11;
-                style.fontStyle = FontStyle.Bold;
-                style.normal.textColor = Color.white;
-                style.alignment = TextAnchor.MiddleCenter;
-                GUI.Label(new Rect(x, y - 1, barWidth, barHeight), $"{currentHealth}/{maxHealth}", style);
+                if (healthLabelStyle == null)
+                {
+                    healthLabelStyle = new GUIStyle
+                    {
+                        fontSize = 11,
+                        fontStyle = FontStyle.Bold,
+                        alignment = TextAnchor.MiddleCenter
+                    };
+                    healthLabelStyle.normal.textColor = Color.white;
+                }
+                GUI.Label(new Rect(x, y - 1, barWidth, barHeight), $"{currentHealth}/{maxHealth}", healthLabelStyle);
             }
         }
     }

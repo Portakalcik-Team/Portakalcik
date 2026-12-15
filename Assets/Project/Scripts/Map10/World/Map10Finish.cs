@@ -1,13 +1,51 @@
 using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.SceneManagement;
 
 [ExecuteAlways]
 public class Map10Finish : MonoBehaviour
 {
+    public static bool IsLevelFinished { get; private set; }
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ResetStatics()
+    {
+        IsLevelFinished = false;
+    }
+
+    [Header("Film Bitişi Jenerik Ayarları")]
+    [SerializeField] private float creditsScrollSpeed = 52f;
+    [SerializeField] private string[] teamMemberNames = new string[]
+    {
+        "1. İsim Soyisim",
+        "2. İsim Soyisim",
+        "3. İsim Soyisim",
+        "4. İsim Soyisim",
+        "5. İsim Soyisim",
+        "6. İsim Soyisim",
+        "7. İsim Soyisim",
+        "8. İsim Soyisim",
+        "9. İsim Soyisim",
+        "10. İsim Soyisim",
+        "11. Yiğit Kaan (Map 10)"
+    };
+
     private bool isFinished = false;
     private float finishTime = 0f;
     private int collectedMandarins = 0;
+    private int finalScore = 0;
     private Transform visualContainer;
     private Transform portalRing;
+    private Texture2D fadeTex;
+    private Texture2D barTex;
+
+    void Awake()
+    {
+        if (Application.isPlaying)
+        {
+            IsLevelFinished = false;
+        }
+    }
 
     void OnEnable()
     {
@@ -39,6 +77,11 @@ public class Map10Finish : MonoBehaviour
         visualContainer.SetParent(transform);
         visualContainer.localPosition = Vector3.zero;
         visualContainer.localRotation = Quaternion.identity;
+
+        float sx = Mathf.Max(0.05f, Mathf.Abs(transform.localScale.x));
+        float sy = Mathf.Max(0.05f, Mathf.Abs(transform.localScale.y));
+        float sz = Mathf.Max(0.05f, Mathf.Abs(transform.localScale.z));
+        visualContainer.localScale = new Vector3(1f / sx, 1f / sy, 1f / sz);
 
         Shader shader = Shader.Find("Universal Render Pipeline/Lit");
         if (shader == null) shader = Shader.Find("Standard");
@@ -113,6 +156,11 @@ public class Map10Finish : MonoBehaviour
             float pulse = 1f + Mathf.Sin(Time.time * 3f) * 0.08f;
             portalRing.localScale = new Vector3(1.7f * pulse, 2.3f * pulse, 0.25f);
         }
+
+        if (Application.isPlaying && isFinished && Keyboard.current != null && Keyboard.current.rKey.wasPressedThisFrame)
+        {
+            RestartLevel();
+        }
     }
 
     void OnTriggerEnter(Collider other)
@@ -138,25 +186,57 @@ public class Map10Finish : MonoBehaviour
     private void TriggerFinish(GameObject player)
     {
         isFinished = true;
-        finishTime = Time.time;
+        IsLevelFinished = true;
+        finishTime = Time.unscaledTime;
 
-        Debug.Log("[Map10] 🏆 LEVEL COMPLETED! Labirent tamamlandı!");
+        Debug.Log("[Map10] 🏆 LEVEL COMPLETED! Sinematik bitiş başlıyor!");
 
-        // 1. Kamera Sarsıntısı (Camera Shake)
-        if (Map10CameraFollow.Instance != null)
+        // Oyuncu hareketini durdur
+        Rigidbody playerRb = player.GetComponent<Rigidbody>();
+        if (playerRb != null)
         {
-            Map10CameraFollow.Instance.Shake(1.5f, 0.5f);
+            playerRb.linearVelocity = Vector3.zero;
+            playerRb.angularVelocity = Vector3.zero;
         }
 
-        // 2. Kalan mandalinaları öğren
+        // Kalan mandalinaları al
         Map10PlayerCarry carry = player.GetComponent<Map10PlayerCarry>();
         if (carry != null)
         {
             collectedMandarins = carry.MandarinCount;
         }
 
-        // 3. Konfeti / Kutlama Parçacıkları Saç
+        // Tur sayacını ve HUD'u zafer için durdur (GameOver paneli açmadan)
+        if (M10Round.Instance != null)
+        {
+            int bonus = 300 + Mathf.CeilToInt(M10Round.Instance.TimeLeft) * 3 + collectedMandarins * 20;
+            M10Round.Instance.AddPoints(bonus);
+            finalScore = M10Round.Instance.Score;
+            M10Round.Instance.StopForVictory();
+        }
+
+        // Sahnedeki tüm sesleri sustur ve sadece M10bitiş müziğini çal
+        M10AudioManager.EnsureInstance().PlayFinishAndSilenceAll();
+
+        // Sinematik göğe yükselme kamerasını başlat + hafif kutlama sarsıntısı
+        if (Map10CameraFollow.Instance != null)
+        {
+            Map10CameraFollow.Instance.StartFinishCinematic(player.transform.position);
+            Map10CameraFollow.Instance.Shake(0.6f, 0.25f);
+        }
+
+        // Konfeti / Kutlama Parçacıkları Saç
         SpawnCelebrationParticles(player.transform.position);
+
+        Cursor.lockState = CursorLockMode.None;
+        Cursor.visible = true;
+    }
+
+    private void RestartLevel()
+    {
+        IsLevelFinished = false;
+        Time.timeScale = 1f;
+        SceneManager.LoadScene(SceneManager.GetActiveScene().name);
     }
 
     private void SpawnCelebrationParticles(Vector3 origin)
@@ -166,11 +246,11 @@ public class Map10Finish : MonoBehaviour
 
         Color[] colors = new Color[]
         {
-            new Color(1f, 0.85f, 0.1f), // Altın sarısı
-            new Color(1f, 0.45f, 0f),   // Mandalina turuncusu
-            new Color(0.2f, 0.85f, 0.3f), // Canlı yeşil
-            new Color(0.9f, 0.2f, 0.4f), // Pembe/Kırmızı
-            new Color(0.2f, 0.6f, 1f)    // Mavi
+            new Color(1f, 0.85f, 0.1f),
+            new Color(1f, 0.45f, 0f),
+            new Color(0.2f, 0.85f, 0.3f),
+            new Color(0.9f, 0.2f, 0.4f),
+            new Color(0.2f, 0.6f, 1f)
         };
 
         for (int i = 0; i < 25; i++)
@@ -196,58 +276,142 @@ public class Map10Finish : MonoBehaviour
         }
     }
 
+    private void EnsureOverlayTextures()
+    {
+        if (fadeTex == null)
+        {
+            fadeTex = new Texture2D(1, 1);
+            fadeTex.SetPixel(0, 0, Color.black);
+            fadeTex.Apply();
+        }
+        if (barTex == null)
+        {
+            barTex = new Texture2D(1, 1);
+            barTex.SetPixel(0, 0, Color.black);
+            barTex.Apply();
+        }
+    }
+
+    private void DrawCreditLine(float y, string text, GUIStyle style, float height = 40f)
+    {
+        if (y + height < 45f || y > Screen.height - 45f) return;
+
+        GUIStyle shadow = new GUIStyle(style);
+        shadow.normal.textColor = new Color(0f, 0f, 0f, 0.85f);
+        GUI.Label(new Rect(2f, y + 2f, Screen.width, height), text, shadow);
+        GUI.Label(new Rect(0f, y, Screen.width, height), text, style);
+    }
+
     void OnGUI()
     {
         if (!isFinished) return;
 
-        // Arka planı hafif karartan şık gölge
-        GUI.color = new Color(0f, 0f, 0f, 0.65f);
-        GUI.DrawTexture(new Rect(0, 0, Screen.width, Screen.height), Texture2D.whiteTexture);
+        EnsureOverlayTextures();
+
+        float elapsed = Mathf.Max(0f, Time.unscaledTime - finishTime);
+
+        // Yavaşça koyulaşan atmosferik perde (alttan yükselen labirent hala görünsün)
+        float bgAlpha = Mathf.Lerp(0f, 0.56f, Mathf.Clamp01(elapsed / 2.8f));
+        GUI.color = new Color(0f, 0f, 0f, bgAlpha);
+        GUI.DrawTexture(new Rect(0, 0, Screen.width, Screen.height), fadeTex);
+
+        // Sinematik üst ve alt film şeritleri (Letterbox)
+        float barHeight = 52f;
+        GUI.color = new Color(0f, 0f, 0f, 0.92f);
+        GUI.DrawTexture(new Rect(0, 0, Screen.width, barHeight), barTex);
+        GUI.DrawTexture(new Rect(0, Screen.height - barHeight, Screen.width, barHeight), barTex);
         GUI.color = Color.white;
 
-        // Ortadaki Zafer Kutusu
-        float boxWidth = 480f;
-        float boxHeight = 220f;
-        float x = (Screen.width - boxWidth) / 2f;
-        float y = (Screen.height - boxHeight) / 2f;
+        // Yazı stilleri
+        GUIStyle titleStyle = new GUIStyle
+        {
+            fontSize = 36,
+            fontStyle = FontStyle.Bold,
+            alignment = TextAnchor.MiddleCenter
+        };
+        titleStyle.normal.textColor = new Color(1f, 0.82f, 0.2f);
 
-        GUIStyle boxStyle = new GUIStyle(GUI.skin.box);
-        GUI.Box(new Rect(x, y, boxWidth, boxHeight), "", boxStyle);
+        GUIStyle subtitleStyle = new GUIStyle
+        {
+            fontSize = 20,
+            fontStyle = FontStyle.Bold,
+            alignment = TextAnchor.MiddleCenter
+        };
+        subtitleStyle.normal.textColor = new Color(1f, 0.58f, 0.15f);
 
-        // Başlık: LEVEL COMPLETED!
-        GUIStyle titleStyle = new GUIStyle();
-        titleStyle.fontSize = 32;
-        titleStyle.fontStyle = FontStyle.Bold;
-        titleStyle.alignment = TextAnchor.MiddleCenter;
-        titleStyle.normal.textColor = new Color(1f, 0.85f, 0.2f); // Altın sarısı
+        GUIStyle sectionStyle = new GUIStyle
+        {
+            fontSize = 22,
+            fontStyle = FontStyle.Bold,
+            alignment = TextAnchor.MiddleCenter
+        };
+        sectionStyle.normal.textColor = new Color(0.85f, 0.9f, 1f);
 
-        GUI.Label(new Rect(x, y + 25, boxWidth, 45), "🎉 LEVEL COMPLETED! 🎉", titleStyle);
+        GUIStyle nameStyle = new GUIStyle
+        {
+            fontSize = 24,
+            fontStyle = FontStyle.Normal,
+            alignment = TextAnchor.MiddleCenter
+        };
+        nameStyle.normal.textColor = Color.white;
 
-        // Alt Açıklama
-        GUIStyle subStyle = new GUIStyle();
-        subStyle.fontSize = 18;
-        subStyle.fontStyle = FontStyle.Normal;
-        subStyle.alignment = TextAnchor.MiddleCenter;
-        subStyle.normal.textColor = Color.white;
+        GUIStyle statsStyle = new GUIStyle
+        {
+            fontSize = 19,
+            fontStyle = FontStyle.Bold,
+            alignment = TextAnchor.MiddleCenter
+        };
+        statsStyle.normal.textColor = new Color(0.45f, 1f, 0.55f);
 
-        GUI.Label(new Rect(x, y + 80, boxWidth, 30), "Tebrikler! Labirenti başarıyla tamamladın!", subStyle);
+        GUIStyle thanksStyle = new GUIStyle
+        {
+            fontSize = 30,
+            fontStyle = FontStyle.Bold,
+            alignment = TextAnchor.MiddleCenter
+        };
+        thanksStyle.normal.textColor = new Color(1f, 0.85f, 0.25f);
 
-        // Mandalina İstatistiği
-        GUIStyle statStyle = new GUIStyle();
-        statStyle.fontSize = 16;
-        statStyle.fontStyle = FontStyle.Bold;
-        statStyle.alignment = TextAnchor.MiddleCenter;
-        statStyle.normal.textColor = new Color(1f, 0.6f, 0.1f);
+        // Alttan yukarı akan film jeneriği başlangıç Y konumu
+        int count = teamMemberNames != null ? teamMemberNames.Length : 0;
+        float creditsBlockHeight = 250f + count * 46f;
+        float rawStartY = Screen.height - 40f - elapsed * creditsScrollSpeed;
+        float finalStopY = (Screen.height * 0.5f) - creditsBlockHeight;
+        float startY = Mathf.Max(finalStopY, rawStartY);
 
-        GUI.Label(new Rect(x, y + 115, boxWidth, 30), $"🍊 Kalan Mandalina: {collectedMandarins}", statStyle);
+        float cursorY = startY;
+        DrawCreditLine(cursorY, "🏆 PORTAKALCIK 🏆", titleStyle, 50f);
+        cursorY += 54f;
 
-        // Tebrik Mesajı
-        GUIStyle hintStyle = new GUIStyle();
-        hintStyle.fontSize = 13;
-        hintStyle.fontStyle = FontStyle.Italic;
-        hintStyle.alignment = TextAnchor.MiddleCenter;
-        hintStyle.normal.textColor = new Color(0.8f, 0.8f, 0.8f);
+        DrawCreditLine(cursorY, "MAP 10 — SON BÖLÜM TAMAMLANDI", subtitleStyle, 34f);
+        cursorY += 68f;
 
-        GUI.Label(new Rect(x, y + 160, boxWidth, 25), "Harika bir kaçıştı! Yeni maceralara hazır ol.", hintStyle);
+        DrawCreditLine(cursorY, "— EMEĞİ GEÇENLER —", sectionStyle, 36f);
+        cursorY += 52f;
+
+        if (teamMemberNames != null)
+        {
+            for (int i = 0; i < teamMemberNames.Length; i++)
+            {
+                DrawCreditLine(cursorY, teamMemberNames[i], nameStyle, 40f);
+                cursorY += 46f;
+            }
+        }
+
+        cursorY += 32f;
+        DrawCreditLine(cursorY, $"Toplam Skor: {finalScore}   |   Kalan Mandalina: {collectedMandarins}", statsStyle, 34f);
+        cursorY += 54f;
+
+        DrawCreditLine(cursorY, "OYNADIĞINIZ İÇİN TEŞEKKÜRLER!", thanksStyle, 48f);
+
+        // Sağ alt köşede tekrar oyna butonu (4 saniye sonra görünür)
+        if (elapsed > 3.5f)
+        {
+            float btnW = 165f;
+            float btnH = 34f;
+            if (GUI.Button(new Rect(Screen.width - btnW - 20f, Screen.height - barHeight + 9f, btnW, btnH), "Tekrar Oyna [R]"))
+            {
+                RestartLevel();
+            }
+        }
     }
 }

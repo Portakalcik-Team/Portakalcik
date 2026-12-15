@@ -12,7 +12,9 @@ public class Map10PlayerCarry : MonoBehaviour
 
     [Header("Durum")]
     [SerializeField] private int mandarinCount = 0;
+    [SerializeField] private int heavyMandarinCount = 0;
     public int MandarinCount => mandarinCount;
+    public int HeavyMandarinCount => heavyMandarinCount;
 
     // Belde oluşturulan mandalina objeleri
     private readonly List<GameObject> beltOrbs = new List<GameObject>();
@@ -41,9 +43,6 @@ public class Map10PlayerCarry : MonoBehaviour
         }
     }
 
-    /// <summary>
-    /// Beldeki mandalinaların dairesel dizilimini günceller
-    /// </summary>
     private void UpdateBeltVisuals()
     {
         int visualCount = Mathf.Min(mandarinCount, maxBeltCapacity);
@@ -102,9 +101,6 @@ public class Map10PlayerCarry : MonoBehaviour
         }
     }
 
-    /// <summary>
-    /// Ağaçtan veya yerden mandalina toplandığında çağrılır
-    /// </summary>
     public void AddMandarin(int amount = 1)
     {
         if (amount <= 0) return;
@@ -113,9 +109,6 @@ public class Map10PlayerCarry : MonoBehaviour
         Debug.Log($"[Map10] +{amount} Mandalina toplandı! Beldeki Toplam: {mandarinCount}");
     }
 
-    /// <summary>
-    /// İleride silah veya mermi sistemi için mandalina harcar
-    /// </summary>
     public bool UseMandarin(int amount = 1)
     {
         if (mandarinCount < amount) return false;
@@ -125,9 +118,20 @@ public class Map10PlayerCarry : MonoBehaviour
         return true;
     }
 
-    /// <summary>
-    /// PlayerDrop.cs tarafından çağrılan bırakma fonksiyonu
-    /// </summary>
+    public void AddHeavyMandarin(int amount = 1)
+    {
+        if (amount <= 0) return;
+        heavyMandarinCount += amount;
+        Debug.Log($"[Map10] +{amount} HEAVY Mandalina alındı! Sağ Tık ile tek atabilirsin. Toplam Heavy: {heavyMandarinCount}");
+    }
+
+    public bool UseHeavyMandarin(int amount = 1)
+    {
+        if (heavyMandarinCount < amount) return false;
+        heavyMandarinCount -= amount;
+        return true;
+    }
+
     public void DropCargo()
     {
         // Yakında toplanacak bir ağaç varsa drop yapmasın
@@ -156,5 +160,24 @@ public class Map10PlayerCarry : MonoBehaviour
         Rigidbody rb = dropped.AddComponent<Rigidbody>();
         rb.mass = 0.2f;
         rb.AddForce(transform.forward * 2f + Vector3.up * 2f, ForceMode.Impulse);
+    }
+
+    void OnGUI()
+    {
+        if (!Application.isPlaying || M10Round.Stopped || Map10Finish.IsLevelFinished) return;
+
+        GUIStyle boxStyle = new GUIStyle(GUI.skin.box);
+        boxStyle.fontSize = 15;
+        boxStyle.fontStyle = FontStyle.Bold;
+        boxStyle.alignment = TextAnchor.MiddleLeft;
+        boxStyle.normal.textColor = Color.white;
+
+        float x = 20f;
+        float y = Screen.height - 86f;
+        GUI.Box(new Rect(x, y, 250f, 32f), $"  🍊 Mandalina (Sol Tık): {mandarinCount}", boxStyle);
+
+        GUIStyle heavyStyle = new GUIStyle(boxStyle);
+        heavyStyle.normal.textColor = heavyMandarinCount > 0 ? new Color(1f, 0.85f, 0.2f) : new Color(0.65f, 0.65f, 0.65f);
+        GUI.Box(new Rect(x, y + 36f, 250f, 32f), $"  🔥 Heavy (Sağ Tık): {heavyMandarinCount}", heavyStyle);
     }
 }

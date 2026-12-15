@@ -87,10 +87,14 @@ public class M10PlayerMove : MonoBehaviour
             envMgr.AddComponent<Map10Environment>();
         }
 
-        // Çıkış (Finish/Exit) objelerini Map10Finish ile donat
+        // Çıkış (sadece asıl Exit/Finish objesini) Map10Finish ile donat; Path_Exit veya alt görselleri atla
         foreach (GameObject obj in FindObjectsByType<GameObject>(FindObjectsSortMode.None))
         {
-            if (obj != null && (obj.name.ToLower().Contains("exit") || obj.name.ToLower().Contains("finish")))
+            if (obj == null) continue;
+            string lower = obj.name.ToLower();
+            if (lower.StartsWith("path_") || lower == "exitportalvisuals") continue;
+
+            if (lower == "exit" || lower.StartsWith("exit ") || lower == "finish" || lower.StartsWith("finish "))
             {
                 if (obj.GetComponent<Map10Finish>() == null)
                 {
@@ -102,6 +106,12 @@ public class M10PlayerMove : MonoBehaviour
 
     void Update()
     {
+        if (M10Round.Stopped || M10AudioManager.IsSettingsOpen || Map10Finish.IsLevelFinished)
+        {
+            direction = Vector3.zero;
+            return;
+        }
+
         if (cameraTransform == null && Camera.main != null)
         {
             cameraTransform = Camera.main.transform;
@@ -167,6 +177,12 @@ public class M10PlayerMove : MonoBehaviour
     void FixedUpdate()
     {
         if (rb == null) return;
+
+        if (M10Round.Stopped || Map10Finish.IsLevelFinished)
+        {
+            rb.linearVelocity = new Vector3(0f, rb.linearVelocity.y, 0f);
+            return;
+        }
 
         Vector3 wanted = direction * maxSpeed;
         Vector3 v = rb.linearVelocity;

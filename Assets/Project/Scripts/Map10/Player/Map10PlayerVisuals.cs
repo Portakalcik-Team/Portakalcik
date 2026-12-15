@@ -3,17 +3,21 @@ using UnityEngine;
 [ExecuteAlways]
 public class Map10PlayerVisuals : MonoBehaviour
 {
+    [Header("İsteğe Bağlı Gerçek İnsan Modeli Prefabı")]
+    [SerializeField] private GameObject customHumanPrefab;
+
     [Header("Karakter Renkleri")]
-    [SerializeField] private Color bodyColor = new Color(0.2f, 0.6f, 0.9f);    // Şık mavi tulum/kıyafet
-    [SerializeField] private Color skinColor = new Color(1.0f, 0.85f, 0.72f); // Tatlı ten rengi
-    [SerializeField] private Color eyeColor = new Color(0.1f, 0.1f, 0.15f);   // Canlı koyu gözler
-    [SerializeField] private Color shoeColor = new Color(0.3f, 0.2f, 0.15f);  // Ayakkabı kahverengisi
-    [SerializeField] private Color leafColor = new Color(0.25f, 0.8f, 0.3f);  // Başındaki tatlı yaprak
-    [SerializeField] private Color beltColor = new Color(0.35f, 0.2f, 0.1f);  // Deri kemer
+    [SerializeField] private Color jacketColor = new Color(0.18f, 0.45f, 0.78f); // Mont / Gövde
+    [SerializeField] private Color pantsColor = new Color(0.18f, 0.2f, 0.26f);   // Koyu pantolon
+    [SerializeField] private Color skinColor = new Color(0.96f, 0.8f, 0.67f);   // Ten rengi
+    [SerializeField] private Color hairColor = new Color(0.16f, 0.1f, 0.07f);   // Saç rengi
+    [SerializeField] private Color eyeColor = new Color(0.1f, 0.1f, 0.15f);     // Gözler
+    [SerializeField] private Color shoeColor = new Color(0.24f, 0.15f, 0.1f);   // Ayakkabı
+    [SerializeField] private Color beltColor = new Color(0.32f, 0.18f, 0.08f);  // Kemer
 
     private Transform visualContainer;
     private Transform leftArm, rightArm;
-    private Transform leftFoot, rightFoot;
+    private Transform leftLeg, rightLeg;
     private Transform head;
     private Rigidbody rb;
 
@@ -31,11 +35,9 @@ public class Map10PlayerVisuals : MonoBehaviour
     {
         rb = GetComponent<Rigidbody>();
 
-        // Player'ın eski kaba küp MeshRenderer'ını gizle
         MeshRenderer baseRend = GetComponent<MeshRenderer>();
         if (baseRend != null) baseRend.enabled = false;
 
-        // Eski nose varsa gizle (kendi sevimli yüzümüzü yapacağız)
         Transform oldNose = transform.Find("Nose");
         if (oldNose != null)
         {
@@ -43,24 +45,57 @@ public class Map10PlayerVisuals : MonoBehaviour
             if (noseRend != null) noseRend.enabled = false;
         }
 
-        // Zaten oluşturulmuşsa tekrar oluşturma
-        Transform existing = transform.Find("CharacterVisuals");
-        if (existing != null)
+        // Eğer kullanıcı kendi gerçek insan FBX/Prefab modelini atadıysa onu kullan
+        if (customHumanPrefab != null)
         {
-            visualContainer = existing;
-            leftArm = existing.Find("LeftArm");
-            rightArm = existing.Find("RightArm");
-            leftFoot = existing.Find("LeftFoot");
-            rightFoot = existing.Find("RightFoot");
-            head = existing.Find("Head");
+            Transform customExisting = transform.Find("CustomHumanVisual");
+            if (customExisting == null)
+            {
+                Transform oldProc = transform.Find("CharacterVisuals");
+                if (oldProc != null)
+                {
+                    if (Application.isPlaying) Destroy(oldProc.gameObject);
+                    else DestroyImmediate(oldProc.gameObject);
+                }
+
+                GameObject model = Instantiate(customHumanPrefab, transform);
+                model.name = "CustomHumanVisual";
+                model.transform.localPosition = new Vector3(0f, -0.5f, 0f);
+                model.transform.localRotation = Quaternion.identity;
+                model.transform.localScale = new Vector3(
+                    1f / Mathf.Max(0.01f, transform.localScale.x),
+                    1f / Mathf.Max(0.01f, transform.localScale.y),
+                    1f / Mathf.Max(0.01f, transform.localScale.z)
+                );
+            }
             return;
         }
 
-        // Yeni karakter görselini oluştur
-        BuildCharacterVisuals();
+        Transform existing = transform.Find("CharacterVisuals");
+        if (existing != null)
+        {
+            // Eski basit kapsül görseliyse yeni insan oranlı modele yükselt
+            if (existing.Find("LeftLeg") == null)
+            {
+                if (Application.isPlaying) Destroy(existing.gameObject);
+                else DestroyImmediate(existing.gameObject);
+            }
+            else
+            {
+                visualContainer = existing;
+                leftArm = existing.Find("LeftArm");
+                rightArm = existing.Find("RightArm");
+                leftLeg = existing.Find("LeftLeg");
+                rightLeg = existing.Find("RightLeg");
+                head = existing.Find("Head");
+                return;
+            }
+        }
+
+        BuildHumanVisuals();
     }
 
-    private void BuildCharacterVisuals()
+    private void BuildHumanVisuals()
     {
         GameObject container = new GameObject("CharacterVisuals");
         visualContainer = container.transform;
@@ -68,121 +103,83 @@ public class Map10PlayerVisuals : MonoBehaviour
         visualContainer.localPosition = Vector3.zero;
         visualContainer.localRotation = Quaternion.identity;
 
-        // Player'ın scale'i (0.5, 1.5, 0.5) olduğu için parçaların basık görünmemesi amacıyla
-        // container scale'ini normalize ediyoruz
-        visualContainer.localScale = new Vector3(1f / transform.localScale.x, 1f / transform.localScale.y, 1f / transform.localScale.z);
+        float sx = Mathf.Max(0.01f, transform.localScale.x);
+        float sy = Mathf.Max(0.01f, transform.localScale.y);
+        float sz = Mathf.Max(0.01f, transform.localScale.z);
+        visualContainer.localScale = new Vector3(1f / sx, 1f / sy, 1f / sz);
 
         Shader shader = Shader.Find("Universal Render Pipeline/Lit");
         if (shader == null) shader = Shader.Find("Standard");
 
-        Material bodyMat = new Material(shader) { color = bodyColor };
+        Material jacketMat = new Material(shader) { color = jacketColor };
+        Material pantsMat = new Material(shader) { color = pantsColor };
         Material skinMat = new Material(shader) { color = skinColor };
+        Material hairMat = new Material(shader) { color = hairColor };
         Material eyeMat = new Material(shader) { color = eyeColor };
         Material shoeMat = new Material(shader) { color = shoeColor };
-        Material leafMat = new Material(shader) { color = leafColor };
         Material beltMat = new Material(shader) { color = beltColor };
 
-        // 1. Gövde (Torso)
-        GameObject torso = GameObject.CreatePrimitive(PrimitiveType.Capsule);
-        torso.name = "Torso";
-        torso.transform.SetParent(visualContainer);
-        torso.transform.localPosition = new Vector3(0f, 0.65f, 0f);
-        torso.transform.localScale = new Vector3(0.55f, 0.45f, 0.45f);
-        StripCollider(torso);
-        torso.GetComponent<Renderer>().material = bodyMat;
+        // Ayak tabanı oyuncu kapsülünün altına (-0.75m) denk gelecek şekilde insan oranları
+        float baseY = -0.75f;
 
-        // 2. Kemer Çemberi (Belt Band - Mandalinaların takıldığı görsel zemin)
-        GameObject belt = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
-        belt.name = "BeltBand";
-        belt.transform.SetParent(visualContainer);
-        belt.transform.localPosition = new Vector3(0f, 0.55f, 0f);
-        belt.transform.localScale = new Vector3(0.58f, 0.06f, 0.48f);
-        StripCollider(belt);
-        belt.GetComponent<Renderer>().material = beltMat;
+        // 1. Bacaklar (Kalça pivotlu Sol/Sağ Bacak + Ayakkabı)
+        leftLeg = CreateLimbPivot("LeftLeg", visualContainer, new Vector3(-0.12f, baseY + 0.72f, 0f));
+        CreatePart(PrimitiveType.Capsule, "ThighShin", leftLeg, new Vector3(0f, -0.34f, 0f), new Vector3(0.17f, 0.34f, 0.17f), pantsMat);
+        CreatePart(PrimitiveType.Cube, "Shoe", leftLeg, new Vector3(0f, -0.66f, 0.05f), new Vector3(0.17f, 0.12f, 0.27f), shoeMat);
 
-        // 3. Kafa (Head)
-        GameObject headObj = GameObject.CreatePrimitive(PrimitiveType.Sphere);
-        headObj.name = "Head";
+        rightLeg = CreateLimbPivot("RightLeg", visualContainer, new Vector3(0.12f, baseY + 0.72f, 0f));
+        CreatePart(PrimitiveType.Capsule, "ThighShin", rightLeg, new Vector3(0f, -0.34f, 0f), new Vector3(0.17f, 0.34f, 0.17f), pantsMat);
+        CreatePart(PrimitiveType.Cube, "Shoe", rightLeg, new Vector3(0f, -0.66f, 0.05f), new Vector3(0.17f, 0.12f, 0.27f), shoeMat);
+
+        // 2. Kalça & Gövde (Torso + Omuz + Kemer)
+        CreatePart(PrimitiveType.Cube, "Pelvis", visualContainer, new Vector3(0f, baseY + 0.75f, 0f), new Vector3(0.4f, 0.14f, 0.24f), pantsMat);
+        CreatePart(PrimitiveType.Cube, "BeltBand", visualContainer, new Vector3(0f, baseY + 0.83f, 0f), new Vector3(0.43f, 0.06f, 0.26f), beltMat);
+        CreatePart(PrimitiveType.Cube, "Torso", visualContainer, new Vector3(0f, baseY + 1.09f, 0f), new Vector3(0.44f, 0.48f, 0.25f), jacketMat);
+
+        // 3. Boyun ve Kafa + Saç
+        CreatePart(PrimitiveType.Cylinder, "Neck", visualContainer, new Vector3(0f, baseY + 1.37f, 0f), new Vector3(0.12f, 0.08f, 0.12f), skinMat);
+
+        GameObject headObj = CreatePart(PrimitiveType.Sphere, "Head", visualContainer, new Vector3(0f, baseY + 1.54f, 0f), new Vector3(0.28f, 0.31f, 0.28f), skinMat);
         head = headObj.transform;
-        head.SetParent(visualContainer);
-        head.localPosition = new Vector3(0f, 1.25f, 0f);
-        head.localScale = new Vector3(0.58f, 0.52f, 0.52f);
-        StripCollider(headObj);
-        headObj.GetComponent<Renderer>().material = skinMat;
 
-        // 4. Gözler (Eyes)
-        CreateEye(head, new Vector3(0.12f, 0.06f, 0.22f), eyeMat);
-        CreateEye(head, new Vector3(-0.12f, 0.06f, 0.22f), eyeMat);
+        // Saç kasketi / üst saç
+        CreatePart(PrimitiveType.Sphere, "HairTop", head, new Vector3(0f, 0.14f, -0.04f), new Vector3(1.06f, 0.82f, 1.08f), hairMat);
 
-        // 5. Sevimli Burun
-        GameObject cuteNose = GameObject.CreatePrimitive(PrimitiveType.Sphere);
-        cuteNose.name = "CuteNose";
-        cuteNose.transform.SetParent(head);
-        cuteNose.transform.localPosition = new Vector3(0f, -0.02f, 0.25f);
-        cuteNose.transform.localScale = new Vector3(0.09f, 0.08f, 0.1f);
-        StripCollider(cuteNose);
-        cuteNose.GetComponent<Renderer>().material = skinMat;
+        // Gözler & Burun
+        CreatePart(PrimitiveType.Sphere, "LeftEye", head, new Vector3(-0.18f, 0.06f, 0.44f), new Vector3(0.14f, 0.14f, 0.08f), eyeMat);
+        CreatePart(PrimitiveType.Sphere, "RightEye", head, new Vector3(0.18f, 0.06f, 0.44f), new Vector3(0.14f, 0.14f, 0.08f), eyeMat);
+        CreatePart(PrimitiveType.Sphere, "Nose", head, new Vector3(0f, -0.05f, 0.48f), new Vector3(0.14f, 0.14f, 0.16f), skinMat);
 
-        // 6. Başındaki Portakalcık Yaprağı (Temaya uygun sevimli filiz)
-        GameObject leaf = GameObject.CreatePrimitive(PrimitiveType.Sphere);
-        leaf.name = "HeadLeaf";
-        leaf.transform.SetParent(head);
-        leaf.transform.localPosition = new Vector3(0.04f, 0.32f, 0.02f);
-        leaf.transform.localScale = new Vector3(0.18f, 0.08f, 0.12f);
-        leaf.transform.localRotation = Quaternion.Euler(20f, 30f, 15f);
-        StripCollider(leaf);
-        leaf.GetComponent<Renderer>().material = leafMat;
+        // 4. Omuz Pivotlu Kollar ve Eller
+        leftArm = CreateLimbPivot("LeftArm", visualContainer, new Vector3(-0.3f, baseY + 1.28f, 0f));
+        CreatePart(PrimitiveType.Capsule, "Sleeve", leftArm, new Vector3(0f, -0.25f, 0f), new Vector3(0.14f, 0.26f, 0.14f), jacketMat);
+        CreatePart(PrimitiveType.Sphere, "Hand", leftArm, new Vector3(0f, -0.52f, 0f), new Vector3(0.13f, 0.13f, 0.13f), skinMat);
 
-        // 7. Kollar (Arms)
-        GameObject lArm = GameObject.CreatePrimitive(PrimitiveType.Capsule);
-        lArm.name = "LeftArm";
-        leftArm = lArm.transform;
-        leftArm.SetParent(visualContainer);
-        leftArm.localPosition = new Vector3(-0.35f, 0.7f, 0f);
-        leftArm.localScale = new Vector3(0.16f, 0.26f, 0.16f);
-        leftArm.localRotation = Quaternion.Euler(0f, 0f, 15f);
-        StripCollider(lArm);
-        lArm.GetComponent<Renderer>().material = bodyMat;
-
-        GameObject rArm = GameObject.CreatePrimitive(PrimitiveType.Capsule);
-        rArm.name = "RightArm";
-        rightArm = rArm.transform;
-        rightArm.SetParent(visualContainer);
-        rightArm.localPosition = new Vector3(0.35f, 0.7f, 0f);
-        rightArm.localScale = new Vector3(0.16f, 0.26f, 0.16f);
-        rightArm.localRotation = Quaternion.Euler(0f, 0f, -15f);
-        StripCollider(rArm);
-        rArm.GetComponent<Renderer>().material = bodyMat;
-
-        // 8. Ayaklar (Feet)
-        GameObject lFoot = GameObject.CreatePrimitive(PrimitiveType.Sphere);
-        lFoot.name = "LeftFoot";
-        leftFoot = lFoot.transform;
-        leftFoot.SetParent(visualContainer);
-        leftFoot.localPosition = new Vector3(-0.16f, 0.18f, 0.03f);
-        leftFoot.localScale = new Vector3(0.2f, 0.16f, 0.28f);
-        StripCollider(lFoot);
-        lFoot.GetComponent<Renderer>().material = shoeMat;
-
-        GameObject rFoot = GameObject.CreatePrimitive(PrimitiveType.Sphere);
-        rFoot.name = "RightFoot";
-        rightFoot = rFoot.transform;
-        rightFoot.SetParent(visualContainer);
-        rightFoot.localPosition = new Vector3(0.16f, 0.18f, 0.03f);
-        rightFoot.localScale = new Vector3(0.2f, 0.16f, 0.28f);
-        StripCollider(rFoot);
-        rFoot.GetComponent<Renderer>().material = shoeMat;
+        rightArm = CreateLimbPivot("RightArm", visualContainer, new Vector3(0.3f, baseY + 1.28f, 0f));
+        CreatePart(PrimitiveType.Capsule, "Sleeve", rightArm, new Vector3(0f, -0.25f, 0f), new Vector3(0.14f, 0.26f, 0.14f), jacketMat);
+        CreatePart(PrimitiveType.Sphere, "Hand", rightArm, new Vector3(0f, -0.52f, 0f), new Vector3(0.13f, 0.13f, 0.13f), skinMat);
     }
 
-    private void CreateEye(Transform parent, Vector3 localPos, Material mat)
+    private Transform CreateLimbPivot(string pivotName, Transform parent, Vector3 localPos)
     {
-        GameObject eye = GameObject.CreatePrimitive(PrimitiveType.Sphere);
-        eye.name = "Eye";
-        eye.transform.SetParent(parent);
-        eye.transform.localPosition = localPos;
-        eye.transform.localScale = new Vector3(0.08f, 0.11f, 0.08f);
-        StripCollider(eye);
-        eye.GetComponent<Renderer>().material = mat;
+        GameObject pivot = new GameObject(pivotName);
+        pivot.transform.SetParent(parent);
+        pivot.transform.localPosition = localPos;
+        pivot.transform.localRotation = Quaternion.identity;
+        return pivot.transform;
+    }
+
+    private GameObject CreatePart(PrimitiveType type, string partName, Transform parent, Vector3 localPos, Vector3 localScale, Material mat)
+    {
+        GameObject obj = GameObject.CreatePrimitive(type);
+        obj.name = partName;
+        obj.transform.SetParent(parent);
+        obj.transform.localPosition = localPos;
+        obj.transform.localScale = localScale;
+        StripCollider(obj);
+        Renderer r = obj.GetComponent<Renderer>();
+        if (r != null && mat != null) r.material = mat;
+        return obj;
     }
 
     private void StripCollider(GameObject obj)
@@ -197,7 +194,8 @@ public class Map10PlayerVisuals : MonoBehaviour
 
     void Update()
     {
-        // Prosedürel yürüme animasyonu (Waddle & Bobbing)
+        if (visualContainer == null) return;
+
         float speed = 0f;
         if (rb != null)
         {
@@ -207,36 +205,24 @@ public class Map10PlayerVisuals : MonoBehaviour
 
         if (speed > 0.1f)
         {
-            float walkTime = Time.time * 12f;
+            float walkTime = Time.time * 10f;
+            float swing = Mathf.Sin(walkTime) * 28f;
 
-            // Sağa sola tatlı sallanma
-            float tilt = Mathf.Sin(walkTime) * 6f;
-            if (visualContainer != null)
-            {
-                visualContainer.localRotation = Quaternion.Euler(0f, 0f, tilt);
-            }
+            if (leftLeg != null) leftLeg.localRotation = Quaternion.Euler(swing, 0f, 0f);
+            if (rightLeg != null) rightLeg.localRotation = Quaternion.Euler(-swing, 0f, 0f);
+            if (leftArm != null) leftArm.localRotation = Quaternion.Euler(-swing * 0.75f, 0f, 4f);
+            if (rightArm != null) rightArm.localRotation = Quaternion.Euler(swing * 0.75f, 0f, -4f);
 
-            // Kolların ve ayakların salınımı
-            float legSwing = Mathf.Sin(walkTime) * 25f;
-            if (leftFoot != null) leftFoot.localPosition = new Vector3(-0.16f, 0.18f + Mathf.Max(0, Mathf.Sin(walkTime) * 0.08f), Mathf.Sin(walkTime) * 0.12f);
-            if (rightFoot != null) rightFoot.localPosition = new Vector3(0.16f, 0.18f + Mathf.Max(0, -Mathf.Sin(walkTime) * 0.08f), -Mathf.Sin(walkTime) * 0.12f);
-
-            if (leftArm != null) leftArm.localRotation = Quaternion.Euler(-legSwing * 0.8f, 0f, 15f);
-            if (rightArm != null) rightArm.localRotation = Quaternion.Euler(legSwing * 0.8f, 0f, -15f);
+            float bob = Mathf.Abs(Mathf.Sin(walkTime)) * 0.03f;
+            visualContainer.localPosition = new Vector3(0f, bob, 0f);
         }
         else
         {
-            // Dururken tatlı nefes alma salınımı
-            float breath = Mathf.Sin(Time.time * 2.5f) * 1.5f;
-            if (visualContainer != null)
-            {
-                visualContainer.localRotation = Quaternion.Euler(breath, 0f, 0f);
-            }
-
-            if (leftFoot != null) leftFoot.localPosition = new Vector3(-0.16f, 0.18f, 0.03f);
-            if (rightFoot != null) rightFoot.localPosition = new Vector3(0.16f, 0.18f, 0.03f);
-            if (leftArm != null) leftArm.localRotation = Quaternion.Euler(0f, 0f, 15f);
-            if (rightArm != null) rightArm.localRotation = Quaternion.Euler(0f, 0f, -15f);
+            if (leftLeg != null) leftLeg.localRotation = Quaternion.Slerp(leftLeg.localRotation, Quaternion.identity, Time.deltaTime * 10f);
+            if (rightLeg != null) rightLeg.localRotation = Quaternion.Slerp(rightLeg.localRotation, Quaternion.identity, Time.deltaTime * 10f);
+            if (leftArm != null) leftArm.localRotation = Quaternion.Slerp(leftArm.localRotation, Quaternion.Euler(0f, 0f, 4f), Time.deltaTime * 10f);
+            if (rightArm != null) rightArm.localRotation = Quaternion.Slerp(rightArm.localRotation, Quaternion.Euler(0f, 0f, -4f), Time.deltaTime * 10f);
+            visualContainer.localPosition = Vector3.zero;
         }
     }
 }
