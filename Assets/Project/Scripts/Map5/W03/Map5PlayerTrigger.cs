@@ -6,12 +6,17 @@ public class Map5PlayerTrigger : MonoBehaviour
 {
     [SerializeField] private string message = "Toplandı!";   // Console'a yazılacak mesaj
     [SerializeField] private bool removeAfter = true;        // Mesajdan sonra yok olsun mu?
+    [SerializeField] private AudioClip sound;                // W10: dokununca çalacak ses (boş kalabilir)
 
     // Bir şey bu nesnenin tetik alanına girince çalışır
     void OnTriggerEnter(Collider other)
     {
         // Kim? Sadece "Player" etiketli nesne
         if (!other.CompareTag("Player")) return;
+
+        // W10: sesi oyuncunun hoparlörü çalar (bu nesne birazdan silinebilir)
+        AudioSource voice = other.GetComponent<AudioSource>();
+        if (voice != null && sound != null) voice.PlayOneShot(sound);
 
         // Yap: mesajı yaz, istenirse kendini sil
         Debug.Log(message);

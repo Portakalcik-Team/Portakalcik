@@ -2,19 +2,23 @@ using UnityEngine;
 
 // Oyuncu kargoya değince kargoyu başının üstüne alır.
 // W06: ağır kargo oyuncuyu da ağırlaştırır (zıplaması zayıflar).
+// W10: kargo alınca kısa bir ses çalar.
 public class Map5PlayerCarry : MonoBehaviour
 {
     [SerializeField] private Transform carryPoint;   // başın üstündeki nokta
+    [SerializeField] private AudioClip pickupSound;  // W10: kargo alma sesi
 
     private Map5Cargo carried;    // null = eller boş
     private Rigidbody rb;         // W06: oyuncunun gövdesi
     private float baseMass;       // W06: eller boşken kütlesi
+    private AudioSource voice;    // W10: oyuncunun hoparlörü
 
     void Start()
     {
         // W06: gövdeyi bir kere bul, boş eldeki kütleyi hatırla
         rb = GetComponent<Rigidbody>();
         baseMass = rb.mass;
+        voice = GetComponent<AudioSource>();   // W10: hoparlörü bul
     }
 
     public bool IsCarrying()
@@ -33,6 +37,7 @@ public class Map5PlayerCarry : MonoBehaviour
         carried = cargo;
         cargo.PickUp(carryPoint);
         rb.mass = baseMass + cargo.Weight();   // W06: ağır kargo = ağır oyuncu
+        voice.PlayOneShot(pickupSound);        // W10: kısa bir "blip"
     }
 
     // Tehlikeler, canavar ve E tuşu bunu çağırır

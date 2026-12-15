@@ -113,3 +113,72 @@ ikinci haftadan itibaren duvarlar tek tek çoğaltılarak oluşturulur.
 | Yer | açık alan (teslimin yanı, güney şerit, platform) | spiralin içi, devriye tehlikesinin yanı | Ağırı almak için tehlike + hayalet + şerit zıplaması |
 
 Oyun testi: (testi yapınca buraya yaz: kaç hafif, kaç ağır teslim etti, neden)
+
+## 7. hafta — Skor ve süre ekranda, 90 sn tur, Game Over, Tekrar oyna (W07)
+
+- `Map5_Week7_Canvas` (Screen Space Overlay, Canvas Scaler 1920 × 1080, Match 0.5): sol üstte `ScoreText`, üst ortada `TimeText` (TextMeshPro). `EventSystem` → `InputSystemUIInputModule`.
+- `Map5Round` (`Map5_Week7_Round` nesnesinde): skoru ve kalan süreyi tutar, her karede ekrana yazar. Süre 0 olunca `EndRound("Süre bitti!")` → `Time.timeScale = 0`.
+- `Map5DeliveryZone` artık skoru kendisi tutmuyor: `round.AddPoints(cargo.Points())`.
+- `GameOverPanel` + `Map5GameOver`: sonucu ve en iyi skoru yazar (`PlayerPrefs`, anahtar `Map5_best`, diğer haritalarla karışmasın diye). "Tekrar oyna" düğmesi `Restart()` çağırır: önce `Time.timeScale = 1`, sonra sahneyi yeniden yükler.
+- `Map_5` sahnesi Build Profiles → Scene List'e eklendi (yoksa `LoadScene` hata verir).
+- `Map5ExitZone` (çıkışta): labirentin çıkışını bulan oyuncu +5 bonus alır ve tur `"Çıkışı buldun!"` ile biter.
+
+### Labirent düzenlemesi
+- Alt koridordaki eski geçit (x ≈ 3) artık **çıkmaz**: arkasına `Map5_Week7_Duvar_02` kondu, devriye tehlikesi bu cepte dolaşıyor.
+- Gerçek geçit daha batıda (x ≈ -2): `Wall_07` kısaltıldı, açığın solunu `Map5_Week7_Duvar_01` kapatıyor.
+- Diğer çıkmazlar: batı-kuzey koridoru (buz + mandalina) ve doğu-orta cep (portakal). Ödüller çıkmazlarda: "riske değer mi?" kararı.
+- Haritanın dört kenarına `Map5_Week7_Sinir_*` duvarları (2 m): oyuncu kenardan düşmüyor.
+- Girişten çıkışa en kısa yol ≈ 61 m (5 m/s ile ~12 sn); 90 sn içinde kargo taşıyıp çıkışı bulmaya yetiyor.
+
+### Glance testi / Denge notları
+Oyun testi: (testi yapınca buraya yaz: skoru ve süreyi bir bakışta okudu mu, Tekrar oyna'ya kendiliğinden bastı mı, 90 sn kısa/uzun/iyi)
+
+## 9. hafta — Oyuncunun gövdesi konuşuyor: animasyon (W09)
+
+- `Oyuncu` (kök) fizikle hareket eder, **hiç animasyon almaz**. Altına boş bir `Map5_Week9_Visual` eklendi: pozisyonu `0, -0.9, 0` = oyuncunun **ayakları** (pivot). Büyücü modeli (`Map5_Oyuncu_Model`) bunun içine taşındı; uzama ve sallanma ayaktan olur, ayaklar yere gömülmez.
+- Klipler `Assets/Project/Art/Animations/Map5`: `Map5_Idle` (nefes: Scale Y 1 → 1.05 → 1, döngü), `Map5_Walk` (sallanma: Rotation Z 0 → 6 → -6 → 0, döngü, hız 2), `Map5_Jump` (0:00 uzar 0.8 × 1.25, 0:20 basılır 1.15 × 0.85, 1:00 normal; döngü yok, hız 3 = ⅓ sn).
+- `Map5_Oyuncu.controller`: parametreler `MoveSpeed` (Float) ve `Jump` (Trigger). Idle → Walk `MoveSpeed > 0.5`, Walk → Idle `MoveSpeed < 0.5` (ikisinde de Has Exit Time kapalı, 0.1 sn). Any State → Jump `Jump` tetikleyicisiyle; Jump → Idle klip bitince (Has Exit Time açık). Apply Root Motion kapalı.
+- `Map5PlayerAnimator` (W09, `Oyuncu` üstünde): her karede yerdeki hızı `MoveSpeed`'e yazar; `Jumped()` → `Jump` tetikleyicisi. `Map5PlayerJump` zıpladığı anda `Jumped()` çağırır (2 yeni satır).
+- Büyücünün kendi yürüme/durma hareketi (`Map5OyuncuAnim`) aynen duruyor; W09 animasyonu bunun üstüne, pivotta çalışıyor.
+- Bitiş ekranı: `GameOverPanel` → `Canvas Group` + `Animator` (`Map5_GameOverPanel.controller`, klip `Map5_GameOver_Show`: Alpha 0 → 1, Scale 0.8 → 1, hız 2). **Update Mode: Unscaled Time**, çünkü tur bitince `Time.timeScale = 0` oluyor; Normal modda panel görünmez kalırdı.
+
+### Feel notes (Freeze-Frame testi)
+| Animasyon | Oyuncuya söylediği |
+|---|---|
+| Nefes (Idle) | "Buradayım, seni bekliyorum" |
+| Sallanma (Walk) | "Yürüyorum, bu hızda" |
+| Uzama → basılma (Jump) | "Havalandım" … "Yere indim" |
+| Bitiş ekranı yavaşça büyüyerek beliriyor | "Dünya durdu, tur bitti" |
+
+- Buz (`Map5_Week3_Buz`): tuşa basmadan kayarken de sallanıyor, çünkü `MoveSpeed` gerçek hızı ölçüyor. Karar: **doğru, böyle kalsın.** Oyuncu gerçekten hareket ediyor; sallanma "kayıyorum, dikkat" bilgisi veriyor. Buz kısa olduğu için uzun sürmüyor.
+- Ağır kargoyla zıplama küçük ama uzama aynı büyüklükte. Karar: **kalsın.** Ağır kargoyla zıplama ~0.5 m (hafifte ~0.8 m); uzama yine de "zıpladım" diyor, alçak zıplama da "ağırım" diyor. İkisi birlikte okunuyor.
+- Freeze-Frame testi: Animator kontrolü yapıldı (hız 3 → yürüme, 0 → durma, Jump → zıplama → durma, hepsi doğru). Hiç oynamamış biriyle Pause testi henüz yapılmadı: (sonucu buraya)
+
+## 10. hafta — Ses ve geri bildirim (W10)
+
+- Sesler: `Assets/Project/Audio/Map5/W10_Sounds` (6 wav). Oyuncunun ve teslim alanının kendi `Audio Source`'u var (2D, Play On Awake kapalı).
+- `Map5PlayerCarry` kargo alınca `pickup` çalar. `Map5PlayerTrigger` her nesnenin kendi `Sound` sesini oyuncunun hoparlöründen çalar (nesne silinse de ses kesilmesin diye).
+- `Map5DeliveryZone` teslimi kargonun olduğu yerde kutlar: `deliver` sesi + `Map5_Burst` (30 altın parçacık, kendini siler) + `Map5_Popup` ("+puan", 1 sn'de yükselip solar).
+- `Map5_Popup` yazısı beyaz ve siyah kenarlı (skor yazısıyla aynı malzeme); slayttaki koyu renk yerine bu seçildi, koyu duvar önünde ve gölgede de okunsun diye.
+- Müzik: `Map5_Week10_Audio` (`music_loop`, Loop, ses 0.4). Bitiş müziği: `GameOverPanel` üstünde `round_over`, panel açılınca kendiliğinden çalar (ses `timeScale = 0`'dan etkilenmez).
+- `Map5_GameMixer`: Master altında `Music` ve `SFX` grupları; `MusicVolume` ve `SfxVolume` koddan ayarlanır.
+- Bitiş ekranında iki slider (Müzik, Efektler). `Map5VolumeSettings` 0–1 değerini desibele çevirir ve saklar (`PlayerPrefs`: `Map5_music`, `Map5_sfx`).
+
+### Geri bildirim notları (Feedback notes)
+| Eylem | Oyunun cevabı |
+|---|---|
+| Kargo alma | Kısa "blip" |
+| Meyve toplama | Kısa "blip" |
+| Tehlikeye değme | "Hit" sesi (kargo düşerse kamera sarsıntısı da) |
+| Canavara çarpma | "Hit" sesi + geri itilme + kamera sarsıntısı (kargo varsa düşer) |
+| Teslim | Çan sesi + altın patlama + yükselen "+puan" |
+| Süre bitti / çıkış bulundu | Bitiş müziği + bitiş ekranı |
+| Tur boyunca | Döngüde çalan müzik |
+| Sesi fazla bulursa | Müzik ve Efektler slider'ları; ayar bir sonraki açılışta hatırlanır |
+
+Gözler kapalı testi:
+
+Ses kapalı testi:
+
+### Credits
+- W10_Sounds — ders için sentezlenmiş, serbest kullanım (kursun ses paketi)
