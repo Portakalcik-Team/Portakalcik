@@ -3,9 +3,11 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
-// Portakal bazukası (tasarım dökümanı 2.1): sol tık bir portakal fırlatır, stoktan (PortakalcikSession) bir eksilir.
+// Portakal bazukası (tasarım dökümanı 2.1): sol tık bir portakal fırlatır, stoktan (M4Session) bir eksilir.
 // Portakal ekranın ortasındaki nişangâha doğru ~15 m/s çıkar; isabette 3 hasar, ıskalanan portakal kaybolur.
 // Bazuka kameraya (Head) bağlı durur, omuzda bazuka gibi. Şeffaf haznedeki 4 portakal stoğu gösterir.
+// AI NOTU: Kendi haritan için kopyala. Stok M4Session'dadır (UseOrange). Birinci şahısta silahı
+//          kameraya bağla ve M4WeaponCamera gibi ayrı kamerayla çiz; üçüncü şahısta ele (Grip_Primary_Transform) bağla.
 public class M4OrangeLauncher : MonoBehaviour                               // Oyuncuya eklenir
 {
     [SerializeField] private Transform bazooka;                             // Head altındaki bazuka modeli
@@ -51,7 +53,7 @@ public class M4OrangeLauncher : MonoBehaviour                               // O
 
     void Update()
     {
-        PortakalcikLevel level = PortakalcikLevel.Current;
+        M4Level level = M4Level.Current;
         bool canPlay = level != null && level.Running && Time.timeScale > 0f && wasLocked;
         bool pressed = attack != null ? attack.WasPressedThisFrame() : Mouse.current != null && Mouse.current.leftButton.wasPressedThisFrame;
         if (canPlay && pressed && Time.time >= nextShot) Fire();
@@ -64,10 +66,10 @@ public class M4OrangeLauncher : MonoBehaviour                               // O
     private void Fire()
     {
         nextShot = Time.time + cooldown;
-        if (!PortakalcikSession.UseOrange())
+        if (!M4Session.UseOrange())
         {
             if (source != null && emptySound != null) source.PlayOneShot(emptySound, 0.8f);
-            PortakalcikLevel.Current.GetComponent<GameHUD>()?.ShowPrompt("Portakal yok! Ağaçlardan topla", 0f);
+            M4Level.Current.GetComponent<M4GameHUD>()?.ShowPrompt("Portakal yok! Ağaçlardan topla", 0f);
             CancelInvoke(nameof(HidePrompt));
             Invoke(nameof(HidePrompt), 1.2f);
             return;
@@ -100,12 +102,12 @@ public class M4OrangeLauncher : MonoBehaviour                               // O
         kick = 1f;
     }
 
-    private void HidePrompt() => PortakalcikLevel.Current?.GetComponent<GameHUD>()?.HidePrompt();
+    private void HidePrompt() => M4Level.Current?.GetComponent<M4GameHUD>()?.HidePrompt();
 
     // Haznede stok kadar portakal (en fazla 4), namlu ağzında da bir tane (stok varsa).
     private void ShowAmmo()
     {
-        int stock = PortakalcikSession.Oranges;
+        int stock = M4Session.Oranges;
         if (chamber != null)
             for (int i = 0; i < chamber.Length; i++)
                 if (chamber[i] != null) chamber[i].gameObject.SetActive(i < stock - 1);
@@ -125,7 +127,7 @@ public class M4OrangeLauncher : MonoBehaviour                               // O
     // Ekranın ortasında küçük bir nişangâh (HUD tuvaline eklenir).
     private void MakeCrosshair()
     {
-        PortakalcikLevel level = PortakalcikLevel.Current;
+        M4Level level = M4Level.Current;
         Canvas canvas = level != null ? level.GetComponentInChildren<Canvas>() : null;
         if (canvas == null || canvas.transform.Find("Nisangah") != null) return;
         GameObject go = new GameObject("Nisangah", typeof(RectTransform), typeof(Image));

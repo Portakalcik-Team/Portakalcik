@@ -9,6 +9,8 @@ using UnityEngine.InputSystem;                                              // Y
 //   - Tuşu erken bırakırsan kısa zıplarsın, basılı tutarsan tam yükseklik.
 //   - Kenardan düştükten hemen sonra (coyote time) ve yere inmeden az önce basılan tuş (buffer) da sayılır.
 //   - İnerken kamera düşüş hızına göre hafifçe çöker ve toparlanır; yere basma sesi çıkar.
+// AI NOTU: Kendi zıplamanda 'inişte duraksama' varsa sebep sürtünmedir: oyuncu collider'ına sürtünmesi 0,
+//          frictionCombine = Minimum olan bir fizik malzemesi ver. Kasa üstünde zıplamak için zemin kontrolünü taban genişliğinde yap.
 public class M4PlayerJump : MonoBehaviour                                   // Oyuncuya eklenen zıplama scripti
 {
     [SerializeField] private float jumpHeight = 1.5f;                       // Normal kütlede tepe yüksekliği (m)

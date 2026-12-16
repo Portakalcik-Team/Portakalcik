@@ -107,7 +107,7 @@ public static class M4FinalMapSetup
                         Vector2Int key = new Vector2Int(row, col);
                         GameObject tree = Spawn(treePrefab, trees, "Portakal_" + id, pos + Vector3.up * 1.25f, new Vector3(1.5f, 2.5f, 1.5f));
                         tree.GetComponent<Collider>().isTrigger = false;   // ağaç katı bir engel
-                        OrangeTree orange = tree.AddComponent<OrangeTree>();
+                        M4OrangeTree orange = tree.AddComponent<M4OrangeTree>();
                         SerializedObject so = new SerializedObject(orange);
                         so.FindProperty("yield").intValue = TreeYields.TryGetValue(key, out int y) ? y : 5;
                         so.FindProperty("guarded").boolValue = key == GuardedTree;
