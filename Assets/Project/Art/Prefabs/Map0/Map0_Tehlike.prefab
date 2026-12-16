@@ -126,6 +126,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8a80053277481a33c47efa7a2b7d5209, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Map0Hazard
+  hitSound: {fileID: 8300000, guid: 43c5d152cf3234032ab26b96b0112aa3, type: 3}
 --- !u!114 &110749315266765277
 MonoBehaviour:
   m_ObjectHideFlags: 0

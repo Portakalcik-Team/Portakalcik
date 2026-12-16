@@ -53,5 +53,21 @@ public class Map0Round : MonoBehaviour
         int seconds = Mathf.CeilToInt(timeLeft);
         int minutes = seconds / 60;
         timeText.text = minutes + ":" + (seconds % 60).ToString("00");
+        // son 10 saniye: saat kırmızı, bir saniyede bir hafif nabız atar
+        if (timeLeft <= 10f && !over)
+        {
+            if (normalTimeColor == null) normalTimeColor = timeText.color;
+            float beat = 1f - (timeLeft % 1f); // her saniyenin başında 1, sonra azalır
+            timeText.color = WarnColor;
+            timeText.rectTransform.localScale = Vector3.one * (1f + 0.12f * beat * beat);
+        }
+        else if (normalTimeColor != null)
+        {
+            timeText.color = normalTimeColor.Value;
+            timeText.rectTransform.localScale = Vector3.one;
+        }
     }
+
+    static readonly Color WarnColor = new Color(1f, 0.33f, 0.26f);
+    private Color? normalTimeColor; // ilk renk, kırmızıdan dönmek için
 }
