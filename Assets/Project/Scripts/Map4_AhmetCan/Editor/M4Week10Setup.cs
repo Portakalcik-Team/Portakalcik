@@ -260,7 +260,7 @@ public static class M4Week10Setup
         EditorUtility.SetDirty(slider);
     }
 
-    private static AudioMixerGroup FindGroup(AudioMixer mixer, string name)
+    internal static AudioMixerGroup FindGroup(AudioMixer mixer, string name)
     {
         if (mixer == null) return null;
         foreach (AudioMixerGroup g in mixer.FindMatchingGroups(string.Empty))

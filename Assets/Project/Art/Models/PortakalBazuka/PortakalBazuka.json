@@ -1,0 +1,1401 @@
+{
+ "nodes": [
+  {
+   "name": "PortakalSavascisi_Bazuka_Unity",
+   "parent": -1,
+   "pos": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "mesh": -1,
+   "material": -1
+  },
+  {
+   "name": "PortakalSavascisi_Bazuka",
+   "parent": 0,
+   "pos": [
+    -0.0,
+    0.0,
+    0.245
+   ],
+   "rot": [
+    0.0,
+    -0.0,
+    -0.0,
+    1.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "mesh": -1,
+   "material": -1
+  },
+  {
+   "name": "Rear_Igniter_Assembly",
+   "parent": 1,
+   "pos": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "mesh": -1,
+   "material": -1
+  },
+  {
+   "name": "Igniter_Housing_Lug",
+   "parent": 2,
+   "pos": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "mesh": 0,
+   "material": 0
+  },
+  {
+   "name": "Igniter_Collar_Bezel",
+   "parent": 2,
+   "pos": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "mesh": 1,
+   "material": 1
+  },
+  {
+   "name": "Piezo_Trigger_Button",
+   "parent": 2,
+   "pos": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "mesh": 2,
+   "material": 2
+  },
+  {
+   "name": "Igniter_Mounting_Bolts",
+   "parent": 2,
+   "pos": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "mesh": 3,
+   "material": 3
+  },
+  {
+   "name": "Rear_Cleanout_Cap",
+   "parent": 1,
+   "pos": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "mesh": -1,
+   "material": -1
+  },
+  {
+   "name": "Rear_Cap_Body",
+   "parent": 7,
+   "pos": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "mesh": 4,
+   "material": 4
+  },
+  {
+   "name": "Rear_Cap_Grip_Ribs",
+   "parent": 7,
+   "pos": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "mesh": 5,
+   "material": 5
+  },
+  {
+   "name": "Internal_Ignition_Assembly",
+   "parent": 1,
+   "pos": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "mesh": -1,
+   "material": -1
+  },
+  {
+   "name": "Threaded_Cleanout_Core",
+   "parent": 10,
+   "pos": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "mesh": 6,
+   "material": 6
+  },
+  {
+   "name": "Nitrile_ORing_Seal",
+   "parent": 10,
+   "pos": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "mesh": 7,
+   "material": 7
+  },
+  {
+   "name": "Brass_Spark_Electrodes",
+   "parent": 10,
+   "pos": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "mesh": 8,
+   "material": 8
+  },
+  {
+   "name": "Chamber_Oranges_4x",
+   "parent": 1,
+   "pos": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "mesh": -1,
+   "material": -1
+  },
+  {
+   "name": "Chamber_Orange_01",
+   "parent": 14,
+   "pos": [
+    -0.0,
+    -0.0055,
+    -0.3556
+   ],
+   "rot": [
+    0.0,
+    -0.0,
+    -0.08987854919801104,
+    0.9959527330119943
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "mesh": -1,
+   "material": -1
+  },
+  {
+   "name": "Orange_Mesh_01",
+   "parent": 15,
+   "pos": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "mesh": 9,
+   "material": 9
+  },
+  {
+   "name": "Orange_Stem_01",
+   "parent": 15,
+   "pos": [
+    -0.0,
+    0.03430999999999999,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    -0.0,
+    -0.0,
+    1.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "mesh": 10,
+   "material": 10
+  },
+  {
+   "name": "Chamber_Orange_02",
+   "parent": 14,
+   "pos": [
+    -0.0,
+    -0.0055,
+    -0.2819
+   ],
+   "rot": [
+    0.08606334649585182,
+    -0.34937165373824314,
+    0.041193040615468315,
+    0.9321135560429279
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    0.9999999999999999
+   ],
+   "mesh": -1,
+   "material": -1
+  },
+  {
+   "name": "Orange_Mesh_02",
+   "parent": 18,
+   "pos": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "mesh": 11,
+   "material": 11
+  },
+  {
+   "name": "Orange_Stem_02",
+   "parent": 18,
+   "pos": [
+    -0.0,
+    0.03430999999999999,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    -0.0,
+    -0.0,
+    1.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "mesh": 12,
+   "material": 12
+  },
+  {
+   "name": "Chamber_Orange_03",
+   "parent": 14,
+   "pos": [
+    -0.0,
+    -0.0055,
+    -0.2081
+   ],
+   "rot": [
+    0.2445604796139491,
+    -0.604656986612414,
+    -0.22534280059275333,
+    0.7237407841021569
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    0.9999999999999999
+   ],
+   "mesh": -1,
+   "material": -1
+  },
+  {
+   "name": "Orange_Mesh_03",
+   "parent": 21,
+   "pos": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "mesh": 13,
+   "material": 13
+  },
+  {
+   "name": "Orange_Stem_03",
+   "parent": 21,
+   "pos": [
+    -0.0,
+    0.03430999999999999,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    -0.0,
+    -0.0,
+    1.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "mesh": 14,
+   "material": 14
+  },
+  {
+   "name": "Chamber_Orange_04",
+   "parent": 14,
+   "pos": [
+    -0.0,
+    -0.0055,
+    -0.1344
+   ],
+   "rot": [
+    0.10896408065994699,
+    -0.8202572564390667,
+    -0.2748142303059764,
+    0.489675403922151
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "mesh": -1,
+   "material": -1
+  },
+  {
+   "name": "Orange_Mesh_04",
+   "parent": 24,
+   "pos": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "mesh": 15,
+   "material": 15
+  },
+  {
+   "name": "Orange_Stem_04",
+   "parent": 24,
+   "pos": [
+    -0.0,
+    0.03430999999999999,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    -0.0,
+    -0.0,
+    1.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "mesh": 16,
+   "material": 16
+  },
+  {
+   "name": "Transparent_Combustion_Chamber",
+   "parent": 1,
+   "pos": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "mesh": -1,
+   "material": -1
+  },
+  {
+   "name": "Chamber_Clear_Tube",
+   "parent": 27,
+   "pos": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "mesh": 17,
+   "material": 17
+  },
+  {
+   "name": "Chamber_PortakalSavascisi_Decal",
+   "parent": 27,
+   "pos": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "mesh": 18,
+   "material": 18
+  },
+  {
+   "name": "Front_Reducer_Coupler",
+   "parent": 1,
+   "pos": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "mesh": -1,
+   "material": -1
+  },
+  {
+   "name": "Reducer_Bell_Body",
+   "parent": 30,
+   "pos": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "mesh": 19,
+   "material": 19
+  },
+  {
+   "name": "Reducer_Molding_Rings",
+   "parent": 30,
+   "pos": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "mesh": 20,
+   "material": 20
+  },
+  {
+   "name": "Barrel_Assembly",
+   "parent": 1,
+   "pos": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "mesh": -1,
+   "material": -1
+  },
+  {
+   "name": "Barrel_ABS_Tube",
+   "parent": 33,
+   "pos": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "mesh": 21,
+   "material": 21
+  },
+  {
+   "name": "Barrel_Breech_Stop_Ring",
+   "parent": 33,
+   "pos": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "mesh": 22,
+   "material": 22
+  },
+  {
+   "name": "Projectile_Orange",
+   "parent": 1,
+   "pos": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "mesh": -1,
+   "material": -1
+  },
+  {
+   "name": "Muzzle_Orange_Mesh",
+   "parent": 36,
+   "pos": [
+    -0.0,
+    0.0,
+    0.576
+   ],
+   "rot": [
+    0.0,
+    -0.0,
+    -0.0,
+    1.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "mesh": 23,
+   "material": 23
+  },
+  {
+   "name": "Unity_Anchor_Points",
+   "parent": 1,
+   "pos": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "mesh": -1,
+   "material": -1
+  },
+  {
+   "name": "Muzzle_Transform",
+   "parent": 38,
+   "pos": [
+    -0.0,
+    0.0,
+    0.57
+   ],
+   "rot": [
+    0.0,
+    -0.0,
+    -0.0,
+    1.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "mesh": -1,
+   "material": -1
+  },
+  {
+   "name": "Grip_Primary_Transform",
+   "parent": 38,
+   "pos": [
+    -0.0,
+    -0.055,
+    -0.245
+   ],
+   "rot": [
+    0.0,
+    -0.0,
+    -0.0,
+    1.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "mesh": -1,
+   "material": -1
+  },
+  {
+   "name": "Grip_Support_Transform",
+   "parent": 38,
+   "pos": [
+    -0.0,
+    -0.035,
+    0.15
+   ],
+   "rot": [
+    0.0,
+    -0.0,
+    -0.0,
+    1.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "mesh": -1,
+   "material": -1
+  },
+  {
+   "name": "Igniter_Transform",
+   "parent": 38,
+   "pos": [
+    -0.0,
+    0.0,
+    -0.568
+   ],
+   "rot": [
+    0.0,
+    -0.0,
+    -0.0,
+    1.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "mesh": -1,
+   "material": -1
+  }
+ ],
+ "materials": [
+  {
+   "name": "MAT_SafetyYellowPVC",
+   "index": 0,
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "metallic": 0.02,
+   "smoothness": 0.26,
+   "transparent": false,
+   "doubleSided": false,
+   "tiling": [
+    2,
+    2
+   ],
+   "baseMap": "renk_01.png",
+   "metalMap": "metal_00.png"
+  },
+  {
+   "name": "MAT_RubberGasket",
+   "index": 1,
+   "color": [
+    0.012286488353353374,
+    0.013702083043526807,
+    0.01680737574872402,
+    1
+   ],
+   "metallic": 0.02,
+   "smoothness": 0.12,
+   "transparent": false,
+   "doubleSided": false,
+   "tiling": [
+    1,
+    1
+   ]
+  },
+  {
+   "name": "MAT_PiezoRed",
+   "index": 2,
+   "color": [
+    0.4793201830913402,
+    0.015996293361446288,
+    0.015996293361446288,
+    1
+   ],
+   "metallic": 0.04,
+   "smoothness": 0.5800000000000001,
+   "transparent": false,
+   "doubleSided": false,
+   "tiling": [
+    1,
+    1
+   ]
+  },
+  {
+   "name": "MAT_StainlessSteel",
+   "index": 3,
+   "color": [
+    0.4793201830913402,
+    0.5271151256969157,
+    0.5906188409113381,
+    1
+   ],
+   "metallic": 0.86,
+   "smoothness": 0.64,
+   "transparent": false,
+   "doubleSided": false,
+   "tiling": [
+    1,
+    1
+   ]
+  },
+  {
+   "name": "MAT_SafetyYellowPVC",
+   "index": 4,
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "metallic": 0.02,
+   "smoothness": 0.26,
+   "transparent": false,
+   "doubleSided": false,
+   "tiling": [
+    2,
+    2
+   ],
+   "baseMap": "renk_01.png",
+   "metalMap": "metal_04.png"
+  },
+  {
+   "name": "MAT_SafetyYellowPVC",
+   "index": 5,
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "metallic": 0.02,
+   "smoothness": 0.26,
+   "transparent": false,
+   "doubleSided": false,
+   "tiling": [
+    2,
+    2
+   ],
+   "baseMap": "renk_01.png",
+   "metalMap": "metal_05.png"
+  },
+  {
+   "name": "MAT_BlackABS",
+   "index": 6,
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "metallic": 0.06,
+   "smoothness": 0.21999999999999997,
+   "transparent": false,
+   "doubleSided": false,
+   "tiling": [
+    2,
+    2
+   ],
+   "baseMap": "renk_06.png",
+   "metalMap": "metal_06.png"
+  },
+  {
+   "name": "MAT_RubberGasket",
+   "index": 7,
+   "color": [
+    0.012286488353353374,
+    0.013702083043526807,
+    0.01680737574872402,
+    1
+   ],
+   "metallic": 0.02,
+   "smoothness": 0.12,
+   "transparent": false,
+   "doubleSided": false,
+   "tiling": [
+    1,
+    1
+   ]
+  },
+  {
+   "name": "MAT_BrassElectrode",
+   "index": 8,
+   "color": [
+    0.5711248294565854,
+    0.3049873140591091,
+    0.0343398068028541,
+    1
+   ],
+   "metallic": 0.88,
+   "smoothness": 0.6799999999999999,
+   "transparent": false,
+   "doubleSided": false,
+   "tiling": [
+    1,
+    1
+   ]
+  },
+  {
+   "name": "MAT_OrangeFruit",
+   "index": 9,
+   "color": [
+    0.7912979403281551,
+    0.10702310296918527,
+    0,
+    1
+   ],
+   "metallic": 0,
+   "smoothness": 0.5,
+   "transparent": false,
+   "doubleSided": false,
+   "tiling": [
+    1,
+    1
+   ]
+  },
+  {
+   "name": "MAT_OrangeCalyx",
+   "index": 10,
+   "color": [
+    0.04373502925049377,
+    0.15592646369776456,
+    0.015996293361446288,
+    1
+   ],
+   "metallic": 0,
+   "smoothness": 0.21999999999999997,
+   "transparent": false,
+   "doubleSided": false,
+   "tiling": [
+    1,
+    1
+   ]
+  },
+  {
+   "name": "MAT_OrangeFruit",
+   "index": 11,
+   "color": [
+    0.7912979403281551,
+    0.10702310296918527,
+    0,
+    1
+   ],
+   "metallic": 0,
+   "smoothness": 0.5,
+   "transparent": false,
+   "doubleSided": false,
+   "tiling": [
+    1,
+    1
+   ]
+  },
+  {
+   "name": "MAT_OrangeCalyx",
+   "index": 12,
+   "color": [
+    0.04373502925049377,
+    0.15592646369776456,
+    0.015996293361446288,
+    1
+   ],
+   "metallic": 0,
+   "smoothness": 0.21999999999999997,
+   "transparent": false,
+   "doubleSided": false,
+   "tiling": [
+    1,
+    1
+   ]
+  },
+  {
+   "name": "MAT_OrangeFruit",
+   "index": 13,
+   "color": [
+    0.7912979403281551,
+    0.10702310296918527,
+    0,
+    1
+   ],
+   "metallic": 0,
+   "smoothness": 0.5,
+   "transparent": false,
+   "doubleSided": false,
+   "tiling": [
+    1,
+    1
+   ]
+  },
+  {
+   "name": "MAT_OrangeCalyx",
+   "index": 14,
+   "color": [
+    0.04373502925049377,
+    0.15592646369776456,
+    0.015996293361446288,
+    1
+   ],
+   "metallic": 0,
+   "smoothness": 0.21999999999999997,
+   "transparent": false,
+   "doubleSided": false,
+   "tiling": [
+    1,
+    1
+   ]
+  },
+  {
+   "name": "MAT_OrangeFruit",
+   "index": 15,
+   "color": [
+    0.7912979403281551,
+    0.10702310296918527,
+    0,
+    1
+   ],
+   "metallic": 0,
+   "smoothness": 0.5,
+   "transparent": false,
+   "doubleSided": false,
+   "tiling": [
+    1,
+    1
+   ]
+  },
+  {
+   "name": "MAT_OrangeCalyx",
+   "index": 16,
+   "color": [
+    0.04373502925049377,
+    0.15592646369776456,
+    0.015996293361446288,
+    1
+   ],
+   "metallic": 0,
+   "smoothness": 0.21999999999999997,
+   "transparent": false,
+   "doubleSided": false,
+   "tiling": [
+    1,
+    1
+   ]
+  },
+  {
+   "name": "MAT_ClearPolycarbonate",
+   "index": 17,
+   "color": [
+    0.8387990117372213,
+    0.7912979403281551,
+    0.6866853124288864,
+    0.21
+   ],
+   "metallic": 0.04,
+   "smoothness": 0.78,
+   "transparent": true,
+   "doubleSided": false,
+   "tiling": [
+    1,
+    1
+   ],
+   "metalMap": "metal_17.png"
+  },
+  {
+   "name": "MAT_PortakalSavascisiDecal",
+   "index": 18,
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "metallic": 0.03,
+   "smoothness": 0.15000000000000002,
+   "transparent": true,
+   "doubleSided": false,
+   "tiling": [
+    1,
+    1
+   ],
+   "baseMap": "renk_11.png",
+   "metalMap": "metal_18.png"
+  },
+  {
+   "name": "MAT_SafetyYellowPVC",
+   "index": 19,
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "metallic": 0.02,
+   "smoothness": 0.26,
+   "transparent": false,
+   "doubleSided": false,
+   "tiling": [
+    2,
+    2
+   ],
+   "baseMap": "renk_01.png",
+   "metalMap": "metal_19.png"
+  },
+  {
+   "name": "MAT_SafetyYellowPVC",
+   "index": 20,
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "metallic": 0.02,
+   "smoothness": 0.26,
+   "transparent": false,
+   "doubleSided": false,
+   "tiling": [
+    2,
+    2
+   ],
+   "baseMap": "renk_01.png",
+   "metalMap": "metal_20.png"
+  },
+  {
+   "name": "MAT_BlackABS",
+   "index": 21,
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "metallic": 0.06,
+   "smoothness": 0.21999999999999997,
+   "transparent": false,
+   "doubleSided": false,
+   "tiling": [
+    2,
+    2
+   ],
+   "baseMap": "renk_06.png",
+   "metalMap": "metal_21.png"
+  },
+  {
+   "name": "MAT_RubberGasket",
+   "index": 22,
+   "color": [
+    0.012286488353353374,
+    0.013702083043526807,
+    0.01680737574872402,
+    1
+   ],
+   "metallic": 0.02,
+   "smoothness": 0.12,
+   "transparent": false,
+   "doubleSided": false,
+   "tiling": [
+    1,
+    1
+   ]
+  },
+  {
+   "name": "MAT_OrangeFruit",
+   "index": 23,
+   "color": [
+    0.7912979403281551,
+    0.10702310296918527,
+    0,
+    1
+   ],
+   "metallic": 0,
+   "smoothness": 0.5,
+   "transparent": false,
+   "doubleSided": false,
+   "tiling": [
+    1,
+    1
+   ]
+  }
+ ]
+}

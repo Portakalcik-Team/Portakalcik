@@ -30,7 +30,7 @@ public class M4MonsterAI : MonoBehaviour                                    // C
     [SerializeField] private float attackInterval = 2f;                     // İki vuruş arası saniye
     [SerializeField] private float attackRange = 1.8f;                      // Gövde merkezinden vurabildiği mesafe
     [SerializeField] private float hitDelay = 0.4f;                         // Saldırı başladıktan kaç saniye sonra hasar
-    [SerializeField] private AudioClip hitSound;                            // Oyuncunun hoparlöründen çalar
+    [SerializeField] private AudioClip hitSound;                            // Oyuncuda M4PlayerVoice yoksa bu çalar
     [SerializeField] private M4Popup popupPrefab;                           // Gözün önünde kırmızı "-7"
 
     private State state = State.Wander;
@@ -46,6 +46,8 @@ public class M4MonsterAI : MonoBehaviour                                    // C
     private CinemachineImpulseSource shake;
     private float moveSpeed;                                                // Bu karedeki gerçek hız (animasyon için)
     private float lungeTime = -1f;
+    private M4MonsterVoice voice;                                           // Hırıltı, fark etme ve saldırı sesleri (varsa)
+    private float stunnedUntil;                                             // Kafaya portakal yedi: bu ana kadar sersem
 
     void Start()                                                            // Oyun başlayınca bir kez çalışır
     {
@@ -57,6 +59,7 @@ public class M4MonsterAI : MonoBehaviour                                    // C
         if (model != null) modelRest = model.localPosition;
         hasAttackClip = animator != null && HasParameter(animator, "Attack");
         shake = GetComponent<CinemachineImpulseSource>();
+        voice = GetComponent<M4MonsterVoice>();
 
         M4PlayerMove move = FindAnyObjectByType<M4PlayerMove>();
         float playerSpeed = move != null ? move.MaxSpeed : 5f;
@@ -71,13 +74,37 @@ public class M4MonsterAI : MonoBehaviour                                    // C
         GameObject player = level != null ? level.Player : null;
         bool active = level != null && level.Running && player != null && player.activeInHierarchy && PortakalcikSession.Health > 0;
 
-        if (active && CanSee(player.transform)) { lastSeen = Time.time; state = State.Chase; }
+        if (active && CanSee(player.transform))
+        {
+            if (state != State.Chase && voice != null) voice.Spotted();    // Seni gördü: bağırır
+            lastSeen = Time.time;
+            state = State.Chase;
+        }
         if (state == State.Chase && (!active || Time.time - lastSeen > giveUpTime)) { state = State.Wander; path = null; }
 
+        if (Time.time < stunnedUntil) { Animate(); return; }                 // Sersem: yürümez, vurmaz
         if (state == State.Chase) Chase(player.transform);
         else Wander();
 
         Animate();
+        if (voice != null && active) voice.Tick(state == State.Chase);
+    }
+
+    // Vuruldu: oyuncuyu görmese de peşine düşer (M4MonsterHealth çağırır).
+    public void Alert()
+    {
+        if (state != State.Chase && voice != null) voice.Spotted();
+        state = State.Chase;
+        lastSeen = Time.time;
+        path = null;
+    }
+
+    // Kafaya isabet: kısa süre olduğu yerde kalır, başlamış saldırısı boşa gider.
+    public void Stun(float seconds)
+    {
+        stunnedUntil = Mathf.Max(stunnedUntil, Time.time + seconds);
+        CancelInvoke(nameof(Hit));
+        nextAttack = Mathf.Max(nextAttack, stunnedUntil + 0.2f);
     }
 
     // ---------- Gezinme ----------
@@ -131,6 +158,7 @@ public class M4MonsterAI : MonoBehaviour                                    // C
     private void StartAttack()
     {
         nextAttack = Time.time + attackInterval;
+        if (voice != null) voice.Attacked();
         if (hasAttackClip) animator.SetTrigger("Attack");
         else lungeTime = Time.time;                                         // Saldırı animasyonu yok: öne atıl
         Invoke(nameof(Hit), hitDelay);
@@ -146,8 +174,12 @@ public class M4MonsterAI : MonoBehaviour                                    // C
 
         PortakalcikSession.Damage(damage);
         if (shake != null) shake.GenerateImpulse();
-        AudioSource voice = level.Player.GetComponent<AudioSource>();
-        if (voice != null && hitSound != null) voice.PlayOneShot(hitSound);
+        M4PlayerVoice hurt = level.Player.GetComponent<M4PlayerVoice>();     // Her darbede sıradaki acı sesi
+        if (hurt == null || !hurt.PlayHurt())
+        {
+            AudioSource speaker = level.Player.GetComponent<AudioSource>();
+            if (speaker != null && hitSound != null) speaker.PlayOneShot(hitSound);
+        }
         if (popupPrefab != null)
         {
             M4Popup popup = Instantiate(popupPrefab, M4Popup.InFrontOfEyes(2.5f), Quaternion.identity);

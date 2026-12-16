@@ -1,0 +1,14 @@
+Map4 · Hafta 11 sesleri — hepsi CC0 (kamu malı, isim vermek gerekmez). Kesildi, mono yapıldı, ses düzeyi eşitlendi.
+
+Oyuncu/hasar_*        "Hurt sound effects"                https://opengameart.org/content/hurt-sound-effects
+Oyuncu/adim_*         "Fantozzi's Footsteps (Grass/Sand)" https://opengameart.org/content/fantozzis-footsteps-grasssand-stone
+Canavar/Adim/*        Fantozzi (Stone) + "Different steps" (mud, gravel)  https://opengameart.org/node/5701
+Canavar/Zombi/*       "Monster snarls" (Darsycho)         https://opengameart.org/content/monster-snarls
+                      + "80 CC0 creature SFX #2" (rubberduck) https://opengameart.org/content/80-cc0-creture-sfx-2
+Canavar/Iblis/*       80 CC0 creature SFX #2 (roar) + "Monster sound effects pack" https://opengameart.org/content/monster-sound-effects-pack
+Canavar/Mutant/*      80 CC0 creature SFX #2 (monster) + Monster sound effects pack
+Canavar/Bocek/*       80 CC0 creature SFX #2 (bug, attack)
+Agac/kopma_*, dusme_* "35 wooden cracks/hits/destructions" (Independent.nu) https://opengameart.org/content/35-wooden-crackshitsdestructions
+Agac/hisirti_dongu    Bu proje için sentezlendi (filtrelenmiş gürültü, rüzgâr esintisi).
+
+Bazuka/*              Bu proje için sentezlendi (fırlatma, boş tetik, portakal ezilmesi, kafaya isabet).
