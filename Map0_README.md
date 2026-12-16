@@ -159,6 +159,49 @@ Hiç oynamamış biri oynasın. Rastgele bir anda **Pause**'a bas ve sor: "Oyunc
 | 2 | | | |
 | 3 | | | |
 
+## 10. hafta: Ses ve geri bildirim
+
+Kurulum: **Map0 → Hafta 10 Ses ve Geri Bildirimi Kur**, sonra kaydet. Menüyü tekrar çalıştırmak sorun çıkarmaz.
+
+- **Sesler (`Assets/Project/Audio/Map0/W10_Sounds`):** pickup, deliver, jump, hit, round_over, music_loop (dersin ses paketi).
+- **Mixer (`Assets/Project/Audio/Map0/Map0_GameMixer.mixer`):** Master altında `Music` ve `SFX`. Volume'ler `MusicVolume` / `SfxVolume` adıyla expose edildi.
+- **Oyuncu (`Map0_Week1_Oyuncu`):** 2D Audio Source (Play On Awake kapalı, SFX). `Map0PlayerCarry.PlaySound()` her sesi 0.9–1.1 arası rastgele pitch ile çalar. Alma, zıplama ve çarpma sesleri bu hoparlörden çıkar. Çarpma sesi tehlikede değil oyuncuda çalıyor, çünkü tehlikenin kendi hoparlörü olsaydı nesne silinince ses kesilirdi.
+- **Teslim (`Map0DeliveryZone`):** çan sesi, kargonun olduğu yerde `Map0_Burst` (30 altın-portakal parçacık, Stop Action: Destroy) ve yükselip solan `Map0_Popup` ("+1" / "+3", `Map0Popup`).
+- **Müzik:** `Map0_Week10_Audio` nesnesi, music_loop, Loop açık, Volume 0.4, Music grubu.
+- **Oyun sonu:** `GameOverPanel`'de round_over, Play On Awake. Panel açılınca bir kez çalar (ses timeScale'i umursamaz).
+- **Ses ayarı:** bitiş kartı uzatıldı; altına **Müzik** ve **Efektler** kaydırıcıları eklendi. `Map0VolumeSettings` değeri desibele çevirip mixer'a verir ve `Map0_music` / `Map0_sfx` anahtarlarıyla PlayerPrefs'te hatırlar.
+- **Ek:** son 10 saniyede süre kırmızıya döner ve saniyede bir hafifçe nabız atar.
+- Round Length 90'da bırakıldı.
+
+### Feedback notes
+
+| Oyuncunun yaptığı | Oyunun cevabı | Büyüklük |
+|---|---|---|
+| Kargo alır | kısa blip (0.15 s) | küçük: sık olur, 50. seferde de rahatsız etmemeli |
+| Zıplar | kısa zıplama sesi | küçük |
+| Tehlikeye çarpar, kargo düşer | hit sesi + kamera sarsıntısı (W05) | orta: iki kanal, ses ve görüntü |
+| Teslim eder | çan + parçacık patlaması + "+N" | büyük: oyunun amacı, üç kanal |
+| Süre azalır | son 10 s kırmızı, nabız atan saat | orta: gözün zaten baktığı yerde |
+| Süre biter | jingle + kararan bitiş ekranı | en büyük: her şey durur |
+
+**Gözler kapalı testi** (biri arkasını döner, bir dakika oynanır, "aldı / teslim / bitti" diye seslenir):
+
+| Deneme | Doğru bilinen anlar | Kaçırılan an | Ne değiştirdik |
+|---|---|---|---|
+| 1 | | | |
+| 2 | | | |
+
+**Ses kapalı testi** (Game view → Mute Audio):
+
+| Deneme | Doğru bilinen anlar | Kaçırılan an | Ne değiştirdik |
+|---|---|---|---|
+| 1 | | | |
+| 2 | | | |
+
+### Credits
+
+- `W10_Sounds` (pickup, deliver, jump, hit, round_over, music_loop): Game Design dersi için sıfırdan sentezlenmiş sesler. Ders notuna göre serbestçe kullanılabilir, değiştirilebilir ve paylaşılabilir.
+
 ## Commit notu
 
 W01–W04 commitleri **geç** gönderildi.

@@ -6,10 +6,12 @@ public class Map0PlayerJump : MonoBehaviour
     [SerializeField] private float jumpForce = 4f;
     // hangi katmanlar zemin sayılır: Ground seç!
     [SerializeField] private LayerMask groundLayers;
+    [SerializeField] private AudioClip jumpSound; // yeni: zıplama sesi
 
     private Rigidbody rb;
     private InputAction jumpAction;
     private Map0PlayerAnimator anim; // yeni: zıplamayı gösterir
+    private Map0PlayerCarry carry;
 
     void Start()
     {
@@ -22,6 +24,7 @@ public class Map0PlayerJump : MonoBehaviour
         jumpAction.Enable();
 
         anim = GetComponent<Map0PlayerAnimator>();
+        carry = GetComponent<Map0PlayerCarry>();
     }
 
     void OnDestroy()
@@ -37,6 +40,7 @@ public class Map0PlayerJump : MonoBehaviour
 
         // yukarı tek bir itme
         rb.AddForce(Vector3.up * jumpForce, ForceMode.Impulse);
+        if (carry != null) carry.PlaySound(jumpSound);
 
         // yeni: gövde de göstersin
         if (anim != null) anim.Jumped();

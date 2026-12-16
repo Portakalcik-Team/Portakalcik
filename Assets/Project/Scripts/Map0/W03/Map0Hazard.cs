@@ -4,6 +4,7 @@ using Unity.Cinemachine;
 public class Map0Hazard : MonoBehaviour
 {
     private CinemachineImpulseSource shake; // yoksa null: sarsıntı yok
+    [SerializeField] private AudioClip hitSound; // yeni: çarpma sesi
 
     void Start()
     {
@@ -20,6 +21,7 @@ public class Map0Hazard : MonoBehaviour
 
         // Yap: kargoyu düşür
         carry.DropCargo();
+        carry.PlaySound(hitSound); // oyuncunun hoparlörü çalar: bu nesne silinse de ses kesilmez
         Debug.Log(name + " kargoyu düşürdü!");
 
         // ...ve kameraya kısa bir vuruş
