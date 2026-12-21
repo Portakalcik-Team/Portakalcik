@@ -87,6 +87,10 @@ public class M10PlayerMove : MonoBehaviour
             envMgr.AddComponent<Map10Environment>();
         }
 
+        // 100 HP Can Sistemi, Dalga Sistemi ve Mini Harita
+        M10PlayerHealth.EnsureOnPlayer();
+        M10Minimap.EnsureInstance();
+
         // Çıkış (sadece asıl Exit/Finish objesini) Map10Finish ile donat; Path_Exit veya alt görselleri atla
         foreach (GameObject obj in FindObjectsByType<GameObject>(FindObjectsSortMode.None))
         {

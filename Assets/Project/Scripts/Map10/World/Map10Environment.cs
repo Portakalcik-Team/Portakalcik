@@ -6,11 +6,11 @@ public class Map10Environment : MonoBehaviour
 {
     [Header("Atmosfer ve Sis (Fog) Ayarları")]
     [SerializeField] private bool enableMysticFog = true;
-    [SerializeField] private Color mysticFogColor = new Color(0.16f, 0.12f, 0.22f, 1f); // Mistik gün batımı / son zindan sisi
-    [SerializeField] private float fogDensity = 0.012f;
+    [SerializeField] private Color mysticFogColor = new Color(0.16f, 0.035f, 0.035f, 1f); // Kanlı volkanik korku sisi
+    [SerializeField, Range(0.01f, 0.12f)] private float fogDensity = 0.048f;
 
     [Header("Ortam Işığı")]
-    [SerializeField] private Color ambientColor = new Color(0.35f, 0.32f, 0.42f, 1f);
+    [SerializeField] private Color ambientColor = new Color(0.28f, 0.18f, 0.22f, 1f);
 
     private ParticleSystem dustParticles;
 
@@ -91,49 +91,45 @@ public class Map10Environment : MonoBehaviour
     }
 
     /// <summary>
-    /// Haritadaki kapılara demir parmaklık / ahşap kiriş deseni ekler
+    /// Haritadaki kapılara (sadece Door_* objelerine; Path_Door_* zeminlerine değil!) gerçek metal kapı bileşeni ekler
     /// </summary>
     private void DecorateDoors()
     {
-        Shader shader = Shader.Find("Universal Render Pipeline/Lit");
-        if (shader == null) shader = Shader.Find("Standard");
-
-        Material ironMat = new Material(shader) { color = new Color(0.2f, 0.2f, 0.22f) };
-        Material bandMat = new Material(shader) { color = new Color(0.45f, 0.25f, 0.1f) };
-
         foreach (GameObject obj in FindObjectsByType<GameObject>(FindObjectsSortMode.None))
         {
-            if (obj != null && obj.name.ToLower().Contains("door"))
+            if (obj == null) continue;
+            string lower = obj.name.ToLower();
+
+            // Zemin (Path_Door_*) veya alt parçalardaki yanlış M10Door / DoorDecor varsa temizle
+            if (lower.StartsWith("path_") || lower.StartsWith("floor_") || lower == "doordecor" || lower == "doorvisuals")
             {
-                // Kapıya çalışma mantığını ekle (yaklaşınca / vurulunca açılma)
+                M10Door strayDoor = obj.GetComponent<M10Door>();
+                if (strayDoor != null)
+                {
+                    if (Application.isPlaying) Destroy(strayDoor);
+                    else DestroyImmediate(strayDoor);
+                }
+                Transform strayDecor = obj.transform.Find("DoorDecor");
+                if (strayDecor != null)
+                {
+                    if (Application.isPlaying) Destroy(strayDecor.gameObject);
+                    else DestroyImmediate(strayDecor.gameObject);
+                }
+                continue;
+            }
+
+            if (lower.StartsWith("door"))
+            {
+                Transform oldDecor = obj.transform.Find("DoorDecor");
+                if (oldDecor != null)
+                {
+                    if (Application.isPlaying) Destroy(oldDecor.gameObject);
+                    else DestroyImmediate(oldDecor.gameObject);
+                }
+
                 if (obj.GetComponent<M10Door>() == null)
                 {
                     obj.AddComponent<M10Door>();
-                }
-
-                if (obj.transform.Find("DoorDecor") == null)
-                {
-                    GameObject decor = new GameObject("DoorDecor");
-                    decor.transform.SetParent(obj.transform);
-                    decor.transform.localPosition = Vector3.zero;
-                    decor.transform.localRotation = Quaternion.identity;
-
-                    // Yatay metal takviye bantları
-                    for (int i = -1; i <= 1; i++)
-                    {
-                        GameObject band = GameObject.CreatePrimitive(PrimitiveType.Cube);
-                        band.name = $"MetalBand_{i}";
-                        band.transform.SetParent(decor.transform);
-                        band.transform.localPosition = new Vector3(0f, i * 0.7f, 0f);
-                        band.transform.localScale = new Vector3(1.02f, 0.15f, 1.05f);
-                        Collider c = band.GetComponent<Collider>();
-                        if (c != null)
-                        {
-                            if (Application.isPlaying) Destroy(c);
-                            else DestroyImmediate(c);
-                        }
-                        band.GetComponent<Renderer>().material = ironMat;
-                    }
                 }
             }
         }

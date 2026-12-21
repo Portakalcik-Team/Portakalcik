@@ -54,6 +54,7 @@ public class M10AudioManager : MonoBehaviour
     private float baseMusicVolume = 0.4f;
     private AudioSource sfxSource;
     private AudioSource finishSource;
+    private AudioClip doorOpenClip;
     private float nextAmbientScareTime;
     private bool playScreamNext = false;
     private bool finishSilenced = false;
@@ -339,6 +340,88 @@ public class M10AudioManager : MonoBehaviour
         PlayOnMonster(monsterSource, monsterBiteClip, biteVolume, 0.95f, 1.05f);
     }
 
+    public void PlayWaveWarning()
+    {
+        if (finishSilenced || sfxSource == null) return;
+        AudioClip clip = horrorSfxClip != null ? horrorSfxClip : (screamClip != null ? screamClip : monsterScreamingClip);
+        if (clip != null)
+        {
+            sfxSource.pitch = 1.08f;
+            sfxSource.PlayOneShot(clip, Mathf.Clamp01(0.75f * sfxVolume));
+        }
+    }
+
+    public void PlayDoorOpen()
+    {
+        if (finishSilenced || sfxSource == null) return;
+        if (doorOpenClip == null) doorOpenClip = BuildMetalDoorClip();
+        if (doorOpenClip != null)
+        {
+            sfxSource.pitch = Random.Range(0.95f, 1.05f);
+            sfxSource.PlayOneShot(doorOpenClip, Mathf.Clamp01(0.85f * sfxVolume));
+        }
+    }
+
+    private static AudioClip BuildMetalDoorClip()
+    {
+        int sampleRate = 44100;
+        float duration = 0.85f;
+        int totalSamples = Mathf.RoundToInt(sampleRate * duration);
+        float[] samples = new float[totalSamples];
+
+        System.Random rng = new System.Random(1024);
+        float lp = 0f;
+        float hpPrev = 0f;
+        float prevSample = 0f;
+
+        for (int i = 0; i < totalSamples; i++)
+        {
+            float t = (float)i / sampleRate;
+            float sig = 0f;
+
+            // 1. Kilit açılma metalik çınlaması (0.00 - 0.14 sn)
+            if (t < 0.16f)
+            {
+                float env = Mathf.Exp(-t * 28f);
+                sig += (Mathf.Sin(2f * Mathf.PI * 340f * t) * 0.45f +
+                        Mathf.Sin(2f * Mathf.PI * 620f * t) * 0.35f +
+                        Mathf.Sin(2f * Mathf.PI * 1090f * t) * 0.25f) * env;
+            }
+
+            // 2. Ağır demir sürgü / ray gıcırtısı (0.04 - 0.72 sn)
+            if (t >= 0.04f && t <= 0.74f)
+            {
+                float u = (t - 0.04f) / 0.70f;
+                float slideEnv = Mathf.Sin(u * Mathf.PI) * 0.65f;
+                float white = (float)(rng.NextDouble() * 2.0 - 1.0);
+                lp = lp * 0.86f + white * 0.14f;
+                float hp = lp - hpPrev * 0.72f;
+                hpPrev = lp;
+
+                float metalRes = Mathf.Sin(2f * Mathf.PI * (115f + 45f * Mathf.Sin(u * 11f)) * t) * 0.28f;
+                sig += (hp * 1.45f + metalRes) * slideEnv;
+            }
+
+            // 3. Kapının sonuna vurma metalik tok sesi (0.66 - 0.85 sn)
+            if (t >= 0.66f)
+            {
+                float dt = t - 0.66f;
+                float thudEnv = Mathf.Exp(-dt * 22f);
+                sig += (Mathf.Sin(2f * Mathf.PI * 92f * dt) * 0.55f +
+                        Mathf.Sin(2f * Mathf.PI * 275f * dt) * 0.25f) * thudEnv;
+            }
+
+            // Hafif yumuşatma
+            sig = Mathf.Clamp(sig * 0.65f + prevSample * 0.2f, -0.95f, 0.95f);
+            prevSample = sig;
+            samples[i] = sig;
+        }
+
+        AudioClip clip = AudioClip.Create("M10_MetalDoorOpen", totalSamples, 1, sampleRate, false);
+        clip.SetData(samples, 0);
+        return clip;
+    }
+
     private void Play2D(AudioClip clip, float volume, float minPitch, float maxPitch)
     {
         if (sfxSource == null || clip == null || volume <= 0.001f) return;
@@ -391,24 +474,30 @@ public class M10AudioManager : MonoBehaviour
 
         EnsureTextures();
 
-        // Sağ üst köşede ses ikonu butonu
-        float btnWidth = 128f;
-        float btnHeight = 38f;
+        // Sağ üst köşede köşeleri kesik kırmızı korku temalı ses ikonu butonu
+        float btnWidth = 134f;
+        float btnHeight = 40f;
         float btnX = Screen.width - btnWidth - 20f;
         float btnY = 20f;
 
-        GUI.DrawTexture(new Rect(btnX, btnY, btnWidth, btnHeight), iconBgTex);
-        GUI.DrawTexture(new Rect(btnX, btnY + btnHeight - 2f, btnWidth, 2f), accentTex);
+        Texture2D btnTex = M10HudStyle.GetChamferedPanel(
+            "audio_btn", 134, 40, 12,
+            new Color(0.14f, 0.03f, 0.05f, 0.90f),
+            new Color(0.05f, 0.02f, 0.03f, 0.95f),
+            new Color(0.85f, 0.16f, 0.14f, 0.96f),
+            new Color(1f, 0.35f, 0.14f, 1f),
+            false, true
+        );
+        GUI.DrawTexture(new Rect(btnX, btnY, btnWidth, btnHeight), btnTex);
 
-        GUIStyle btnStyle = new GUIStyle(GUI.skin.button);
-        btnStyle.fontSize = 14;
+        GUIStyle btnStyle = new GUIStyle(GUI.skin.label);
+        btnStyle.fontSize = 13;
         btnStyle.fontStyle = FontStyle.Bold;
-        btnStyle.normal.textColor = Color.white;
-        btnStyle.hover.textColor = new Color(1f, 0.8f, 0.25f);
-        btnStyle.normal.background = iconBgTex;
-        btnStyle.hover.background = iconBgTex;
+        btnStyle.alignment = TextAnchor.MiddleCenter;
+        btnStyle.normal.textColor = new Color(1f, 0.92f, 0.86f);
+        btnStyle.hover.textColor = new Color(1f, 0.78f, 0.32f);
 
-        string iconLabel = IsSettingsOpen ? "🔊 Ses [Kapat]" : "🔊 Ses [Tab]";
+        string iconLabel = IsSettingsOpen ? "SES [KAPAT]" : "SES [TAB]";
         if (GUI.Button(new Rect(btnX, btnY, btnWidth, btnHeight), iconLabel, btnStyle))
         {
             ToggleSettingsPanel();
