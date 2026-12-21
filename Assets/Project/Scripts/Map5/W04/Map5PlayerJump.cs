@@ -35,8 +35,8 @@ public class Map5PlayerJump : MonoBehaviour
         if (anim != null) anim.Jumped();
     }
 
-    // Ayağımızın altında zemin var mı?
-    bool IsGrounded()
+    // Ayağımızın altında zemin var mı? (W11: Map5PlayerMove da soruyor)
+    public bool IsGrounded()
     {
         // Ortamızdan 1 m aşağı: boyumuzun yarısı (0.9) + 0.1
         return Physics.Raycast(transform.position, Vector3.down,

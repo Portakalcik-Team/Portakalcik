@@ -33,6 +33,12 @@ public class Map5Cargo : MonoBehaviour
         return type.Weight();
     }
 
+    // W11: beni taşırken ne kadar hızlı yürünür?
+    public float CarrySpeed()
+    {
+        return type.CarrySpeed();
+    }
+
     // Soru: "şimdi alınabilir miyim?"
     public bool CanBePickedUp()
     {

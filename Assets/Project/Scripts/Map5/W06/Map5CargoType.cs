@@ -7,6 +7,7 @@ public class Map5CargoType : ScriptableObject
 {
     [SerializeField] private int points = 1;     // teslim edilince kaç puan
     [SerializeField] private float weight = 0f;  // oyuncuya eklenen kütle (kg)
+    [SerializeField] private float carrySpeed = 1f;  // W11: taşırken hız çarpanı (1 = normal)
 
     // Diğer scriptler okuyabilir, ama asla değiştiremez
     public int Points()
@@ -17,5 +18,10 @@ public class Map5CargoType : ScriptableObject
     public float Weight()
     {
         return weight;
+    }
+
+    public float CarrySpeed()
+    {
+        return carrySpeed;
     }
 }
