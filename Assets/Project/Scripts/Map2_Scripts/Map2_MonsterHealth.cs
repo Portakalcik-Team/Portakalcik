@@ -1,11 +1,14 @@
 using System.Collections;
 using UnityEngine;
+using UnityEngine.AI;
 
-// On a monster: tangerines take its health; at 0 it is gone and the door it guards opens.
+// On a monster: oranges take its health; at 0 it is gone, pays its points and the door it guards opens.
 public class Map2_MonsterHealth : MonoBehaviour
 {
     // the balance sheet, level 2: Thorn Beetle 7, Shadow Bat 10
     [SerializeField] private int health = 7;
+    [SerializeField] private int pointsPerHealth = 10;   // a bigger monster pays more
+    [SerializeField] private Map2_Round round;           // keeps the score
     [SerializeField] private Map2_Door door;             // the shortcut it guards
     [SerializeField] private AudioClip hurtSound;
     [SerializeField] private AudioClip dieSound;
@@ -13,12 +16,14 @@ public class Map2_MonsterHealth : MonoBehaviour
     [SerializeField] private Map2_Popup popupPrefab;     // shows the health that is left
     [SerializeField] private Color flashColor = new Color(1f, 0.25f, 0.15f);
 
+    private int points;   // what it pays when it dies
     private AudioSource voice;
     private Renderer[] looks;
     private MaterialPropertyBlock flash;
 
     void Start()
     {
+        points = health * pointsPerHealth;
         voice = GetComponent<AudioSource>();
         looks = GetComponentsInChildren<Renderer>();
         flash = new MaterialPropertyBlock();
@@ -35,7 +40,7 @@ public class Map2_MonsterHealth : MonoBehaviour
         Map2_Popup popup = Instantiate(popupPrefab, spot + Vector3.up * 0.5f, Quaternion.identity);
         float distance = Vector3.Distance(spot, Camera.main.transform.position);
         popup.transform.localScale = Vector3.one * Mathf.Max(1f, distance * 0.6f);
-        popup.Show(health + " HP");
+        popup.Show(health > 0 ? health + " HP" : "+" + points);
 
         if (health > 0)
         {
@@ -60,7 +65,8 @@ public class Map2_MonsterHealth : MonoBehaviour
     {
         // from now on it can't hurt, walk, call or block the way
         foreach (Collider part in GetComponentsInChildren<Collider>()) part.enabled = false;
-        GetComponent<Map2_MonsterPatrol>().enabled = false;
+        GetComponent<Map2_Enemy>().enabled = false;
+        GetComponent<NavMeshAgent>().enabled = false;
         GetComponent<Map2_MonsterVoice>().enabled = false;
         foreach (Renderer look in looks) look.SetPropertyBlock(flash);
 
@@ -69,6 +75,7 @@ public class Map2_MonsterHealth : MonoBehaviour
         ParticleSystem.MainModule main = burst.main;
         main.startColor = flashColor;
         burst.Emit(50);
+        round.AddPoints(points);
         if (door != null) door.Open();
 
         // shrink to nothing, then wait until the sound is over

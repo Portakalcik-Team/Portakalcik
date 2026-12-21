@@ -1,9 +1,9 @@
 using UnityEngine;
 
-// A flying tangerine: hurts a monster, bursts on anything solid.
+// A flying orange: hurts a monster, bursts on anything solid.
 public class Map2_ThrownFruit : MonoBehaviour
 {
-    [SerializeField] private int damage = 3;          // the balance sheet's tangerine damage
+    [SerializeField] private int damage = 3;          // the design document's orange damage
     [SerializeField] private float lifetime = 4f;     // thrown into the sky? gone after this
     [SerializeField] private float gravity = 2f;      // the world has 9.81: that fell far below the crosshair
     [SerializeField] private ParticleSystem burstPrefab;

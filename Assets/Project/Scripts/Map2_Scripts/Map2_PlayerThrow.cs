@@ -2,7 +2,7 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 using TMPro;
 
-// On the Player: the Attack action (left mouse button) throws one tangerine where we look.
+// On the Player: the Attack action (left mouse button) throws one orange where we look.
 public class Map2_PlayerThrow : MonoBehaviour
 {
     [SerializeField] private Map2_ThrownFruit fruitPrefab;
@@ -30,7 +30,7 @@ public class Map2_PlayerThrow : MonoBehaviour
         // the round is over (time stopped): the mouse clicks buttons now
         if (Time.timeScale == 0f) return;
 
-        ammoText.text = "Tangerines " + bag.Count(Map2_FruitType.Tangerine);
+        ammoText.text = "Oranges " + bag.Count(Map2_FruitType.Orange);
 
         timer -= Time.deltaTime;
         if (timer > 0f) return;
@@ -40,7 +40,7 @@ public class Map2_PlayerThrow : MonoBehaviour
 
     public void Throw()
     {
-        if (!bag.TakeOne(Map2_FruitType.Tangerine)) return;   // the bag is empty
+        if (!bag.TakeOne(Map2_FruitType.Orange)) return;   // the bag is empty
         timer = cooldown;
 
         // starts inside our own body, so it can never start behind a wall

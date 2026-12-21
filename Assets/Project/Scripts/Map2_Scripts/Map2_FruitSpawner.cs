@@ -1,24 +1,31 @@
 using UnityEngine;
 
+// Every tree gives its fruit once. Only the tree at the start helps again when we have nothing left to throw.
 public class Map2_FruitSpawner : MonoBehaviour
 {
-    [SerializeField] private Map2_Fruit fruitPrefab;   // what grows on this tree
-    [SerializeField] private Transform fruitPoint;     // where it hangs
-    private float timer;                               // seconds left until the next fruit
+    [SerializeField] private Map2_Fruit fruitPrefab;     // what grows on this tree
+    [SerializeField] private Transform fruitPoint;       // where it hangs
+    [SerializeField] private bool regrowsWhenEmpty;      // true = grows again, but only for an empty bag
+    [SerializeField] private float regrowTime = 20f;     // seconds with an empty bag until the new fruit
+    private Map2_FruitBag bag;
+    private float timer;                                 // seconds left until the next fruit
 
     void Start()
     {
-        // the tree starts with a fruit on it: the first wait starts after the first pick
-        timer = fruitPrefab.Data().RegrowTime();
+        bag = GameObject.FindWithTag("Player").GetComponent<Map2_FruitBag>();
+        timer = regrowTime;
     }
 
     void Update()
     {
-        // a regrow time of 0 means this tree gives its fruit only once
-        if (fruitPrefab.Data().RegrowTime() <= 0f) return;
+        if (!regrowsWhenEmpty) return;
 
-        // a fruit still hangs on this tree? then do nothing
-        if (GetComponentInChildren<Map2_Fruit>() != null) return;
+        // still something to throw, or a fruit on the tree? then the wait starts over
+        if (bag.Count(fruitPrefab.Data().Type()) > 0 || GetComponentInChildren<Map2_Fruit>() != null)
+        {
+            timer = regrowTime;
+            return;
+        }
 
         // count down: a little less time left every frame
         timer -= Time.deltaTime;
@@ -26,6 +33,5 @@ public class Map2_FruitSpawner : MonoBehaviour
 
         // time is up: a new fruit at the fruit point, as its child
         Instantiate(fruitPrefab, fruitPoint);
-        timer = fruitPrefab.Data().RegrowTime();   // the next wait will be this long
     }
 }

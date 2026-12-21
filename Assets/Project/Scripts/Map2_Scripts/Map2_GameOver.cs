@@ -1,14 +1,16 @@
 using UnityEngine;
 using UnityEngine.SceneManagement;
+using UnityEngine.Serialization;
 using TMPro;
 
 public class Map2_GameOver : MonoBehaviour
 {
     // the big text in the middle of the panel
     [SerializeField] private TMP_Text resultText;
-    // reaching the exit and running out of time must not sound the same
+    // reaching the exit and dying must not sound the same
     [SerializeField] private AudioClip winSound;
-    [SerializeField] private AudioClip timeUpSound;
+    [FormerlySerializedAs("timeUpSound")]
+    [SerializeField] private AudioClip loseSound;
 
     // the Round calls this when the round ends
     public void Show(string message, int score, bool won)
@@ -23,7 +25,7 @@ public class Map2_GameOver : MonoBehaviour
 
         // sound does not care about timeScale: it plays although the world stands still
         AudioSource speaker = GetComponent<AudioSource>();
-        AudioClip jingle = won ? winSound : timeUpSound;
+        AudioClip jingle = won ? winSound : loseSound;
         if (speaker != null && jingle != null) speaker.PlayOneShot(jingle);
 
         // first person locks the mouse - free it, or the button can't be clicked

@@ -110,7 +110,7 @@ BoxCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 1, y: 1, z: 1}
+  m_Size: {x: 0.32, y: 1, z: 0.32}
   m_Center: {x: 0, y: 0, z: 0}
 --- !u!1 &7045521965251425588
 GameObject:
@@ -246,7 +246,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e9eb69b24d735fe44b751044ae0318e7, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Map2_FruitPickup
-  round: {fileID: 0}
+  amount: 3
   burstPrefab: {fileID: 6326113106377761895, guid: ff1cdab68081f494bb744c9261816e50, type: 3}
   popupPrefab: {fileID: 4258526236853767904, guid: 97f462d2fb14b6c42a1909d4c394a6fa, type: 3}
 --- !u!114 &7252674976670668212
@@ -263,6 +263,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Map2_FruitSpawner
   fruitPrefab: {fileID: 1023004358422765335, guid: accfc3507bd3d634d87b79890f7e45c0, type: 3}
   fruitPoint: {fileID: 6744471218162511524}
+  regrowsWhenEmpty: 0
+  regrowTime: 20
 --- !u!1001 &3527410356331158249
 PrefabInstance:
   m_ObjectHideFlags: 0
