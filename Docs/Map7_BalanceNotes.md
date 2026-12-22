@@ -83,3 +83,58 @@ Sonuç / değiştirdiğim tek sayı:
 
 ### Ses Kaynakları (Audio Credits)
 - `Assets/Project/Audio/Map7_Sounds/Map7_*.mp3`: Map 7 için seçilen telifsiz (royalty-free) oyun içi efekt ve müzik klipleri (`Map7_music_loop`, `Map7_pickup`, `Map7_jump`, `Map7_hit`, `Map7_throw`, `Map7_splat`, `Map7_game_over1`, `Map7_game_over2`, `Map7_level_complete1`, `Map7_level_complete2`).
+
+---
+
+## Enemy Rules & Difficulty Notes — W11 (Düşmanlar ve Dalgalar)
+
+### Enemy rules (Collect & Survive, B tipi)
+| Düşman | İstediği | Ne yapar? | Oyuncu ne öğrenir? |
+|---|---|---|---|
+| Eski devriye düşmanları (`Map7_Patroller`) | hiçbir şey, hareketli duvar | iki nokta arasında gidip gelir | "boşluğu bekle" |
+| **Dalga düşmanı (`Map7_Enemy`)** | **sen** | NavMesh'te rastgele devriye noktalarına yürür; **8 m** içinde ve duvar arkasında değilse kovalar, **12 m** dışına çıkarsa pes eder | "yakınından geçme, uzaklaş" |
+| Altın Portakal taşıyan oyuncu | — | düşman menzili ×1.5 (12 m / 18 m) | "büyük ödülün bedeli: daha uzaktan fark edilirsin" |
+
+- Dokunuş: kamera sarsılır, `hit` sesi çalar, **skor -2** olur (`Map7_EnemyLook.touchPenalty`, 0 yapılırsa ceza yok).
+- İki menzil (8 / 12) düşmanın sınırda titremesini engeller.
+- NavMesh çalışma anında labirentten üretilir (`Map7_NavMeshHolder`): zemin yürünür, duvar ve kapı yürünmez. Harita değişince yeniden bake gerekmez.
+
+### Dalgalar (`Map7_LevelSetup` > Waves, Inspector'dan değişir)
+| Dalga | Başlangıç | Düşman | Hız (m/sn) |
+|---|---|---|---|
+| 1 | 0:10 | 1 | 3 |
+| 2 | 0:35 | 2 | 3.5 |
+| 3 | 1:00 | 2 | 4.2 |
+
+Kapılar oyuncudan ≥15 m ve çıkıştan ≥8 m uzaktaki 3 hücreden otomatik seçilir. Her dalga HUD'da (`Dalga 2/3` + `Sonraki 0:21`), alçak perdeli ses ve hafif kamera sarsıntısıyla duyurulur.
+
+### Three-Round Test (doldurulacak) — Round Length 90
+| Tur | 0:00–0:30 teslim/meyve | 0:30–1:00 | 1:00–1:30 | Toplam |
+|---|---|---|---|---|
+| 1 | | | | |
+| 2 | | | | |
+| 3 | | | | |
+
+- Son üçte bir ilkiyle aynıysa **düz**: geç dalgaları güçlendir. Hiç meyve yoksa **duvar**: son dalgayı küçült/yavaşlat. Toplam 1. turdan 3. tura artıyorsa iyi: oyuncu öğreniyor.
+- Değiştirdiğim tek sayı:
+
+---
+
+## Portakalcık Oyun Tasarım Dökümanı Uyumu — Seviye 7 ("Zigzag Kabusu")
+
+- **Harita Ölçeği ve İçeriği (Map_7.unity):** 2.2x ölçek (29×29 hücre × 3 m, kapısız zigzag labirent, çıkışa savaşmadan ulaşılabilen en az 1 yol).
+- **Canavarlar (Map7_Monster, Toplam 10):**
+  - 2 × Diken Böceği (12 HP, 10 hasar, hız  .4×, 120 puan)
+  - 4 × Gölge Yarasa (15 HP, 12 hasar, hız 1.2×, 150 puan — 1 tanesi korunan ağacın bekçisidir)
+  - 2 × Orman Tilkisi (24 HP, 16 hasar, hız  .9×, 240 puan)
+  - 2 × Kök Golemi (30 HP, 22 hasar, hız  .3×, 300 puan)
+- **Ağaçlar ve Portakal Ekonomisi (Map7_OrangeTree & Map7_MapInfo, 11 Ağaç = 73 Portakal):**
+  - **E tuşunu basılı tutarak** tek tek toplanır; tek cephane portakaldır.
+  - 1 Korunan Ağaç (Gölge Yarasa bekçili): 5 + 2 = 7 portakal.
+  - 10 Serbest Ağaç: toplam 66 portakal (6×7 + 4×6).
+- **Savaş, Can ve Ölüm (Map7_OrangeShot, Map7_Level, Map7_Session):**
+  - Sol tık atışı 15 m/s, her isabet 3 hasar, ıskalanan portakal kaybolur.
+  - 100 HP, Shift ile 8 m/s depar. Ölünce Map_6 başına giriş değerleriyle (−350 puan cezayla) döner (Portakalcik_* ortak PlayerPrefs anahtarları).
+  - Par süresi 660 sn (11 dk): tur sayacı oyunu bitirmez, çıkışta 1200 tamamlama puanı + max(0, 660 - geçen) × 3 süre bonusu + bilgi ekranı açılır ve onaylayınca Map_8'e geçer.
+- **Mini Harita (Map7_MiniMap):** M tuşuyla açılan yuvarlak, fog-of-war'lu, bakış yönüne göre dönen ve kenarında çıkış okunu gösteren mini harita.
+- **Ödev Modu Yedeği:** Map7_LevelSetup üzerindeki designRules tiki kaldırılırsa W06/W07/W11 ödev kuralları (90 sn sayaç, dalgalar, 3 meyve) kayıpsız geri açılır.

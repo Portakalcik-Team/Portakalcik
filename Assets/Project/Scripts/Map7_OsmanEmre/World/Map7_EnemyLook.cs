@@ -7,6 +7,7 @@ public enum Map7_EnemyKind { DikenBocegi, GolgeYarasa, OrmanTilkisi, KokGolemi }
 public class Map7_EnemyLook : MonoBehaviour
 {
     [SerializeField] private Map7_EnemyKind kind = Map7_EnemyKind.DikenBocegi;
+    [SerializeField] private int touchPenalty = 2;   // W11: oyuncuya dokununca kaybedilen puan (0 = ceza yok)
 
     private Transform visual;          // dünya ölçeğinde 1 olan görsel kök
     private Transform wingL, wingR;    // yarasa kanatları
@@ -85,11 +86,23 @@ public class Map7_EnemyLook : MonoBehaviour
     void OnTriggerEnter(Collider other)
     {
         if (deathTimer >= 0f) return;                 // ölen düşman sarsmaz
+        if (Map7_Session.Design) return;              // tasarım kurallarında saldırıyı Map7_Monster yapar
         if (!other.CompareTag("Player")) return;      // sadece oyuncu
         if (Time.time < nextShakeTime) return;
         nextShakeTime = Time.time + 1f;
         Map7_CameraShake.Shake(0.5f);
         Map7_AudioManager.PlayHit();
+
+        // W11 (Collect & Survive): dokunuş puan kaybettirir; böylece dalgalar gerçekten baskı yaratır
+        if (touchPenalty > 0)
+        {
+            Map7_Round round = FindFirstObjectByType<Map7_Round>();
+            if (round != null && !round.IsOver())
+            {
+                round.Penalty(touchPenalty);
+                Map7_AudioManager.ShowPenalty(other.transform.position + Vector3.up * 1.2f, touchPenalty);
+            }
+        }
 
         Map7_PlayerAnimator pa = other.GetComponentInParent<Map7_PlayerAnimator>();
         if (pa != null) pa.Hit();
@@ -131,8 +144,8 @@ public class Map7_EnemyLook : MonoBehaviour
 
     void PauseMovers()
     {
-        // Hareket eden scriptleri durdur (Patroller, Spinner, Bobber)
-        MonoBehaviour[] movers = { GetComponent<Map7_Patroller>(), GetComponent<Map7_Spinner>(), GetComponent<Map7_Bobber>() };
+        // Hareket eden scriptleri durdur (Patroller, Spinner, Bobber, W11 dalga düşmanı)
+        MonoBehaviour[] movers = { GetComponent<Map7_Patroller>(), GetComponent<Map7_Spinner>(), GetComponent<Map7_Bobber>(), GetComponent<Map7_Enemy>() };
         foreach (MonoBehaviour m in movers)
             if (m != null && m.enabled) { m.enabled = false; pausedMovers.Add(m); }
     }
