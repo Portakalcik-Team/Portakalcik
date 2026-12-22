@@ -13,3 +13,7 @@ m9_music_loop.wav    <- HappyClappyLoop.wav      OwlishMedia                http
 m9_win_fanfare.wav   <- Heavy_ConceptB.wav       cynicmusic                 https://opengameart.org/content/victory-fanfare-short
                         (bastaki 0.12 sn sessizlik kesildi)
 m9_firework_1..4.ogg <- fw_01, fw_02, fw_03, fw_06  rubberduck              https://opengameart.org/content/25-cc0-bang-firework-sfx
+
+Hafta 11:
+m9_wave_bell.ogg     <- impactBell_heavy_001     Kenney - Impact Sounds     https://kenney.nl/assets/impact-sounds
+m9_enemy_alert.ogg   <- error_006.ogg            Kenney - Interface Sounds  https://kenney.nl/assets/interface-sounds

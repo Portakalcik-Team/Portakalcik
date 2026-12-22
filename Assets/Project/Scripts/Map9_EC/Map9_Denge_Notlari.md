@@ -117,6 +117,42 @@ Game view → Mute Audio → test eden kişi sadece izler.
 
 Kimsenin fark etmediği bir an çıkarsa cevabını büyüt ya da ikinci bir kanal ekle (ses + resim).
 
+## Hafta 11 – Düşman Kuralları (Enemy rules)
+
+Labirentte artık bir **Portakal Hırsızı** var (mor kapsül, sarı vizör). Unity'nin NavMesh'i sayesinde duvarlara çarpmadan koridorlarda yürüyor.
+
+- **Ne ister?** Portakalı. Elin boşken seni umursamaz.
+- **Ne zaman kovalar?** Elinde portakal varsa, **8 m** içindeysen ve **seni görebiliyorsa**. Duvarın arkasını göremez: labirentte saklanmak işe yarar.
+- **Ne zaman bırakır?** **12 m**'den uzaklaşırsan ya da portakalı bırakırsan. Bırakınca devriyeye döner.
+- **Dokunursa:** Hafta 5'teki canavarlar gibi. Portakal düşer, 12 can gider.
+- **Mola:** Kovalamayı bıraktıktan sonra **2 sn** boyunca tekrar kovalamaz. Portakalı düşürdüğü anda aynı hırsız tekrar saldırmaz, toparlanma süresi kalır.
+- **Nasıl anlarım?** Rengi devriyede **mor**, kovalarken **kırmızı** olur. Seni fark ettiği an 3D bir uyarı sesi çalar. Birinci şahısta arkanı göremediğin için sesin geldiği yönden nerede olduğunu anlarsın.
+- **Neden 8 m / 12 m?** Arada fark var. Tek bir sınır olsaydı hırsız sınırda bir kovalayıp bir bırakıp titrerdi.
+
+## Zorluk Notları (Difficulty notes)
+
+Dalgalar `Waves_09` objesinden Inspector'da ayarlanır. Kapılar sırayla kullanılır: Gate_1 → Gate_2 → Gate_3 → Gate_1 …
+
+| Dalga | Başlangıç | Hırsız | Hız (m/sn) | Neden |
+|---|---|---|---|---|
+| 1 | 0:10 | 1 | 2.5 | Önce kuralları öğren: tek, yavaş hırsız |
+| 2 | 0:35 | 2 | 3.0 | Artık iki yönden gelebilir |
+| 3 | 1:00 | 2 | 3.5 | Son 30 sn: en zor kısım, toplam 5 hırsız |
+
+Oyuncunun en yüksek hızı **4 m/sn**, bu yüzden en hızlı hırsızdan bile kaçılabilir. Hırsızlar oyuncudan hızlı olsaydı kaçmak beceriye değil şansa kalırdı.
+
+### Üç Tur Testi (Three-Round Test)
+
+Üç tur oyna. Her turun her üçte birinde kaç portakal teslim ettiğini yaz. Eğri doğruysa sayılar azalmalı: oyun ilerledikçe zorlaşmalı ama imkânsızlaşmamalı.
+
+| Tur | 0:00–0:30 | 0:30–1:00 | 1:00–1:30 | Toplam |
+|---|---|---|---|---|
+| 1 | | | | |
+| 2 | | | | |
+| 3 | | | | |
+
+Gözlem: 
+
 ## Kaynaklar (Credits)
 
 Bu sesleri biz yapmadık. Hepsi **CC0** (kamu malı): atıf zorunlu değil, yine de teşekkür ediyoruz. Ayrıntılar `Assets/Project/Art/Map9_Audio/KAYNAKLAR.txt` dosyasında.
@@ -131,3 +167,5 @@ Bu sesleri biz yapmadık. Hepsi **CC0** (kamu malı): atıf zorunlu değil, yine
 | m9_music_loop.wav (Happy Clappy Loop) | opengameart.org/content/happy-clappy-loop | OwlishMedia | CC0 |
 | m9_win_fanfare.wav (Victory Fanfare Short) | opengameart.org/content/victory-fanfare-short | cynicmusic | CC0 |
 | m9_firework_1–4.ogg (fw_01, 02, 03, 06) | opengameart.org/content/25-cc0-bang-firework-sfx | rubberduck | CC0 |
+| m9_wave_bell.ogg (impactBell_heavy_001) | Impact Sounds, kenney.nl | Kenney | CC0 |
+| m9_enemy_alert.ogg (error_006) | Interface Sounds, kenney.nl | Kenney | CC0 |
