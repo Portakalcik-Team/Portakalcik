@@ -27,7 +27,14 @@ public class Map10Environment : MonoBehaviour
         {
             SetupAmbientParticles();
             DecorateDoors();
+            StartCoroutine(DecorateDoorsDelayed());
         }
+    }
+
+    private System.Collections.IEnumerator DecorateDoorsDelayed()
+    {
+        yield return null;
+        DecorateDoors();
     }
 
     private void ApplyAtmosphere()

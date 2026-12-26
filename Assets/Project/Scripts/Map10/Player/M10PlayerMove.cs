@@ -92,6 +92,18 @@ public class M10PlayerMove : MonoBehaviour
         M10Minimap.EnsureInstance();
 
         // Çıkış (sadece asıl Exit/Finish objesini) Map10Finish ile donat; Path_Exit veya alt görselleri atla
+        AttachFinishComponents();
+        StartCoroutine(AttachFinishDelayed());
+    }
+
+    private System.Collections.IEnumerator AttachFinishDelayed()
+    {
+        yield return null;
+        AttachFinishComponents();
+    }
+
+    private void AttachFinishComponents()
+    {
         foreach (GameObject obj in FindObjectsByType<GameObject>(FindObjectsSortMode.None))
         {
             if (obj == null) continue;

@@ -201,6 +201,7 @@ public class M10Round : MonoBehaviour
         if (over) return;
         over = true;
         Stopped = true;
+        if (M10AudioManager.Instance != null) M10AudioManager.Instance.CloseSettingsPanel();
         Time.timeScale = 0f;                // dünya durur
         Cursor.lockState = CursorLockMode.None;   // buton tıklanabilsin
         Cursor.visible = true;
