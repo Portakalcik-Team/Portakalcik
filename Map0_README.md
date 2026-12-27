@@ -235,13 +235,21 @@ Kurulum: **Map0 → Hafta 11 Düşman ve Dalgaları Kur**, sonra kaydet. Menü t
 
 Önce yüksel, sonra bekle: her dalgadan sonra 25–30 saniye tehlike aynı kalıyor. Son dalga bile oyuncudan (5 m/s) yavaş.
 
-**Üç tur testi** (90 s, her üçte birdeki teslim sayısı):
+**Üç tur testi** (90 s, her üçte birdeki teslim sayısı). Bu turları insan değil, **otomatik bir bot** oynadı: sanal gamepad ile en yakın portakala, sonra çıkışa gidiyor, hırsızlardan hiç kaçmıyor ve E ile bırakmıyor.
 
-| Tur | 0:00–0:30 | 0:30–1:00 | 1:00–1:30 | Toplam | Ne değiştirdik |
-|---|---|---|---|---|---|
-| 1 | | | | | |
-| 2 | | | | | |
-| 3 | | | | | |
+| Tur | 0:00–0:30 | 0:30–1:00 | 1:00–1:30 | Toplam teslim | Skor | Düşen portakal |
+|---|---|---|---|---|---|---|
+| 1 (bot) | 0 | 1 | 1 | 2 | 2 | 16 |
+| 2 (bot) | 1 | 1 | 0 | 2 | 2 | 19 |
+| 3 (bot) | 1 | 0 | 1 | 2 | 4 | 20 |
+
+- **Duvar mı?** Hayır: son üçte birde üç turun ikisinde teslim var, hiç kaçmayan bir oyuncu bile teslim edebiliyor.
+- **Düz mü?** Bot turlarından söylenemez, sayılar çok küçük (üçte bir başına 0 ya da 1).
+- **Öğrenme:** bot öğrenmez, toplamın turdan tura artıp artmadığını ancak insan oyuncu gösterir.
+- **Ne değiştirdik:** hiçbir şey. Dalga değerleri 10 · 35 · 60 olarak kaldı.
+- Düşen portakal sayısına kırmızı blok ve canlı böcek de dahil.
+
+**Kural testi** (otomatik, Play modunda): eller boşken kovalamıyor, portakal varken kovalıyor, dokununca portakal düşüyor, duvarın arkasını görmüyor, 10 m'de kovalamayı sürdürüyor, 14 m'de vazgeçiyor. Dalgalar 0:10, 0:35 ve 1:00'da geldi (1, 3, 5 düşman), tur 90. saniyede bitti, Console'da hata yok.
 
 ## Commit notu
 
