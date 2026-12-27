@@ -2,21 +2,25 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 
 // Seviye 9: oyuncu WASD / sol çubukla yürür — baktığı yöne göre (birinci şahıs)
+// Yürüme 5 m/sn, Shift ile depar 8 m/sn (döküman 7)
 public class Map9PlayerMove : MonoBehaviour
 {
-    // hareketin iki düğmesi (dönüşü artık Map9MouseLook yapıyor)
-    [SerializeField] private float maxSpeed = 4f;
+    [SerializeField] private float walkSpeed = 5f;
+    [SerializeField] private float sprintSpeed = 8f;
     [SerializeField] private float acceleration = 40f;
 
     private Rigidbody rb;
     private InputAction moveAction;
+    private InputAction sprintAction;
     private Vector3 direction;   // gitmek istenen yön
     private float grip = 1f;     // 1 = normal zemin
 
     void Start()
     {
         rb = GetComponent<Rigidbody>();
+        rb.sleepThreshold = 0f;   // hiç uyumasın: yanındaki canavarın tetikleyicisi her adımda haber alsın
         moveAction = InputSystem.actions.FindAction("Move");
+        sprintAction = InputSystem.actions.FindAction("Sprint");
     }
 
     void Update()
@@ -29,6 +33,7 @@ public class Map9PlayerMove : MonoBehaviour
     void FixedUpdate()
     {
         // istenen hız ve şu anki hız (yukarı/aşağı hariç)
+        float maxSpeed = sprintAction != null && sprintAction.IsPressed() ? sprintSpeed : walkSpeed;
         Vector3 wanted = direction * maxSpeed;
         Vector3 v = rb.linearVelocity;
         Vector3 flat = new Vector3(v.x, 0f, v.z);

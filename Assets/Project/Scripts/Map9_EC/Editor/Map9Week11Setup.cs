@@ -47,7 +47,7 @@ public static class Map9Week11Setup
             return;
         }
 
-        Map9Carry player = Object.FindAnyObjectByType<Map9Carry>();
+        Map9Health player = Object.FindAnyObjectByType<Map9Health>();
         Transform canvas = FindRoot(scene, "Canvas");
         Transform timeText = canvas != null ? canvas.Find("TimeText") : null;
         AudioMixer mixer = AssetDatabase.LoadAssetAtPath<AudioMixer>(MixerPath);
@@ -72,7 +72,7 @@ public static class Map9Week11Setup
         Map9NavMesh nav = navGo.GetComponent<Map9NavMesh>();
         if (nav == null) nav = Undo.AddComponent<Map9NavMesh>(navGo);
         nav.SetData(null);   // eski haritayı sahneden indir: yenisi pişsin
-        NavMeshData data = Bake();
+        NavMeshData data = Bake(60f);
         SetRef(nav, "data", data);
         nav.SetData(data);   // hemen yükle: aşağıdaki kontroller ve mavi önizleme için
 
@@ -111,9 +111,10 @@ public static class Map9Week11Setup
 
     // ---------- NavMesh ----------
 
-    private static NavMeshData Bake()
+    // Final kurulumu da bunu çağırır: harita 101.4 m olunca alan 120 m
+    public static NavMeshData Bake(float areaSize)
     {
-        Bounds area = new Bounds(Vector3.zero, new Vector3(60f, 20f, 60f));   // labirent 39 × 39 m
+        Bounds area = new Bounds(Vector3.zero, new Vector3(areaSize, 20f, areaSize));   // Hafta 11: labirent 39 × 39 m
         List<NavMeshBuildSource> all = new List<NavMeshBuildSource>();
         UnityEngine.AI.NavMeshBuilder.CollectSources(area, ~0, NavMeshCollectGeometry.PhysicsColliders, 0,
             new List<NavMeshBuildMarkup>(), all);

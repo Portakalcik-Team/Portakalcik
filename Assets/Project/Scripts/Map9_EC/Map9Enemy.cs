@@ -1,104 +1,158 @@
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.AI;
 
-// Seviye 9: Portakal Hırsızı — devriye gezer; elinde portakal varsa ve seni görürse kovalar (Hafta 11)
-// Kural (oyuncunun okuyabileceği): "portakal taşıyan avlanır · eli boş olan güvende"
+// Seviye 9: canavarın beyni (Hafta 11'deki hırsızdan büyüdü) — seni görünce kovalar, kaybedince vazgeçer
+// İki hâli var:
+//   gezgin (Patrol Points dolu): devriye noktaları arasında NavMesh ile dolaşır — dalgalarla gelen yarasalar
+//   yerinde (Patrol Points boş): kendi eski hareketini yapar (Patroller, Bobber, Sentry); kovalarken onları durdurur,
+//                                vazgeçince yerine yürür ve eski hareketine döner — haritadaki canavarlar
+// Gözleri seni fark edince kırmızıya döner (döküman: "gözleri kırmızıya dönerse seni fark etmiştir")
 public class Map9Enemy : MonoBehaviour
 {
     [SerializeField] private Transform[] patrolPoints;
-    [SerializeField] private float sightRange = 8f;    // seni görür
-    [SerializeField] private float loseRange = 12f;    // vazgeçer
-    [SerializeField] private float restTime = 2f;      // vazgeçince kaç saniye seni rahat bırakır
-
-    // yeni (Map9): durumu rengi ve sesiyle söyler — birinci şahısta arkandan gelir, duyman lazım
-    [SerializeField] private Renderer body;
-    [SerializeField] private Color patrolColor = new Color32(0x8E, 0x44, 0xAD, 255);   // mor: devriye
-    [SerializeField] private Color chaseColor = new Color32(0xE7, 0x4C, 0x3C, 255);    // kırmızı: kovalıyor
+    [SerializeField] private float sightRange = 10f;   // seni görür
+    [SerializeField] private float loseRange = 16f;    // bu kadar uzaklaşırsan vazgeçer
+    [SerializeField] private float forgetTime = 3f;    // bu kadar süre göremezse vazgeçer
+    [SerializeField] private Renderer[] eyes;
+    [SerializeField] private Color calmEyes = new Color32(0xFF, 0xD2, 0x3F, 255);    // sarı: seni görmedi
+    [SerializeField] private Color angryEyes = new Color32(0xFF, 0x20, 0x20, 255);   // kırmızı: kovalıyor
     [SerializeField] private AudioClip alertSound;
 
     private NavMeshAgent agent;   // bacakları
-    private Transform player;     // kovaladığı
-    private Map9Carry carry;      // oyuncunun eli: portakal var mı?
-    private AudioSource voice;    // 3D ses: nereden geldiğini duyarsın
-    private bool chasing;         // false = devriye, true = kovalama
-    private float restUntil;      // bu ana kadar kovalamaz
+    private Transform player;
+    private Map9Monster monster;
+    private AudioSource voice;    // 3D: nereden geldiğini duyarsın
+    private readonly List<MonoBehaviour> idle = new List<MonoBehaviour>();   // eski hareket scriptleri
+    private MaterialPropertyBlock block;
+    private Vector3 home;
+    private bool chasing;
+    private bool returning;       // yerine dönüyor
+    private float lastSeen;
+
+    private bool Roams { get { return patrolPoints != null && patrolPoints.Length > 0; } }
 
     void Awake()
     {
-        agent = GetComponent<NavMeshAgent>();   // Setup'tan önce
+        agent = GetComponent<NavMeshAgent>();
         voice = GetComponent<AudioSource>();
+        monster = GetComponent<Map9Monster>();
+        block = new MaterialPropertyBlock();
+        foreach (MonoBehaviour b in GetComponentsInChildren<MonoBehaviour>())
+            if (b is Map9Patroller || b is Map9Bobber || b is Map9Sentry) idle.Add(b);
     }
 
     void Start()
     {
-        // dünyanın geri kalanı: oyuncuyu bul (Map9Carry sadece oyuncuda var)
-        carry = FindAnyObjectByType<Map9Carry>();
-        player = carry.transform;
-        ShowState();
-        GoToRandomPoint();
+        Map9Health health = FindAnyObjectByType<Map9Health>();
+        if (health != null) player = health.transform;
+        home = transform.position;
+        if (monster != null) agent.speed = Map9MonsterStats.Speed(monster.Kind);
+        agent.enabled = Roams;   // yerinde bekleyen: bacakları kovalarken açılır
+        ShowEyes();
+        if (Roams) GoToRandomPoint();
     }
 
-    // dalga gönderici, kopyayı yapar yapmaz bunu çağırır
-    public void Setup(Transform[] points, float speed)
+    // dalga yarasaları: kapıda doğunca devriye noktalarını alır
+    public void Setup(Transform[] points)
     {
         patrolPoints = points;
-        agent.speed = speed;
+    }
+
+    // vurulunca: göremese de arar
+    public void Alert()
+    {
+        if (!chasing) StartChase();
+        lastSeen = Time.time;
     }
 
     void Update()
     {
-        // ne kadar uzaktasın — ve seni istiyor mu?
+        if (player == null || !player.gameObject.activeInHierarchy) return;
+        if (agent.enabled && agent.isOnNavMesh) agent.isStopped = monster != null && monster.Stunned;
+
         float distance = Vector3.Distance(transform.position, player.position);
-        bool wants = carry.IsCarrying() && Time.time >= restUntil;
+        bool sees = distance < sightRange && CanSee();
+        if (sees) lastSeen = Time.time;
 
-        // Devriye → Kovala: istiyor, yakınsın ve duvar arkasında değilsin
-        if (!chasing && wants && distance < sightRange && CanSee())
+        if (!chasing && sees) StartChase();
+
+        if (chasing)
         {
-            chasing = true;
-            ShowState();
-            voice.PlayOneShot(alertSound);   // "seni gördüm!"
+            if (distance > loseRange || Time.time - lastSeen > forgetTime) StopChase();
+            else if (agent.isOnNavMesh) agent.SetDestination(player.position);
+            return;
         }
 
-        // Kovala → Devriye: artık istemiyor ya da kaçtın
-        if (chasing && (!wants || distance > loseRange))
+        if (returning && Arrived())
         {
-            chasing = false;
-            restUntil = Time.time + restTime;   // portakalı düşürttü: hemen tekrar saldırmasın
-            ShowState();
-            GoToRandomPoint();
+            // yerine döndü: bacaklar kapanır, eski hareket geri gelir
+            returning = false;
+            agent.enabled = false;
+            foreach (MonoBehaviour b in idle) b.enabled = true;
         }
-
-        // kovalarken: peşinden · devriyede: sıradaki noktaya
-        if (chasing) agent.SetDestination(player.position);
-        else if (Arrived()) GoToRandomPoint();
+        else if (Roams && Arrived()) GoToRandomPoint();
     }
 
-    // devriye noktalarından rastgele birine yürü
-    void GoToRandomPoint()
+    private void StartChase()
     {
+        chasing = true;
+        returning = false;
+        foreach (MonoBehaviour b in idle) b.enabled = false;   // patrol, süzülme, bakınma dursun
+        if (!agent.enabled)
+        {
+            agent.enabled = true;
+            agent.Warp(transform.position);
+        }
+        ShowEyes();
+        if (voice != null && alertSound != null) voice.PlayOneShot(alertSound);   // "seni gördüm!"
+    }
+
+    private void StopChase()
+    {
+        chasing = false;
+        ShowEyes();
+        if (!agent.isOnNavMesh) return;
+        if (Roams) GoToRandomPoint();
+        else
+        {
+            returning = true;
+            agent.SetDestination(home);
+        }
+    }
+
+    private void GoToRandomPoint()
+    {
+        if (!agent.isOnNavMesh) return;
         int i = Random.Range(0, patrolPoints.Length);
         agent.SetDestination(patrolPoints[i].position);
     }
 
-    // gittiği noktaya vardı mı?
-    bool Arrived()
+    private bool Arrived()
     {
-        return !agent.pathPending && agent.remainingDistance < 0.5f;
+        return agent.enabled && agent.isOnNavMesh && !agent.pathPending && agent.remainingDistance < 0.5f;
     }
 
-    // labirentte duvarın arkasını göremez (derste "stretch": Physics.Linecast)
-    bool CanSee()
+    // duvarın arkasını göremez: gözden oyuncunun göğsüne çizgi, tetikleyiciler sayılmaz
+    private bool CanSee()
     {
-        Vector3 eye = transform.position + Vector3.up * 0.5f;    // vizörün hizası
-        Vector3 target = player.position + Vector3.up * 1f;      // oyuncunun göğsü
-        // aradaki ilk katı şey oyuncunun kendisiyse görüyor (tetikleyiciler sayılmaz)
+        Vector3 eye = transform.position + Vector3.up * 1f;
+        Vector3 target = player.position + Vector3.up * 1.2f;
         if (!Physics.Linecast(eye, target, out RaycastHit hit, ~0, QueryTriggerInteraction.Ignore)) return true;
-        return hit.transform == player;
+        return hit.transform == player || hit.transform.IsChildOf(player);
     }
 
-    // mor = devriye · kırmızı = kovalıyor
-    void ShowState()
+    private void ShowEyes()
     {
-        body.material.color = chasing ? chaseColor : patrolColor;
+        if (eyes == null) return;
+        Color c = chasing ? angryEyes : calmEyes;
+        foreach (Renderer r in eyes)
+        {
+            if (r == null) continue;
+            r.GetPropertyBlock(block);
+            block.SetColor("_BaseColor", c);
+            block.SetColor("_EmissionColor", c * 1.5f);
+            r.SetPropertyBlock(block);
+        }
     }
 }

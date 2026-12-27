@@ -17,3 +17,10 @@ m9_firework_1..4.ogg <- fw_01, fw_02, fw_03, fw_06  rubberduck              http
 Hafta 11:
 m9_wave_bell.ogg     <- impactBell_heavy_001     Kenney - Impact Sounds     https://kenney.nl/assets/impact-sounds
 m9_enemy_alert.ogg   <- error_006.ogg            Kenney - Interface Sounds  https://kenney.nl/assets/interface-sounds
+
+Seviye 9 kurallari (silah, canavarlar):
+m9_shoot.ogg         <- drop_004.ogg             Kenney - Interface Sounds  https://kenney.nl/assets/interface-sounds
+m9_empty.ogg         <- click_001.ogg            Kenney - Interface Sounds  https://kenney.nl/assets/interface-sounds
+m9_splat.ogg         <- impactSoft_medium_001    Kenney - Impact Sounds     https://kenney.nl/assets/impact-sounds
+m9_headshot.ogg      <- impactWood_heavy_000     Kenney - Impact Sounds     https://kenney.nl/assets/impact-sounds
+m9_monster_die.ogg   <- lowDown.ogg              Kenney - Digital Audio     https://kenney.nl/assets/digital-audio

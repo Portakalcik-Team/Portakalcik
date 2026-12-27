@@ -153,6 +153,48 @@ Oyuncunun en yüksek hızı **4 m/sn**, bu yüzden en hızlı hırsızdan bile k
 
 Gözlem: 
 
+## Seviye 9 Kuralları (Final – tasarım dökümanı)
+
+Supervisor'ın tasarım dökümanına (Portakalcik_Oyun_Tasarimi.md) göre Map9 artık "Seviye 9: Muhafız Kalesi". Bizim labirentimiz yerinde kaldı ve **kale** oldu. Etrafına dış labirent eklendi, harita dökümandaki ölçüye geldi.
+
+- **Harita:** 101.4 × 101.4 m (33 × 33 hücre, koridor 3 m, duvar 3.5 m). Kale ortada (39 × 39 m), kapısı doğuda (18, −15). Çıkış batı kenarındaki nişte (−48, 39).
+- **Oyun döngüsü:** Ağaçtan **E basılı tutarak** portakal topla. **Sol tıkla** portakalı fırlat (15 m/sn, 0.2 m küre). Canavarı öldür, çıkışı bul. Süre sınırı ve Game Over yok.
+- **Bölgesel hasar:** Kafa **6** (+0.5 sn sersemletir), gövde **3**, uzuv **2**.
+- **Ölüm:** Seviye 8'e dönersin. Portakalın ve puanın Seviye 8'e ilk girdiğin andaki değerlere döner, puandan ayrıca **450** düşer. Can 100'e dolar.
+- **Kale düzeltmeleri:** Diken_01 x −6…−3 arasında, Yarasa_02 (−3, −3) çıkmazında. Böylece başlangıçtan çıkışa canavar koridoruna girmeden gidilebiliyor (99 hücrelik güvenli yol).
+
+| Canavar | Adet | Can | Hasar | Hız (m/sn) | Saldırı aralığı | Öldürmek için portakal | Puan |
+|---|---|---|---|---|---|---|---|
+| Diken | 3 | 14 | 12 | 2.0 | 2.0 sn | 5 | 140 |
+| Gölge Yarasa | 5 (3'ü dalgayla) | 17 | 14 | 6.0 | 1.0 sn | 6 | 170 |
+| Tilki | 3 | 28 | 19 | 4.5 | 1.5 sn | 10 | 280 |
+| Golem | 3 | 34 | 26 | 1.5 | 2.5 sn | 12 | 340 |
+| Muhafız | 1 | 48 | 28 | 3.5 | 1.8 sn | 16 | 480 |
+
+Dalgalar dış kapılardan gelir: 1:00, 3:00 ve 5:00'da birer Gölge Yarasa.
+
+**Ağaçlar:** 16 ağaç, toplam **137 portakal** (hepsini öldürmek için 127 gerekir).
+
+- Kaledeki 8 ağaç: 7 tanesi 9'ar portakal verir. Yarasa_01'in koruduğu ağaç 8 verir.
+- Dıştaki 8 ağaç: 5 tanesi 10'ar, biri 9 verir. Diken_02'nin koruduğu iki ağaç 4 ve 3 verir.
+
+**Puan:**
+
+- Seviye tamamlama: 500 + 9 × 100 = **1400**
+- Süre bonusu: (936 sn − geçen süre) × 3
+- Canavar puanı: canı × 10
+
+**Tuşlar:**
+
+| Tuş | Ne yapar |
+|---|---|
+| WASD | Yürü (5 m/sn) |
+| Shift | Koş (8 m/sn) |
+| Space | Zıpla |
+| E (basılı tut) | Portakal topla |
+| Sol tık | Portakal at |
+| M | Mini harita |
+
 ## Kaynaklar (Credits)
 
 Bu sesleri biz yapmadık. Hepsi **CC0** (kamu malı): atıf zorunlu değil, yine de teşekkür ediyoruz. Ayrıntılar `Assets/Project/Art/Map9_Audio/KAYNAKLAR.txt` dosyasında.
@@ -169,3 +211,8 @@ Bu sesleri biz yapmadık. Hepsi **CC0** (kamu malı): atıf zorunlu değil, yine
 | m9_firework_1–4.ogg (fw_01, 02, 03, 06) | opengameart.org/content/25-cc0-bang-firework-sfx | rubberduck | CC0 |
 | m9_wave_bell.ogg (impactBell_heavy_001) | Impact Sounds, kenney.nl | Kenney | CC0 |
 | m9_enemy_alert.ogg (error_006) | Interface Sounds, kenney.nl | Kenney | CC0 |
+| m9_shoot.ogg (drop_004) | Interface Sounds, kenney.nl | Kenney | CC0 |
+| m9_empty.ogg (click_001) | Interface Sounds, kenney.nl | Kenney | CC0 |
+| m9_splat.ogg (impactSoft_medium_001) | Impact Sounds, kenney.nl | Kenney | CC0 |
+| m9_headshot.ogg (impactWood_heavy_000) | Impact Sounds, kenney.nl | Kenney | CC0 |
+| m9_monster_die.ogg (lowDown) | Digital Audio, kenney.nl | Kenney | CC0 |
