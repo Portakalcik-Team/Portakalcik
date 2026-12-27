@@ -28,6 +28,13 @@ public class Map9Popup : MonoBehaviour
         text.text = message;
     }
 
+    // canavar hasarı / puanı: renkli (kafa sarı, gövde turuncu …)
+    public void Show(string message, Color color)
+    {
+        text.text = message;
+        text.color = color;
+    }
+
     void Update()
     {
         age += Time.deltaTime;

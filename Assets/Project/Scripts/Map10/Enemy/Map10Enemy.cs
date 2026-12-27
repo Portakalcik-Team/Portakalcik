@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.AI;
 
 [ExecuteAlways]
 public class Map10Enemy : MonoBehaviour
@@ -7,11 +8,13 @@ public class Map10Enemy : MonoBehaviour
     [SerializeField] private int maxHealth = 5; // 4-5 vuruşta ölme
     [SerializeField] private int currentHealth;
 
-    [Header("Yapay Zeka ve Takip (Agro)")]
-    [SerializeField] private float detectRadius = 8f;   // Oyuncuyu fark etme menzili
-    [SerializeField] private float loseRadius = 20f;    // Takibi bırakma menzili (oyuncu bu kadar uzaklaşınca bırakır)
-    [SerializeField] private float moveSpeed = 2.8f;    // Takip hızı
-    [SerializeField] private float rotationSpeed = 6f;  // Dönüş hızı
+    [Header("Yapay Zeka ve Takip (Patrol -> Chase)")]
+    [SerializeField] private float detectRadius = 8.5f;   // Oyuncuyu fark etme menzili
+    [SerializeField] private float loseRadius = 15f;      // Takibi bırakma menzili
+    [SerializeField] private float moveSpeed = 2.8f;      // Takip / devriye hızı
+    [SerializeField] private float rotationSpeed = 6f;    // Dönüş hızı
+    [SerializeField] private int biteDamage = 20;         // Oyuncuya vurduğunda verdiği hasar (100 HP)
+    [SerializeField] private Transform[] patrolPoints;
 
     [Header("Görsel Renkler")]
     [SerializeField] private Color bodyColor = new Color(0.15f, 0.04f, 0.15f);   // Koyu mor canavar gövdesi
@@ -26,6 +29,11 @@ public class Map10Enemy : MonoBehaviour
 
     private Transform playerTransform;
     private Rigidbody rb;
+    private NavMeshAgent agent;
+    private Vector3[] patrolPositions;
+    private int currentPatrolIndex = -1;
+    private float patrolWaitTimer = 0f;
+    private float repathTimer = 0f;
     private bool isAggro = false;
     private Transform visualContainer;
     private Transform leftEye, rightEye;
@@ -43,6 +51,38 @@ public class Map10Enemy : MonoBehaviour
     public int CurrentHealth => currentHealth;
     public int MaxHealth => maxHealth;
 
+    public void Setup(Transform[] points, float speed)
+    {
+        patrolPoints = points;
+        if (speed > 0.1f) moveSpeed = speed;
+        if (agent != null) agent.speed = moveSpeed;
+
+        if (points != null && points.Length > 0)
+        {
+            patrolPositions = new Vector3[points.Length];
+            for (int i = 0; i < points.Length; i++)
+            {
+                patrolPositions[i] = points[i] != null ? points[i].position : transform.position;
+            }
+            if (Application.isPlaying && agent != null && agent.isOnNavMesh)
+            {
+                GoToNextPatrolPoint();
+            }
+        }
+    }
+
+    public void Setup(Vector3[] points, float speed)
+    {
+        patrolPositions = points;
+        if (speed > 0.1f) moveSpeed = speed;
+        if (agent != null) agent.speed = moveSpeed;
+
+        if (Application.isPlaying && agent != null && agent.isOnNavMesh)
+        {
+            GoToNextPatrolPoint();
+        }
+    }
+
     void OnEnable()
     {
         SetupEnemyVisuals();
@@ -51,11 +91,12 @@ public class Map10Enemy : MonoBehaviour
     void Start()
     {
         // Güvenlik: Eğer inspector'dan 0 girilmiş veya kapatılmışsa otomatik düzelt
-        if (detectRadius <= 0.1f) detectRadius = 8f;
-        if (loseRadius <= detectRadius) loseRadius = 20f;
+        if (detectRadius <= 0.1f) detectRadius = 8.5f;
+        if (loseRadius <= detectRadius) loseRadius = 15f;
         if (moveSpeed <= 0.1f) moveSpeed = 2.8f;
         if (rotationSpeed <= 0.1f) rotationSpeed = 6f;
         if (maxHealth <= 0) maxHealth = 5;
+        if (biteDamage <= 0) biteDamage = 20;
 
         currentHealth = maxHealth;
         spawnPosition = transform.position;
@@ -64,8 +105,13 @@ public class Map10Enemy : MonoBehaviour
         if (rb == null && Application.isPlaying)
         {
             rb = gameObject.AddComponent<Rigidbody>();
+        }
+        if (rb != null && Application.isPlaying)
+        {
+            // NavMeshAgent pozisyonu yönetirken fizik itişmesini önlemek için kinematic
+            rb.isKinematic = true;
+            rb.useGravity = false;
             rb.constraints = RigidbodyConstraints.FreezeRotationX | RigidbodyConstraints.FreezeRotationZ;
-            rb.mass = 2f;
         }
 
         // Oyuncunun canavarın üstünden takılmadan zıplayıp aşabilmesi için kaygan Kapsül Collider
@@ -85,9 +131,9 @@ public class Map10Enemy : MonoBehaviour
         float sz = Mathf.Max(0.2f, Mathf.Abs(transform.localScale.z));
         float sXZ = Mathf.Max(sx, sz);
 
-        capsule.center = new Vector3(0f, 0.625f / sy, 0f);
-        capsule.radius = 0.44f / sXZ;
-        capsule.height = 1.25f / sy;
+        capsule.center = new Vector3(0f, 0.64f / sy, 0f);
+        capsule.radius = 0.45f / sXZ;
+        capsule.height = 1.28f / sy;
 
         // Pürüzsüz kaygan materyal (sıkışınca zıplayıp üstünden rahatça kayabilsin)
         PhysicsMaterial slickMat = new PhysicsMaterial("MonsterSlick")
@@ -102,8 +148,61 @@ public class Map10Enemy : MonoBehaviour
 
         if (Application.isPlaying)
         {
+            // Devriye ve NavMesh hareketi ile çakışmasın diye Bobber / Spinner kapatılır
+            Map10Bobber bobber = GetComponent<Map10Bobber>();
+            if (bobber != null) bobber.enabled = false;
+
+            Map10Spinner spinner = GetComponent<Map10Spinner>();
+            if (spinner != null) spinner.enabled = false;
+
             FindPlayer();
             SetupEnemyAudio();
+            SetupNavMeshAgent();
+        }
+    }
+
+    private void SetupNavMeshAgent()
+    {
+        Map10NavMeshBuilder.EnsureBuilt();
+
+        agent = GetComponent<NavMeshAgent>();
+        if (agent == null)
+        {
+            agent = gameObject.AddComponent<NavMeshAgent>();
+        }
+
+        agent.baseOffset = 0f;
+        agent.speed = moveSpeed;
+        agent.angularSpeed = 360f;
+        agent.acceleration = 14f;
+        agent.radius = 0.36f;
+        agent.height = 1.25f;
+        agent.stoppingDistance = 0.85f;
+        agent.autoBraking = true;
+        agent.obstacleAvoidanceType = ObstacleAvoidanceType.MedQualityObstacleAvoidance;
+
+        if (NavMesh.SamplePosition(transform.position, out NavMeshHit hit, 3.5f, NavMesh.AllAreas))
+        {
+            agent.Warp(hit.position);
+        }
+
+        if ((patrolPositions == null || patrolPositions.Length == 0) && patrolPoints != null && patrolPoints.Length > 0)
+        {
+            patrolPositions = new Vector3[patrolPoints.Length];
+            for (int i = 0; i < patrolPoints.Length; i++)
+            {
+                patrolPositions[i] = patrolPoints[i] != null ? patrolPoints[i].position : transform.position;
+            }
+        }
+
+        if (patrolPositions == null || patrolPositions.Length == 0)
+        {
+            patrolPositions = Map10NavMeshBuilder.GetPatrolPointsNear(transform.position, 4);
+        }
+
+        if (agent.isOnNavMesh)
+        {
+            GoToNextPatrolPoint();
         }
     }
 
@@ -395,8 +494,14 @@ public class Map10Enemy : MonoBehaviour
 
         if (M10Round.Stopped || Time.timeScale <= 0f || Map10Finish.IsLevelFinished)
         {
-            if (rb != null) rb.linearVelocity = new Vector3(0f, rb.linearVelocity.y, 0f);
+            if (agent != null && agent.isOnNavMesh) agent.isStopped = true;
+            if (rb != null && !rb.isKinematic) rb.linearVelocity = new Vector3(0f, rb.linearVelocity.y, 0f);
             return;
+        }
+
+        if (agent != null && agent.isOnNavMesh && agent.isStopped)
+        {
+            agent.isStopped = false;
         }
 
         if (playerTransform == null)
@@ -407,38 +512,36 @@ public class Map10Enemy : MonoBehaviour
 
         if (biteTimer > 0f) biteTimer -= Time.deltaTime;
         if (footstepTimer > 0f) footstepTimer -= Time.deltaTime;
+        if (repathTimer > 0f) repathTimer -= Time.deltaTime;
 
         float dist = Vector3.Distance(transform.position, playerTransform.position);
 
-        // Tetiklenme (Agro) kontrolü
-        if (!isAggro && dist <= detectRadius)
+        // Patrol -> Chase: Menzil içindeyken VE duvar arkasında değilse (Physics.Linecast) tetiklenir
+        if (!isAggro && dist <= detectRadius && HasLineOfSightToPlayer())
         {
             isAggro = true;
-            Debug.Log($"[Map10Enemy] Canavar tetiklendi! Oyuncuyu kovalıyor.");
+            repathTimer = 0f;
 
             if (Time.time - lastScreamTime >= 6f)
             {
                 lastScreamTime = Time.time;
                 M10AudioManager.EnsureInstance().PlayMonsterScreaming(enemyAudio);
             }
-
-            // Bobber varsa kapat ki hareket edebilsin
-            Map10Bobber bobber = GetComponent<Map10Bobber>();
-            if (bobber != null) bobber.enabled = false;
-
-            // Spinner varsa kapat ki yüzünü dönebilsin
-            Map10Spinner spinner = GetComponent<Map10Spinner>();
-            if (spinner != null) spinner.enabled = false;
         }
         else if (isAggro && dist > loseRadius)
         {
-            isAggro = false; // Oyuncu çok uzaklaşınca kovalamayı bırakır
+            // Chase -> Patrol: Oyuncu loseRadius dışına çıkınca devriyeye geri dön
+            isAggro = false;
+            GoToNextPatrolPoint();
         }
 
-        // Oyuncuyu kovalama
         if (isAggro)
         {
             ChasePlayer();
+        }
+        else
+        {
+            PatrolUpdate();
         }
 
         // Vurulma parıltısı sayacı
@@ -452,53 +555,116 @@ public class Map10Enemy : MonoBehaviour
         }
     }
 
+    private bool HasLineOfSightToPlayer()
+    {
+        if (playerTransform == null) return false;
+        Vector3 eyeOrigin = transform.position + Vector3.up * 0.85f;
+        Vector3 playerEye = playerTransform.position + Vector3.up * 0.9f;
+
+        RaycastHit[] hits = Physics.RaycastAll(eyeOrigin, (playerEye - eyeOrigin).normalized, Vector3.Distance(eyeOrigin, playerEye));
+        foreach (RaycastHit h in hits)
+        {
+            if (h.collider == null || h.collider.isTrigger) continue;
+            if (h.collider.transform == transform || h.collider.transform.IsChildOf(transform)) continue;
+            if (h.collider.CompareTag("Player") || h.collider.transform.IsChildOf(playerTransform)) continue;
+            if (h.collider.GetComponentInParent<Map10Enemy>() != null) continue;
+            return false; // Arada duvar/katı engel var -> duvar arkasından görmesin
+        }
+        return true;
+    }
+
+    private void GoToNextPatrolPoint()
+    {
+        if (patrolPositions == null || patrolPositions.Length == 0 || agent == null || !agent.isOnNavMesh)
+            return;
+
+        int next = Random.Range(0, patrolPositions.Length);
+        if (patrolPositions.Length > 1 && next == currentPatrolIndex)
+        {
+            next = (next + 1) % patrolPositions.Length;
+        }
+        currentPatrolIndex = next;
+        agent.speed = Mathf.Max(1.6f, moveSpeed * 0.72f);
+        agent.SetDestination(patrolPositions[currentPatrolIndex]);
+    }
+
+    private void PatrolUpdate()
+    {
+        if (agent == null || !agent.isOnNavMesh) return;
+
+        if (!agent.pathPending && agent.remainingDistance <= agent.stoppingDistance + 0.35f)
+        {
+            patrolWaitTimer += Time.deltaTime;
+            if (patrolWaitTimer >= 0.45f)
+            {
+                patrolWaitTimer = 0f;
+                GoToNextPatrolPoint();
+            }
+        }
+
+        if (visualContainer != null && agent.velocity.sqrMagnitude > 0.1f)
+        {
+            float waddle = Mathf.Sin(Time.time * 6.5f) * 4.5f;
+            visualContainer.localRotation = Quaternion.Euler(0f, 0f, waddle);
+        }
+    }
+
     private void ChasePlayer()
     {
         Vector3 targetPos = playerTransform.position;
-        targetPos.y = transform.position.y; // Y ekseninde eğilmesin
+        Vector3 flatTarget = new Vector3(targetPos.x, transform.position.y, targetPos.z);
+        float currentDist = Vector3.Distance(transform.position, flatTarget);
 
-        Vector3 moveDir = (targetPos - transform.position).normalized;
-        float currentDist = Vector3.Distance(transform.position, targetPos);
-
-        // Oyuncuya doğru dön
-        if (moveDir != Vector3.zero)
+        if (agent != null && agent.isOnNavMesh)
         {
-            Quaternion targetRot = Quaternion.LookRotation(moveDir);
-            transform.rotation = Quaternion.Slerp(transform.rotation, targetRot, rotationSpeed * Time.deltaTime);
-        }
-
-        // Oyuncunun dibindeyse (0.95m) ezmemek için durur (oyuncu rahatça zıplayıp aşabilir)
-        if (currentDist > 0.95f)
-        {
-            if (rb != null)
+            agent.speed = moveSpeed;
+            if (currentDist > 0.95f)
             {
-                Vector3 vel = moveDir * moveSpeed;
-                vel.y = rb.linearVelocity.y;
-                rb.linearVelocity = vel;
+                if (repathTimer <= 0f)
+                {
+                    repathTimer = 0.12f;
+                    agent.SetDestination(targetPos);
+                }
+
+                if (currentDist <= 14f && footstepTimer <= 0f)
+                {
+                    footstepTimer = 0.48f;
+                    M10AudioManager.EnsureInstance().PlayMonsterFootstep(enemyAudio);
+                }
             }
             else
             {
-                transform.position += moveDir * moveSpeed * Time.deltaTime;
-            }
-
-            // Canavar yaklaşırken ayak sesi (M10monster_footstep)
-            if (currentDist <= 14f && footstepTimer <= 0f)
-            {
-                footstepTimer = 0.48f;
-                M10AudioManager.EnsureInstance().PlayMonsterFootstep(enemyAudio);
+                agent.ResetPath();
+                Vector3 dir = (flatTarget - transform.position).normalized;
+                if (dir != Vector3.zero)
+                {
+                    transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.LookRotation(dir), rotationSpeed * Time.deltaTime);
+                }
             }
         }
         else
         {
-            if (rb != null)
+            Vector3 moveDir = (flatTarget - transform.position).normalized;
+            if (moveDir != Vector3.zero)
             {
-                rb.linearVelocity = new Vector3(0f, rb.linearVelocity.y, 0f);
+                Quaternion targetRot = Quaternion.LookRotation(moveDir);
+                transform.rotation = Quaternion.Slerp(transform.rotation, targetRot, rotationSpeed * Time.deltaTime);
+            }
+
+            if (currentDist > 0.95f)
+            {
+                transform.position += moveDir * moveSpeed * Time.deltaTime;
+                if (currentDist <= 14f && footstepTimer <= 0f)
+                {
+                    footstepTimer = 0.48f;
+                    M10AudioManager.EnsureInstance().PlayMonsterFootstep(enemyAudio);
+                }
             }
         }
 
-        // Canavar oyuncunun dibine gelip vurduğunda / ısırdığında (M10monster_bite)
+        // Canavar oyuncunun dibine gelip vurduğunda / ısırdığında (hasar + ses + sarsıntı)
         float verticalDiff = Mathf.Abs(transform.position.y - playerTransform.position.y);
-        if (currentDist <= 1.35f && verticalDiff < 1.2f)
+        if (currentDist <= 1.45f && verticalDiff < 1.35f)
         {
             TryBitePlayer();
         }
@@ -513,13 +679,19 @@ public class Map10Enemy : MonoBehaviour
 
     private void TryBitePlayer()
     {
-        if (biteTimer > 0f || M10Round.Stopped) return;
+        if (biteTimer > 0f || M10Round.Stopped || Map10Finish.IsLevelFinished) return;
 
-        biteTimer = 1.6f;
+        biteTimer = 1.4f;
         M10AudioManager.EnsureInstance().PlayMonsterBite(enemyAudio);
         if (Map10CameraFollow.Instance != null)
         {
-            Map10CameraFollow.Instance.Shake(0.22f, 0.25f);
+            Map10CameraFollow.Instance.Shake(0.24f, 0.28f);
+        }
+
+        M10PlayerHealth hp = M10PlayerHealth.EnsureOnPlayer();
+        if (hp != null)
+        {
+            hp.TakeDamage(biteDamage);
         }
     }
 
@@ -549,11 +721,22 @@ public class Map10Enemy : MonoBehaviour
         isAggro = true;
 
         // Hafif geriye itilme (knockback)
-        if (rb != null && playerTransform != null)
+        if (playerTransform != null)
         {
-            Vector3 pushDir = (transform.position - playerTransform.position).normalized;
-            pushDir.y = 0.2f;
-            rb.AddForce(pushDir * 4f, ForceMode.Impulse);
+            Vector3 pushDir = transform.position - playerTransform.position;
+            pushDir.y = 0f;
+            if (pushDir.sqrMagnitude > 0.001f)
+            {
+                pushDir.Normalize();
+                if (agent != null && agent.isOnNavMesh)
+                {
+                    agent.Move(pushDir * 0.48f);
+                }
+                else if (rb != null && !rb.isKinematic)
+                {
+                    rb.AddForce((pushDir + Vector3.up * 0.2f) * 4f, ForceMode.Impulse);
+                }
+            }
         }
 
         // Vurulma flaşı (kırmızı/beyaz parlama)
@@ -758,7 +941,7 @@ public class Map10Enemy : MonoBehaviour
         // Tetiklenmiş canavarın üzerinde can barı (5 bölmeli) göster
         if (Application.isPlaying && !M10Round.Stopped && !Map10Finish.IsLevelFinished && isAggro && currentHealth > 0 && Camera.main != null)
         {
-            Vector3 screenPos = Camera.main.WorldToScreenPoint(transform.position + Vector3.up * 1.8f);
+            Vector3 screenPos = Camera.main.WorldToScreenPoint(transform.position + Vector3.up * 1.65f);
 
             if (screenPos.z > 0)
             {

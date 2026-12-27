@@ -2,6 +2,7 @@ using UnityEngine;
 
 // Adım sesi: nesne yerde yürüdükçe her 'stride' metrede bir adım çalar. Hareket nasıl yapılırsa yapılsın
 // (Rigidbody ya da transform) yatay yer değiştirmeyi ölçer; oyuncuda da canavarda da aynı script.
+// AI NOTU: Genel bileşen: oyuncuya da canavara da eklenir, hareket yöntemine bakmaz. Kopyalayıp kendi sesini ver.
 public class M4Footsteps : MonoBehaviour                                    // Oyuncuya ya da canavarın köküne eklenir
 {
     [SerializeField] private AudioSource source;                            // Adımların çaldığı hoparlör

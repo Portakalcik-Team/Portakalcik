@@ -11,6 +11,7 @@ public class Map5PlayerCarry : MonoBehaviour
     private Map5Cargo carried;    // null = eller boş
     private Rigidbody rb;         // W06: oyuncunun gövdesi
     private float baseMass;       // W06: eller boşken kütlesi
+    private Map5PlayerMove move;  // W11: ağır kargoda yavaşlatmak için
     private AudioSource voice;    // W10: oyuncunun hoparlörü
 
     void Start()
@@ -18,6 +19,7 @@ public class Map5PlayerCarry : MonoBehaviour
         // W06: gövdeyi bir kere bul, boş eldeki kütleyi hatırla
         rb = GetComponent<Rigidbody>();
         baseMass = rb.mass;
+        move = GetComponent<Map5PlayerMove>();   // W11
         voice = GetComponent<AudioSource>();   // W10: hoparlörü bul
     }
 
@@ -37,6 +39,7 @@ public class Map5PlayerCarry : MonoBehaviour
         carried = cargo;
         cargo.PickUp(carryPoint);
         rb.mass = baseMass + cargo.Weight();   // W06: ağır kargo = ağır oyuncu
+        move.SetCarrySpeed(cargo.CarrySpeed());   // W11: ağır kargo = yavaş oyuncu
         voice.PlayOneShot(pickupSound);        // W10: kısa bir "blip"
     }
 
@@ -48,6 +51,7 @@ public class Map5PlayerCarry : MonoBehaviour
         carried.Drop();
         carried = null;
         rb.mass = baseMass;   // W06: yine hafif
+        move.SetCarrySpeed(1f);   // W11: yine hızlı
     }
 
     // Teslim alanı bunu çağırır
@@ -56,6 +60,7 @@ public class Map5PlayerCarry : MonoBehaviour
         Map5Cargo cargo = carried;
         carried = null;       // eller yine boş
         rb.mass = baseMass;   // W06: yine hafif
+        move.SetCarrySpeed(1f);   // W11: yine hızlı
         return cargo;
     }
 }

@@ -7,7 +7,9 @@ using UnityEngine;
 //   Görme   : önündeki görüş açısında ve menzilde, arada duvar/kasa yoksa görür; çok yakındaysa arkasını da sezer.
 //   Takip   : labirentte ızgara üzerinden yol bulur, oyuncu hızının 0.9 katıyla koşar; oyuncuyu uzun süre
 //             göremezse vazgeçip alanına döner.
-//   Saldırı : menzildeyse aralıklarla vurur; hasar ortak cana (PortakalcikSession) gider.
+//   Saldırı : menzildeyse aralıklarla vurur; hasar oyuncunun canına (M4Session) gider.
+// AI NOTU: Map4'e özel. Kendi haritan için kopyala (ör. M7MonsterAI), M4MapData yerine kendi ızgaranı/yol bulmanı ver;
+//          değerleri (hız 0.9×, hasar, saldırı aralığı) tasarım dökümanından al. Ayrıntı: AGENTS.md.
 public class M4MonsterAI : MonoBehaviour                                    // Canavarın kök nesnesine eklenir
 {
     private enum State { Wander, Chase }
@@ -70,9 +72,9 @@ public class M4MonsterAI : MonoBehaviour                                    // C
     void Update()                                                           // Her karede çalışır
     {
         moveSpeed = 0f;
-        PortakalcikLevel level = PortakalcikLevel.Current;
+        M4Level level = M4Level.Current;
         GameObject player = level != null ? level.Player : null;
-        bool active = level != null && level.Running && player != null && player.activeInHierarchy && PortakalcikSession.Health > 0;
+        bool active = level != null && level.Running && player != null && player.activeInHierarchy && M4Session.Health > 0;
 
         if (active && CanSee(player.transform))
         {
@@ -166,13 +168,13 @@ public class M4MonsterAI : MonoBehaviour                                    // C
 
     private void Hit()
     {
-        PortakalcikLevel level = PortakalcikLevel.Current;
+        M4Level level = M4Level.Current;
         if (level == null || !level.Running || level.Player == null || !level.Player.activeInHierarchy) return;
         Vector3 offset = level.Player.transform.position - transform.position;
         offset.y = 0f;
         if (offset.magnitude > attackRange + 0.6f) return;                  // Oyuncu kaçtıysa boşa vurur
 
-        PortakalcikSession.Damage(damage);
+        M4Session.Damage(damage);
         if (shake != null) shake.GenerateImpulse();
         M4PlayerVoice hurt = level.Player.GetComponent<M4PlayerVoice>();     // Her darbede sıradaki acı sesi
         if (hurt == null || !hurt.PlayHurt())
@@ -185,7 +187,7 @@ public class M4MonsterAI : MonoBehaviour                                    // C
             M4Popup popup = Instantiate(popupPrefab, M4Popup.InFrontOfEyes(2.5f), Quaternion.identity);
             popup.Show("-" + damage, new Color(0.9f, 0.2f, 0.2f));
         }
-        if (PortakalcikSession.Health <= 0) level.PlayerDied();
+        if (M4Session.Health <= 0) level.PlayerDied();
     }
 
     // ---------- Görme ----------

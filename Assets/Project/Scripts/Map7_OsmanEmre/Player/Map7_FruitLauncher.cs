@@ -75,6 +75,11 @@ public class Map7_FruitLauncher : MonoBehaviour
 
     void HandleSelection()
     {
+        if (Map7_Session.Design)
+        {
+            selected = Map7_FruitType.Portakal;
+            return;
+        }
         if (Keyboard.current != null)
         {
             if (Keyboard.current.digit1Key.wasPressedThisFrame) selected = Map7_FruitType.Limon;
@@ -91,10 +96,24 @@ public class Map7_FruitLauncher : MonoBehaviour
 
     void HandleFire()
     {
-        if (Mouse.current == null || bag == null) return;
-
-        // İmleç kilitli değilken (menüye tıklarken vb.) ateş etme
+        if (Mouse.current == null) return;
         bool locked = Cursor.lockState == CursorLockMode.Locked;
+
+        // Tasarım dökümanı 2.1: tek meyve Portakal, sol tıkla anında ateş (~15 m/s, 3 hasar, ıskalanan kaybolur)
+        if (Map7_Session.Design)
+        {
+            charging = false;
+            charge = 0f;
+            if (!Map7_Level.IsRunning || !locked) return;
+            if (Mouse.current.leftButton.wasPressedThisFrame)
+            {
+                if (Map7_Session.Oranges > 0) FireDesignOrange();
+                else emptyTimer = 1.2f;
+            }
+            return;
+        }
+
+        if (bag == null) return;
 
         if (!charging && locked && Mouse.current.leftButton.wasPressedThisFrame)
         {
@@ -165,6 +184,40 @@ public class Map7_FruitLauncher : MonoBehaviour
         }
 
         Map7_ThrownFruit.Spawn(selected, muzzle, dir * speed, gameObject, golden);
+        Map7_AudioManager.PlayThrow();
+        kick = 1f;
+    }
+
+    void FireDesignOrange()
+    {
+        if (cam == null || !Map7_Session.UseOrange()) return;
+
+        bool fp = camScript == null || camScript.IsFirstPerson;
+
+        Vector3 aimPoint = cam.position + cam.forward * 45f;
+        RaycastHit[] hits = Physics.RaycastAll(cam.position, cam.forward, 65f, ~0, QueryTriggerInteraction.Collide);
+        float best = float.MaxValue;
+        foreach (RaycastHit h in hits)
+        {
+            if (h.transform.IsChildOf(transform)) continue;
+            if (h.collider.isTrigger && h.collider.GetComponentInParent<Map7_Monster>() == null) continue;
+            if (h.distance < best) { best = h.distance; aimPoint = h.point; }
+        }
+
+        Vector3 muzzle;
+        if (fp && viewMuzzle != null)
+            muzzle = viewMuzzle.position + cam.forward * 0.06f;
+        else if (handMuzzle != null)
+            muzzle = handMuzzle.position + transform.forward * 0.08f;
+        else
+            muzzle = cam.position + cam.forward * 0.85f + cam.right * 0.25f - cam.up * 0.18f;
+
+        Vector3 toAim = aimPoint - muzzle;
+        if (Vector3.Dot(toAim, cam.forward) < 0.25f)
+            toAim = cam.forward * 20f;
+
+        Vector3 dir = (toAim.normalized + Vector3.up * 0.025f).normalized;
+        Map7_OrangeShot.Spawn(muzzle, dir, transform);
         Map7_AudioManager.PlayThrow();
         kick = 1f;
     }
@@ -344,7 +397,9 @@ public class Map7_FruitLauncher : MonoBehaviour
         if (handModel != null) handModel.gameObject.SetActive(true);
 
         // Silahın üst haznesindeki yüklü meyve seçime göre değişir; mermi bittiyse yuva boş kalır
-        bool loaded = bag != null && bag.Count(selected) > 0;
+        bool loaded = Map7_Session.Design
+            ? Map7_Session.Oranges > 0
+            : (bag != null && bag.Count(selected) > 0);
         ApplyFruit(handFruit, handFruitR, loaded);
         ApplyFruit(viewFruit, viewFruitR, loaded);
 
@@ -434,6 +489,20 @@ public class Map7_FruitLauncher : MonoBehaviour
         GUI.DrawTexture(new Rect(cx - 1, cy - 7, 2, 5), Texture2D.whiteTexture);
         GUI.DrawTexture(new Rect(cx - 1, cy + 2, 2, 5), Texture2D.whiteTexture);
         GUI.color = Color.white;
+
+        if (Map7_Session.Design)
+        {
+            if (emptyTimer > 0f && Map7_Level.IsRunning)
+            {
+                GUIStyle emptyStyle = new GUIStyle(GUI.skin.label);
+                emptyStyle.fontSize = 20;
+                emptyStyle.fontStyle = FontStyle.Bold;
+                emptyStyle.alignment = TextAnchor.MiddleCenter;
+                emptyStyle.normal.textColor = new Color(1f, 0.55f, 0.2f);
+                GUI.Label(new Rect(0, cy + 44f, Screen.width, 32f), "Portakal kalmadı! Ağaçlardan [E] basılı tutarak topla.", emptyStyle);
+            }
+            return;
+        }
 
         // Güçlü atış şarj çubuğu
         if (charging)

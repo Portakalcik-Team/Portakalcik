@@ -14,6 +14,8 @@ public class M3Round : MonoBehaviour
     private int score;
     private float timeLeft;
     private bool over;
+    private readonly int[] deliveries = new int[3];
+    public float Elapsed => roundLength - timeLeft;
 
     void Start()
     {
@@ -35,8 +37,11 @@ public class M3Round : MonoBehaviour
     }
 
     // teslim alani cagirir
-    public void AddPoints(int points)
+    public void RecordDelivery(int points)
     {
+        // Ağır kargo üç puandır ama tek teslimattır.
+        int third = Mathf.Clamp(Mathf.FloorToInt(Elapsed * 3f / roundLength), 0, 2);
+        deliveries[third]++;
         score += points;
         if (scoreAnim != null) scoreAnim.SetTrigger("Pop");
         ShowHud();
@@ -51,6 +56,7 @@ public class M3Round : MonoBehaviour
     {
         if (over) return;      // tur bir kez biter
         over = true;
+        Debug.Log($"Map3 | Turun üç bölümündeki teslimatlar: {deliveries[0]} / {deliveries[1]} / {deliveries[2]}", this);
         Time.timeScale = 0f;   // oyunu dondur
         gameOver.Show(message, score);
     }

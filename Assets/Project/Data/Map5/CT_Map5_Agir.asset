@@ -13,4 +13,5 @@ MonoBehaviour:
   m_Name: CT_Map5_Agir
   m_EditorClassIdentifier: Assembly-CSharp::Map5CargoType
   points: 3
-  weight: 0.3
+  weight: 0.25
+  carrySpeed: 0.75

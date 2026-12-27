@@ -182,3 +182,50 @@ Ses kapalı testi:
 
 ### Credits
 - W10_Sounds — ders için sentezlenmiş, serbest kullanım (kursun ses paketi)
+
+## 11. hafta — Düşmanlar ve dalgalar (W11)
+
+- AI Navigation paketi (2.0.14) eklendi. Zemin, duvarlar, platform ve rampa `Map5_Week11_Arena` altında toplandı (yerleri değişmedi). NavMesh bu nesnede pişirildi: `Assets/Scenes/Map_5/NavMesh-Map5_Week11_Arena.asset`. **Duvar değişirse yeniden Bake gerekir.**
+- Kırmızı şeritler, devriye bloğu, teslim alanı ve pedler NavMesh'e dahil değil: düşman üstlerinden geçer.
+- `Map5_Dusman` prefab'ı: mor kapsül + göz siperi, `NavMeshAgent`, `Map5Hazard` (dokununca kargo düşer, kamera sarsılır), `Map5Enemy` (devriye / kovalama).
+- `Map5_Week11_Devriye`: 4 devriye noktası. `Map5_Week11_Kapilar`: 3 kapı. `Map5_Week11_Dalgalar`: `Map5WaveSpawner`, dalgayı ekranda (`WaveText`) ve sesle haber verir.
+- Hayalet (`Map5_Canavar`) olduğu gibi duruyor.
+
+### Düşman kuralları (Enemy rules)
+| Soru | Cevap |
+|---|---|
+| Ne istiyor? | Kargonu. Ellerin boşsa seninle ilgilenmez |
+| Ne zaman kovalar? | Kargo taşırken 8 m'den yakınsan |
+| Ne zaman vazgeçer? | 12 m'den uzaklaşınca, kargo düşünce ya da teslim edilince |
+| Dokunursa? | Kargo düşer, kamera sarsılır |
+
+### Zorluk eğrisi
+| Dalga | Zaman | Düşman | Hız |
+|---|---|---|---|
+| 1 | 0:10 | 1 | 3 m/s |
+| 2 | 0:35 | 2 | 3.5 m/s |
+| 3 | 1:00 | 2 | 4.2 m/s |
+
+Oyuncu 5 m/s (eller boş ya da mandalina), büyük portakalla 3.75 m/s: 3. dalgadan büyük portakalla düz koşarak kaçılmaz, yol seçmek ya da E ile bırakmak gerekir.
+
+### Portakal ve mandalina
+| | Mandalina (küçük ödül) | Büyük portakal (büyük ödül) |
+|---|---|---|
+| Görünüş | küçük, basık, koyu turuncu, koyu yaprak | büyük, yuvarlak, parlak turuncu |
+| Prefab / tür | `Map5_Kargo` / `CT_Map5_Hafif` | `Map5_Kargo_Agir` / `CT_Map5_Agir` |
+| Puan | 1 | 3 |
+| Ağırlık | 0 kg | 0.25 kg (W06'da 0.3 idi) |
+| Hız | 5 m/s | 3.75 m/s (Carry Speed 0.75) |
+| Zıplama (ölçülen) | ~0.8 m | ~0.5 m |
+
+- Yavaşlama sadece yerde: havada hız 5 m/s'ye çıkar. Yoksa büyük portakalla kırmızı şerit hiç aşılamıyordu.
+- Labirentteki meyveler: 1 portakal, 2 mandalina (eski `Limon_01` artık `Mandalina_02`).
+
+### Zorluk notları (Difficulty notes) — Three-Round Test
+| Tur | 0:00–0:30 teslim | 0:30–1:00 teslim | 1:00–1:30 teslim | Toplam |
+|---|---|---|---|---|
+| 1 | | | | |
+| 2 | | | | |
+| 3 | | | | |
+
+Ne değiştirdim:

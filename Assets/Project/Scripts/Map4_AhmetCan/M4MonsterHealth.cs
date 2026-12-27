@@ -5,6 +5,8 @@ using UnityEngine;
 // Hasar vurulan bölgeye göre (M4HitZone): kafa 6, gövde 3, kol/bacak 2. Kafa isabeti 0.5 sn sersemletir.
 // Vurulunca kırmızı parlar, isabet yerinde hasar yazısı çıkar ve vuranın peşine düşer;
 // can bitince devrilip yere batar, oyuncu can × 10 puan alır.
+// AI NOTU: Map4'e özel ama genel: kopyalayıp önekini değiştirerek kullanabilirsin. Canı dökümandaki formülle ver
+//          (TypeBase + (seviye − 1) × TypeGrowth); puan HP × 10. Bölgesel hasar için M4Hitboxes + M4HitZone ile birlikte kullan.
 public class M4MonsterHealth : MonoBehaviour                                // Canavarın köküne eklenir
 {
     [SerializeField] private int maxHealth = 9;
@@ -44,7 +46,7 @@ public class M4MonsterHealth : MonoBehaviour                                // C
         }
 
         int points = maxHealth * 10;                                        // Canavar puanı = HP × 10
-        PortakalcikSession.AddScore(points);
+        M4Session.AddScore(points);
         if (popupPrefab != null)
         {
             M4Popup popup = Instantiate(popupPrefab, transform.position + Vector3.up * 2f, Quaternion.identity);

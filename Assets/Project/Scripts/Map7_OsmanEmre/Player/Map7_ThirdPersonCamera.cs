@@ -80,6 +80,25 @@ public class Map7_ThirdPersonCamera : MonoBehaviour
         bodyRenderers = null;
     }
 
+    // Harita büyüdüğünde (29×29) sinematik çıkış kamerasını gerçek çıkış kapısının üstüne taşır
+    public static void PlaceOverviewNearExit(Vector3 exitPos)
+    {
+        GameObject rootGO = GameObject.Find(RigName);
+        if (rootGO == null) return;
+        Transform root = rootGO.transform;
+
+        Transform zone = root.Find("OverviewZone");
+        if (zone != null)
+            zone.position = exitPos + new Vector3(-4f, 1.5f, 0f);
+
+        Transform ov = root.Find("CM_Overview");
+        if (ov != null)
+        {
+            ov.position = exitPos + new Vector3(-4f, 28f, -18f);
+            ov.rotation = Quaternion.Euler(58f, 0f, 0f);
+        }
+    }
+
     void SetBodyShadowsOnly(bool shadowsOnly)
     {
         if (target == null) return;

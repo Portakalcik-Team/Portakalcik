@@ -3,7 +3,7 @@ using UnityEngine.InputSystem;
 
 public class M10PlayerJump : MonoBehaviour
 {
-    [SerializeField] private float jumpForce = 5.8f; // Canavarın üstünden aşmak için yeterli güç
+    [SerializeField] private float jumpForce = 6.3f; // Büyütülen canavarın üstünden rahatça aşmak için yeterli güç
     [SerializeField] private LayerMask groundLayers;
 
     private Rigidbody rb;

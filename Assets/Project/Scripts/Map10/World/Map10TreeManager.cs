@@ -79,7 +79,13 @@ public class Map10TreeManager : MonoBehaviour
         Transform walls = genMap != null ? genMap.transform.Find("Walls") : null;
         int wallCount = walls != null ? walls.childCount : 0;
 
-        bool mapExists = genMap != null && wallCount >= 200;
+        int expectedWalls = 0;
+        for (int i = 0; i < gen.mapText.Length; i++)
+        {
+            if (gen.mapText[i] == '█') expectedWalls++;
+        }
+
+        bool mapExists = genMap != null && wallCount >= 200 && (expectedWalls == 0 || wallCount == expectedWalls);
         bool textChanged = !string.IsNullOrEmpty(lastSyncedMapText) && lastSyncedMapText != gen.mapText;
         bool needsRegen = force || !mapExists || textChanged;
 

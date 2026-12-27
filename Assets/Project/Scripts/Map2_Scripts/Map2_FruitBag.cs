@@ -3,17 +3,11 @@ public enum Map2_FruitType { Lemon, Tangerine, Orange }   // dropdown in the Ins
 public class Map2_FruitBag : MonoBehaviour
 {
     // shown in the Inspector, so you can watch them grow in Play mode
-    [SerializeField] private int lemons = 0;       // 1 lemon = 1 question (hint)
-    [SerializeField] private int tangerines = 0;   // ammo for throw
-    [SerializeField] private int oranges = 0;      // 1 orange opens the exit
+    [SerializeField] private int lemons = 0;       // not on Map 2 any more: other maps still add them
+    [SerializeField] private int tangerines = 0;   // not on Map 2 any more
+    [SerializeField] private int oranges = 0;      // ammo, and points at the exit
 
-    // Map 2 trees: the fruit's data file says what and how many (its points go to Map2_Round)
-    public void Add(Map2_FruitData data)
-    {
-        Add(data.Type(), data.Amount());
-    }
-
-    // also used by other maps (Map 4), keep it as it is
+    // the trees call this - and other maps too (Map 4), so keep it as it is
     public void Add(Map2_FruitType type, int amount)
     {
         if (type == Map2_FruitType.Lemon) lemons += amount;
@@ -23,7 +17,7 @@ public class Map2_FruitBag : MonoBehaviour
         Debug.Log("Bag: " + lemons + " lemon / " + tangerines + " tangerine / " + oranges + " orange");
     }
 
-    // Map2_PlayerThrow takes one tangerine per throw; false = there is none left
+    // Map2_PlayerThrow takes one orange per throw; false = there is none left
     public bool TakeOne(Map2_FruitType type)
     {
         if (Count(type) <= 0) return false;

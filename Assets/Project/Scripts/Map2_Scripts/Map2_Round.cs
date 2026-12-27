@@ -3,53 +3,55 @@ using TMPro;
 
 public class Map2_Round : MonoBehaviour
 {
-    // how long a round lasts, and the two HUD texts
-    [SerializeField] private float roundLength = 120f;
+    // the two HUD texts and the end screen
     [SerializeField] private TMP_Text scoreText;
     [SerializeField] private TMP_Text timeText;
-    // the end screen
     [SerializeField] private Map2_GameOver gameOver;
 
-    private int score;        // points this round
-    private float timeLeft;   // seconds until the end
-    private bool over;        // true once the round has ended
+    // what the exit pays (design document, level 2)
+    [SerializeField] private int finishPoints = 700;
+    [SerializeField] private int pointsPerOrange = 20;    // for every orange still in the bag
+    [SerializeField] private int parTime = 180;           // seconds; faster than this = a bonus
+    [SerializeField] private int pointsPerSecond = 3;     // for every second under the par time
 
-    void Start()
-    {
-        timeLeft = roundLength;   // a full clock
-    }
+    private int score;      // points this round
+    private float clock;    // seconds since the start: no time limit, it only counts
+    private bool over;      // true once the round has ended
 
     void Update()
     {
         if (over) return;   // ended: nothing changes any more
-
-        // count down, but never below zero
-        timeLeft -= Time.deltaTime;
-        if (timeLeft < 0f) timeLeft = 0f;
+        clock += Time.deltaTime;
         ShowHud();
-
-        if (timeLeft <= 0f) EndRound("Time's up!", false);
     }
 
-    // the trees call this
+    // a dying monster calls this
     public void AddPoints(int points)
     {
         if (over) return;
         score += points;
     }
 
-    // the exit calls this: every second still on the clock is worth 1 point
-    public void ExitReached()
+    // the exit calls this
+    public void ExitReached(int oranges)
     {
         if (over) return;
-        int bonus = Mathf.CeilToInt(timeLeft);
-        score += bonus;
+        int monsters = score;
+        int left = oranges * pointsPerOrange;
+        int time = Mathf.Max(0, parTime - Mathf.FloorToInt(clock)) * pointsPerSecond;
+        score += finishPoints + left + time;
         ShowHud();
-        EndRound("Map 2 complete!\nTime bonus +" + bonus, true);
+        EndRound("Map 2 complete!<size=36>\nFinish +" + finishPoints + "   Monsters +" + monsters
+            + "\n" + oranges + " oranges x " + pointsPerOrange + " = +" + left + "   Time +" + time + "</size>", true);
     }
 
-    // time's up - or the exit ends the round
-    public void EndRound(string message, bool won)
+    // Map2_PlayerHealth calls this: only the monster points stay
+    public void PlayerDied()
+    {
+        EndRound("You died", false);
+    }
+
+    void EndRound(string message, bool won)
     {
         if (over) return;
         over = true;
@@ -61,7 +63,7 @@ public class Map2_Round : MonoBehaviour
     void ShowHud()
     {
         scoreText.text = "Score " + score;
-        int seconds = Mathf.CeilToInt(timeLeft);
+        int seconds = Mathf.FloorToInt(clock);
         int minutes = seconds / 60;
         timeText.text = minutes + ":" + (seconds % 60).ToString("00");
     }

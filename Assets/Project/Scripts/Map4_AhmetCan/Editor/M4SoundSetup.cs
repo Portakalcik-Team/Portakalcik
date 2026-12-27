@@ -79,7 +79,7 @@ public static class M4SoundSetup
 
         // c. ağaçlar: hışırtı, kopma, düşme
         AudioClip rustle = AssetDatabase.LoadAssetAtPath<AudioClip>(Dir + "Agac/hisirti_dongu.wav");
-        foreach (OrangeTree tree in Object.FindObjectsByType<OrangeTree>(FindObjectsInactive.Include))
+        foreach (M4OrangeTree tree in Object.FindObjectsByType<M4OrangeTree>(FindObjectsInactive.Include))
         {
             Set(tree, "rustleLoop", rustle);
             SetArray(tree, "snapClips", Clips("Agac/kopma_"));

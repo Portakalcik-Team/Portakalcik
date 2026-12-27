@@ -28,7 +28,7 @@ public static class M4BazookaSetup
     public static void Run()
     {
         if (!AssetDatabase.IsValidFolder(Dir.TrimEnd('/'))) AssetDatabase.CreateFolder("Assets/Map4ACM", "Bazuka");
-        GameObject bazookaPrefab = PortakalBazukaSetup.BuildPrefab();
+        GameObject bazookaPrefab = M4BazookaModelSetup.BuildPrefab();
         AudioMixerGroup sfx = M4Week10Setup.FindGroup(AssetDatabase.LoadAssetAtPath<AudioMixer>(MixerPath), "SFX");
 
         GameObject player = GameObject.Find("Player");

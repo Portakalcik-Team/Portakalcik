@@ -61,7 +61,7 @@ public static class M10MonsterAssetBuilder
             existingPrefab == null ||
             hasStrayCamera ||
             sp == null ||
-            sp.localScale.y < 0.48f;
+            sp.localScale.y < 0.58f;
 
         if (needsBuild)
         {
@@ -415,7 +415,7 @@ public static class M10MonsterAssetBuilder
 
         if (b.size.y > 0.001f)
         {
-            float targetMinionHeight = 1.42f; // Gövdesi ~0.95m (bel-göğüs hizası minyon, üstünden zıplanabilir)
+            float targetMinionHeight = 1.68f; // Gövdesi ~1.18m (insan boyunun ~%70'i), boynuz/gürz ~1.68m -> üstünden hala zıplanabilir
             float uniformScale = targetMinionHeight / b.size.y;
             scalePivot.transform.localScale = Vector3.one * uniformScale;
 

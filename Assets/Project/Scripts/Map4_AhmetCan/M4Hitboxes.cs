@@ -8,6 +8,8 @@ using UnityEngine;
 //   kökünde durur, her kare animasyondan sonra kemiklerin yerine taşınır.
 //   İskeletsiz (Diken Böceği): modelin kutusunun önü kafa, gerisi gövde.
 // Boyutlar canavarın boyuna göre hesaplanır. Ölünce M4MonsterHealth bütün collider'ları kapatır.
+// AI NOTU: Model bağımsız: Humanoid avatar ya da yaygın kemik adları (Mixamo, Blender .L/.R) varsa kendiliğinden
+//          kafa/gövde/kol-bacak kurar. Kendi haritana kopyalarken bulamadığı kemik adlarını Names tablosuna ekle.
 [DefaultExecutionOrder(100)]                                                // Animator ve M4CreaturePose'dan sonra
 public class M4Hitboxes : MonoBehaviour                                     // Canavarın köküne eklenir
 {

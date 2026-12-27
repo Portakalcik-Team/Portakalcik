@@ -2,6 +2,7 @@ using UnityEngine;
 
 // Canavar sesi: gezinirken ara ara hırlar, oyuncuyu fark edince bağırır, saldırırken saldırı sesi çıkarır.
 // Ses 3B'dir: sisin içinde görmeden önce duyarsın. M4MonsterAI, fark etme ve saldırı anlarında çağırır.
+// AI NOTU: Kendi canavar yapay zekân Spotted/Attacked/Hurt/Die/Tick'i çağırırsa aynen çalışır; kopyalayıp önekini değiştir.
 public class M4MonsterVoice : MonoBehaviour                                 // Canavarın köküne eklenir
 {
     [SerializeField] private AudioSource source;                            // Canavarın ağzındaki hoparlör (3B)
