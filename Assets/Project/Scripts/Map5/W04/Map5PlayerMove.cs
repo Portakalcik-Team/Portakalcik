@@ -13,10 +13,13 @@ public class Map5PlayerMove : MonoBehaviour
     private InputAction moveAction;
     private Vector3 direction;   // tuşların gösterdiği yön
     private float grip = 1f;     // 1 = normal zemin, buzda küçülür
+    private float carrySpeed = 1f;   // W11: 1 = normal, ağır kargoda küçülür
+    private Map5PlayerJump jump;     // W11: "yerde miyim?" sorusu için
 
     void Start()
     {
         rb = GetComponent<Rigidbody>();
+        jump = GetComponent<Map5PlayerJump>();   // W11
 
         // "Move" tuşları: W A S D ve gamepad'in sol çubuğu
         moveAction = new InputAction("Move");
@@ -39,7 +42,10 @@ public class Map5PlayerMove : MonoBehaviour
     void FixedUpdate()
     {
         // İstediğimiz hız ve şu anki hız (yukarı/aşağı hariç)
-        Vector3 wanted = direction * maxSpeed;
+        // W11: ağır kargo yerde yavaşlatır; havada hız tam kalır ki şerit aşılabilsin
+        float speed = maxSpeed;
+        if (jump.IsGrounded()) speed *= carrySpeed;
+        Vector3 wanted = direction * speed;
         Vector3 v = rb.linearVelocity;
         Vector3 flat = new Vector3(v.x, 0f, v.z);
 
@@ -60,6 +66,12 @@ public class Map5PlayerMove : MonoBehaviour
     public void SetGrip(float value)
     {
         grip = value;
+    }
+
+    // W11: Map5PlayerCarry bunu çağırır (kargo alınca ve bırakınca)
+    public void SetCarrySpeed(float value)
+    {
+        carrySpeed = value;
     }
 
     void OnDestroy()

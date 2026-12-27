@@ -14,3 +14,4 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Map5CargoType
   points: 1
   weight: 0
+  carrySpeed: 1
