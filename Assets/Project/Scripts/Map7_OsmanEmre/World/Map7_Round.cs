@@ -32,6 +32,7 @@ public class Map7_Round : MonoBehaviour
     void Update()
     {
         if (over) return;   // bitti: artık hiçbir şey değişmez
+        if (Map7_Session.Design) return;   // tasarım kurallarında tur sayacı yok (süreyi Map7_Level tutar)
 
         // Geri say, ama sıfırın altına inme
         timeLeft -= Time.deltaTime;
@@ -54,6 +55,14 @@ public class Map7_Round : MonoBehaviour
     {
         if (over) return;
         score += points;
+        scorePop = 1f;
+    }
+
+    // W11: düşmana dokunuş puan kaybettirir (skor 0'ın altına inmez)
+    public void Penalty(int points)
+    {
+        if (over) return;
+        score = Mathf.Max(0, score - points);
         scorePop = 1f;
     }
 

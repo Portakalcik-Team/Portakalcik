@@ -13,6 +13,12 @@ public class Map7_AudioManager : MonoBehaviour
 {
     public static Map7_AudioManager Instance { get; private set; }
 
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ResetOnPlay()
+    {
+        Instance = null;
+    }
+
     [Header("Mixer Grupları")]
     [SerializeField] private AudioMixerGroup musicGroup;
     [SerializeField] private AudioMixerGroup sfxGroup;
@@ -138,6 +144,32 @@ public class Map7_AudioManager : MonoBehaviour
     public static void PlaySplat()
     {
         if (Instance != null) Instance.PlayClip(Instance.splatSound, 0.95f, 0.92f, 1.08f);
+    }
+
+    // W11: yeni dalga uyarısı (hit sesi, alçak perde: tehdit gibi duyulur ama temas sesiyle karışmaz)
+    public static void PlayWaveWarning()
+    {
+        if (Instance != null) Instance.PlayClip(Instance.hitSound, 1f, 0.55f, 0.65f);
+    }
+
+    // W11: düşmana dokununca kaybedilen puanı oyuncunun üstünde kırmızı "-2" olarak göster
+    public static void ShowPenalty(Vector3 spot, int points)
+    {
+        Map7_Popup prefab = Instance != null ? Instance.popupPrefab : null;
+        Map7_Popup.Spawn(prefab, spot, "-" + points, new Color(1f, 0.3f, 0.3f));
+    }
+
+    // Tasarım kuralları: herhangi bir yazıyı (örn. canavar puanı "+180") yükselen popup olarak göster
+    public static void ShowText(Vector3 spot, string text, Color color)
+    {
+        Map7_Popup prefab = Instance != null ? Instance.popupPrefab : null;
+        Map7_Popup.Spawn(prefab, spot, text, color);
+    }
+
+    // Portakal bir şeye çarpınca küçük turuncu parçacık patlaması
+    public static void HitBurst(Vector3 spot)
+    {
+        SpawnBurst(spot, new Color(1f, 0.5f, 0.1f), 0.6f);
     }
 
     // Tur bittiğinde çağrılır: arka plan müziğini durdurur ve kazanma/kaybetme durumuna göre 2 sesi AYNI ANDA çalar
