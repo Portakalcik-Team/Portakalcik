@@ -1,44 +1,37 @@
 using UnityEngine;
-using UnityEngine.SceneManagement;
 using TMPro;
 
-// Seviye 9: hedef skora (5) ulaşınca — tebrik, havai fişek, fanfar ve "Tamam" (Hafta 10)
+// Seviye 9: çıkışa ulaşınca bilgi ekranı (döküman 2.6) — havai fişek, fanfar (Hafta 10) ve "Devam"
+//   canavar ve ağaç sayıları, seviye puanı, Seviye 10'a giden portakal
 public class Map9LevelComplete : MonoBehaviour
 {
-    // kartın altındaki küçük skor yazısı
+    // kartın ortasındaki bilgi yazısı
     [SerializeField] private TMP_Text scoreText;
     // fanfar net duyulsun diye müzik durur
     [SerializeField] private AudioSource music;
-    // boş = Map_9 baştan başlar (şimdilik)
-    // haritalar bağlanınca buraya bir sonraki sahnenin adı yazılacak, ör. "Map_10"
-    [SerializeField] private string nextScene = "";
 
-    // Map9GameOver ile aynı anahtar: en iyi skor tek yerde
+    // en iyi seviye puanı (bu harita için)
     private const string BestKey = "Map9_best";
 
-    // Round, skor hedefe ulaşınca bunu çağırır
-    public void Show(int score)
+    // Round, oyuncu çıkışa ulaşınca bunu çağırır
+    public void Show(string info, int levelPoints)
     {
         int best = PlayerPrefs.GetInt(BestKey, 0);
-        if (score > best) best = score;
+        if (levelPoints > best) best = levelPoints;
         PlayerPrefs.SetInt(BestKey, best);
-        scoreText.text = "Skor " + score + "   ·   En iyi " + best;
+        scoreText.text = info + "\n<size=80%>En iyi seviye puanı " + best + "</size>";
 
         if (music != null) music.Pause();
         gameObject.SetActive(true);   // Play On Awake: fanfar çalar · Map9Fireworks başlar
 
-        // birinci şahıs: fare kilitli — "Tamam"a tıklanabilsin diye serbest bırak
+        // birinci şahıs: fare kilitli — "Devam"a tıklanabilsin diye serbest bırak
         Cursor.lockState = CursorLockMode.None;
         Cursor.visible = true;
     }
 
-    // "Tamam" butonu bunu çağırır
+    // "Devam" butonu bunu çağırır: portakal, puan ve can kaydedilir, Map_10 açılır
     public void Continue()
     {
-        Time.timeScale = 1f;   // Round zamanı durdurdu: önce yeniden başlat
-
-        string scene = nextScene;
-        if (scene == "") scene = SceneManager.GetActiveScene().name;   // şimdilik: Map_9 yeniden
-        SceneManager.LoadScene(scene);
+        if (Map9Round.Current != null) Map9Round.Current.GoToNextLevel();
     }
 }

@@ -1,40 +1,25 @@
 using UnityEngine;
 
-// Seviye 9: oyuncunun canı, bitince S'den başlar
+// Seviye 9: oyuncunun canı — 100 HP (döküman 2.4), değer haritalar arası taşınır (Map9Session)
+// Bitince Map9Round ölüm kuralını uygular: Seviye 8'e dönüş
 public class Map9Health : MonoBehaviour
 {
-    // can: denge dokümanı · dönüş yeri: Spawn_09
-    [SerializeField] private int maxHealth = 100;
-    [SerializeField] private Transform respawnPoint;
-    [SerializeField] private AudioClip hitSound;   // yeni: canavar vurunca (Hafta 10)
+    [SerializeField] private AudioClip hitSound;   // canavar vurunca (Hafta 10)
 
-    private int health;
-    private Rigidbody rb;
-    private AudioSource voice;   // yeni: oyuncunun hoparlörü
+    private AudioSource voice;   // oyuncunun hoparlörü
 
     void Awake()
     {
-        rb = GetComponent<Rigidbody>();   // bir kez bul
         voice = GetComponent<AudioSource>();
-        health = maxHealth;
     }
 
     // canavarlar bunu çağırır
     public void TakeDamage(int damage)
     {
-        health -= damage;
+        if (Map9Session.Health <= 0) return;   // zaten öldü
+        Map9Session.Damage(damage);
         voice.pitch = 1f;
-        voice.PlayOneShot(hitSound);   // yeni: gözü kapalı da anlaşılsın
-        Debug.Log("Can: " + health + " / " + maxHealth);
-        if (health <= 0) Respawn();
-    }
-
-    // can bitti: S karesine dön, can dolsun
-    private void Respawn()
-    {
-        health = maxHealth;
-        rb.position = respawnPoint.position;
-        rb.linearVelocity = Vector3.zero;   // Unity 6 adı
-        Debug.Log("Öldün! S karesinden yeniden başlıyorsun.");
+        voice.PlayOneShot(hitSound);   // gözü kapalı da anlaşılsın
+        if (Map9Session.Health <= 0 && Map9Round.Current != null) Map9Round.Current.PlayerDied();
     }
 }
