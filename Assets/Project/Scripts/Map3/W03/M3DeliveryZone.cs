@@ -22,7 +22,7 @@ public class M3DeliveryZone : MonoBehaviour
         // Ne yap? kargoyu al, puani tura ekle, kargoyu yok et
         M3Cargo cargo = carry.HandOver();
         int points = cargo.Points();
-        round.AddPoints(points);
+        round.RecordDelivery(points);
 
         Vector3 spot = cargo.transform.position;
         GetComponent<AudioSource>().PlayOneShot(deliverSound);
