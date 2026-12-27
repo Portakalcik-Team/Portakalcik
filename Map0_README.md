@@ -202,6 +202,47 @@ Kurulum: **Map0 → Hafta 10 Ses ve Geri Bildirimi Kur**, sonra kaydet. Menüyü
 
 - `W10_Sounds` (pickup, deliver, jump, hit, round_over, music_loop): Game Design dersi için sıfırdan sentezlenmiş sesler. Ders notuna göre serbestçe kullanılabilir, değiştirilebilir ve paylaşılabilir.
 
+## 11. hafta: Düşman ve dalgalar
+
+Kurulum: **Map0 → Hafta 11 Düşman ve Dalgaları Kur**, sonra kaydet. Menü tekrar çalıştırılabilir. **Bir duvar oynarsa menüyü yeniden çalıştır**, NavMesh kendini güncellemez. "Eğitimi Kur" menüsü `Map0_Egitim`'i sıfırladığı için ondan sonra da bu menüyü çalıştır.
+
+- **NavMesh:** `Map0_Week1_Arena` üzerinde NavMesh Surface, Collect Objects: Current Object Hierarchy. Dosya: `Assets/Scenes/Map_0/NavMesh-Map0_Week1_Arena.asset`. Duvarlar Not Walkable, böylece 2 m'lik duvarların tepesi yürünür sayılmıyor. Galeri kaideleri Arena'nın dışında, onları NavMesh Obstacle (Carve) kesiyor.
+- **Düşman (`Map0_Enemy.prefab`):** mor kapsül + vizör, trigger Capsule Collider, kinematic Rigidbody, NavMesh Agent (Base Offset 1, 360°/s, ivme 12), W03'ün `Map0Hazard`'ı, W05'in kamera sarsıntısı ve `Map0Enemy`.
+- **Devriye:** `PatrolPoint_01–04`, labirentin alt dört koridorunda. Üstteki iki koridor (başlangıç ve kırmızı şeritler) devriye dışında.
+- **Kapılar:** `Gate_1` (15, 3), `Gate_2` (15, -15), `Gate_3` (-15, -15). Yerde mor halkalı koyu disk.
+- **Dalgalar (`Map0_Week11_Waves`, `Map0WaveSpawner`):** eğri Inspector'daki `Waves` listesinde. Kapı sırası dalgalar arasında devam ediyor (1 · 2, 3 · 1, 2), böylece üç kapı da kullanılıyor.
+- **Uyarı:** HUD'da "Dalga 2/3" kutusu büyüyüp küçülür ve hit sesi 0.7 pitch ile çalar, çarpma sesinden kalın duyulsun diye.
+- **Eğitim:** yeni ipucu, "Mor hırsız portakalını ister" (Adım 4). Sonraki adım numaraları bir kaydı, toplam ipucu 14.
+
+### Enemy rules
+
+| Soru | Cevap |
+|---|---|
+| Ne istiyor? | Portakalını. Ellerin boşsa seninle ilgilenmez. |
+| Ne zaman kovalar? | Portakal taşırken 8 m'den yakınsan **ve arada duvar yoksa** (`Physics.Linecast`). Koridorlar arası 6 m, bu kontrol olmasa duvarın arkasından görürdü. |
+| Ne zaman vazgeçer? | 12 m'den uzaklaşınca, portakal düşünce ya da teslim edilince. |
+| Dokununca? | Portakal düşer, kamera sarsılır. Hırsız 1.5 s boyunca yeniden kovalamaz, oyuncu toparlanabilsin. |
+| Oyuncu bunu nasıl okur? | Kovalarken gözleri kırmızı olur, başında "!" çıkar. |
+| Oyuncu ne yapabilir? | Koş (5 m/s, hırsızdan hızlı), E ile bırakıp geçmesini bekle ya da diğer yolu seç. |
+
+### Difficulty notes
+
+| Dalga | Başlangıç | Düşman | Hız | Sahadaki toplam |
+|---|---|---|---|---|
+| 1 | 0:10 | 1 | 3 m/s | 1 |
+| 2 | 0:35 | 2 | 3.5 m/s | 3 |
+| 3 | 1:00 | 2 | 4.2 m/s | 5 |
+
+Önce yüksel, sonra bekle: her dalgadan sonra 25–30 saniye tehlike aynı kalıyor. Son dalga bile oyuncudan (5 m/s) yavaş.
+
+**Üç tur testi** (90 s, her üçte birdeki teslim sayısı):
+
+| Tur | 0:00–0:30 | 0:30–1:00 | 1:00–1:30 | Toplam | Ne değiştirdik |
+|---|---|---|---|---|---|
+| 1 | | | | | |
+| 2 | | | | | |
+| 3 | | | | | |
+
 ## Commit notu
 
 W01–W04 commitleri **geç** gönderildi.
