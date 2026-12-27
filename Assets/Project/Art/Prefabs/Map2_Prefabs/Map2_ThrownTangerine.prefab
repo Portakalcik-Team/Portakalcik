@@ -90,7 +90,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: 910a608255988c24ba2b47b7fd2c74df, type: 2}
+  - {fileID: 2100000, guid: 784c8751ebb17764e8b08d261979a0e9, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -155,5 +155,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Map2_ThrownFruit
   damage: 3
   lifetime: 4
+  gravity: 2
   burstPrefab: {fileID: 6326113106377761895, guid: ff1cdab68081f494bb744c9261816e50, type: 3}
-  burstColor: {r: 1, g: 0.6, b: 0.15, a: 1}
+  burstColor: {r: 1, g: 0.45, b: 0.05, a: 1}
