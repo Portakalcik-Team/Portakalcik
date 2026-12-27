@@ -13,21 +13,34 @@ public class Map10Finish : MonoBehaviour
         IsLevelFinished = false;
     }
 
+    private static readonly string[] DefaultTeamMemberNames = new string[]
+    {
+        "Beyza",
+        "Siret",
+        "Ahmetcan",
+        "Osman",
+        "Emircan",
+        "Haydar",
+        "Hasan",
+        "Yiğit Kaan",
+        "Ali Toprak",
+        "Emir"
+    };
+
     [Header("Film Bitişi Jenerik Ayarları")]
     [SerializeField] private float creditsScrollSpeed = 52f;
     [SerializeField] private string[] teamMemberNames = new string[]
     {
-        "1. İsim Soyisim",
-        "2. İsim Soyisim",
-        "3. İsim Soyisim",
-        "4. İsim Soyisim",
-        "5. İsim Soyisim",
-        "6. İsim Soyisim",
-        "7. İsim Soyisim",
-        "8. İsim Soyisim",
-        "9. İsim Soyisim",
-        "10. İsim Soyisim",
-        "11. Yiğit Kaan (Map 10)"
+        "Beyza",
+        "Siret",
+        "Ahmetcan",
+        "Osman",
+        "Emircan",
+        "Haydar",
+        "Hasan",
+        "Yiğit Kaan",
+        "Ali Toprak",
+        "Emir"
     };
 
     private bool isFinished = false;
@@ -41,6 +54,7 @@ public class Map10Finish : MonoBehaviour
 
     void Awake()
     {
+        EnsureTeamNames();
         if (Application.isPlaying)
         {
             IsLevelFinished = false;
@@ -49,7 +63,26 @@ public class Map10Finish : MonoBehaviour
 
     void OnEnable()
     {
+        EnsureTeamNames();
         SetupPortalVisuals();
+    }
+
+    private void EnsureTeamNames()
+    {
+        if (teamMemberNames == null || teamMemberNames.Length == 0)
+        {
+            teamMemberNames = (string[])DefaultTeamMemberNames.Clone();
+            return;
+        }
+
+        for (int i = 0; i < teamMemberNames.Length; i++)
+        {
+            if (string.IsNullOrEmpty(teamMemberNames[i]) || teamMemberNames[i].Contains("İsim Soyisim"))
+            {
+                teamMemberNames = (string[])DefaultTeamMemberNames.Clone();
+                return;
+            }
+        }
     }
 
     void Start()
@@ -306,6 +339,7 @@ public class Map10Finish : MonoBehaviour
     {
         if (!isFinished) return;
 
+        EnsureTeamNames();
         EnsureOverlayTextures();
 
         float elapsed = Mathf.Max(0f, Time.unscaledTime - finishTime);
