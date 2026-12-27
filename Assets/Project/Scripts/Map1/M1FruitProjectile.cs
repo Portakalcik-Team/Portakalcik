@@ -51,9 +51,9 @@ public class M1FruitProjectile : MonoBehaviour
             M1Feedback.Instance.Celebrate(enemyObj.transform.position + Vector3.up * 1.5f, "-" + damage, new Color(1f, 0.3f, 0.35f));
         if (owner != null)
         {
-            string label = enemyObj.name.Split('_')[0];
+            string label = "Kardan adam";   // düşmanların hepsi kardan adam
             owner.Show(died
-                ? label + " yenildi!" + (enemy.openedDoor ? " Kapı açıldı!" : "")
+                ? label + " eridi!" + (enemy.openedDoor ? " Kapı açıldı!" : "")
                 : label + " vuruldu! (" + enemy.hp + " HP kaldı)");
         }
         Destroy(gameObject);
