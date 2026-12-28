@@ -10,6 +10,13 @@ public class Map2_PlayerHealth : MonoBehaviour
     [SerializeField] private int lowHealth = 30;                           // from here on the text is red
     [SerializeField] private Color lowColor = new Color(1f, 0.3f, 0.2f);
 
+    // level transition (Map2_LevelFlow): health carried between maps
+    public int Health
+    {
+        get { return health; }
+        set { health = Mathf.Clamp(value, 0, 100); ShowHud(); }
+    }
+
     void Start()
     {
         ShowHud();

@@ -39,6 +39,24 @@ bunları **kendi koduyla** okur/yazar. Ayrıntı: tasarım dökümanı **2.7 Har
 - Doğrudan bir sahneden başlanırsa (editör testi) eski kayıtlar okunmaz: 0 portakal, 0 puan, 100 can.
 - Örnek uygulama: `Assets/Project/Scripts/Map4_AhmetCan/Oyun/M4Session.cs` (okuma/yazma), `M4Level.cs` (çıkış, ölüm).
 
+## Harita geçişi (düşüş) ve ölüm kuralı: her haritada kendi kopyası
+
+Bütün haritalar Map4 gibi çalışır: çıkışta oyuncu deliğe düşer ve `Map_<N+1>` gökten düşerek başlar, ölünce bir alt
+seviyeye o seviyenin giriş değerleriyle döner (− N × 50 puan). Her haritanın kendi önekli kopyası **kendi klasöründeki
+`Gecis/`** altındadır (ortak kod değil):
+
+| Dosya | Ne yapar |
+|---|---|
+| `<önek>LevelFlow.cs` | Oturum (portakal/puan/can, ortak anahtarlar), çıkış, ölüm, Seviye 10 sonu. Sahne açılınca kendiliğinden kurulur. |
+| `<önek>LevelFlowHarita.cs` | Haritaya bağlanan kısım: oyuncu, değerlerin haritadaki yeri, çıkışta durdurulacaklar. **Haritanın sahibi burayı düzenler.** |
+| `<önek>FallFx.cs`, `<önek>FallingHuman.cs` | Düşüş animasyonu, karartma, can çubuğu (canı akışta tutulan haritalar için) |
+| `<önek>LevelExit.cs` + `Editor/<önek>ExitSetup.cs` | Çıkışı olmayan haritalarda çıkış tetikleyicisi (Map0, Map3, Map6; menü: `Çıkışı Kur`) |
+
+- Haritanın kendi kodu çıkışta `<önek>LevelFlow.ExitReached()`, can bitince `<önek>LevelFlow.PlayerDied()` çağırır;
+  canı akışta tutulan haritalarda (Map0, Map3, Map5, Map8) canavar `<önek>LevelFlow.Damage(n)` çağırır.
+- Map7 ve Map9 kendi `Session`/`Level` dosyalarını kullanır; onlara yalnızca `FallFx`/`FallingHuman` eklendi.
+- Geçiş sırasında oyuncu kapatılmaz, gizlenir (`FallFx.Hide`): o an doğan canavarlar `FindWithTag("Player")` ile bulabilsin.
+
 ## Örnek: Map4 (sadece örnek, ortak değil)
 
 Map4'ün her şeyi kendi klasöründe: kod `Assets/Project/Scripts/Map4_AhmetCan`, varlıklar `Assets/Map4ACM`.

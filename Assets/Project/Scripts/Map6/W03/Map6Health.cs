@@ -29,6 +29,7 @@ public class Map6Health : MonoBehaviour
 
         if (health <= 0)
         {
+            if (Map6LevelFlow.Current != null) { Map6LevelFlow.PlayerDied(); return; }   // ölüm kuralı: bir alt seviyeye dön
             Respawn();
         }
     }
@@ -55,4 +56,7 @@ public class Map6Health : MonoBehaviour
     }
 
     public int CurrentHealth() => health;
+
+    // seviye geçişi (Map6LevelFlow): önceki haritadan gelen can
+    public void SetHealth(int value) => health = Mathf.Clamp(value, 1, maxHealth);
 }

@@ -29,6 +29,7 @@ public class Map9Round : MonoBehaviour
     private int treesTotal;
     private int treesEmptied;
     private int orangesAtStart;
+    private bool arriveByFall;
 
     public int CompletionPoints { get { return 500 + Map9Session.Level * 100; } }
 
@@ -38,8 +39,8 @@ public class Map9Round : MonoBehaviour
         Map9Session.LoadForLevel();   // Map_8'den gelindiyse portakal, puan, can (ortak anahtarlar)
         Map9Session.RecordEntry();    // ölüm kuralı: Seviye 10'da ölen buraya bu değerlerle döner
         orangesAtStart = Map9Session.Oranges;
-        // önceki harita "düşerek gel" dediyse: başlangıç noktasının üstünden düş
-        if (Map9Session.ArrivingByFall && player != null) player.transform.position += Vector3.up * 20f;
+        // önceki harita "düşerek gel" dediyse: gökten düşüş animasyonu (Map9FallFx), Start'ta başlar
+        arriveByFall = Map9Session.ArrivingByFall && player != null;
     }
 
     void OnDestroy()
@@ -53,6 +54,7 @@ public class Map9Round : MonoBehaviour
         treesTotal = FindObjectsByType<Map9FruitTree>().Length;
         Cursor.lockState = CursorLockMode.Locked;
         ShowHud();
+        if (arriveByFall) StartCoroutine(ArriveByFall());
     }
 
     void Update()
@@ -101,14 +103,42 @@ public class Map9Round : MonoBehaviour
     public void GoToNextLevel()
     {
         Time.timeScale = 1f;
-        Map9Session.SaveForNextLevel();
         string next = "Map_" + (Map9Session.Level + 1);
         if (!Application.CanStreamedLevelBeLoaded(next))
         {
             Debug.LogError(next + " Build Settings'te yok: Map_9 baştan başlıyor.");
             next = SceneManager.GetActiveScene().name;
         }
+        if (levelComplete != null) levelComplete.gameObject.SetActive(false);
+        StartCoroutine(DepartAndLoad(next));
+    }
+
+    // ---------- düşüşle geçiş (Map4'teki gibi; Map9FallFx) ----------
+
+    // çıkış: oyuncu deliğe düşer, karanlıkta düşer; Map_10 gökten düşerek başlar
+    private IEnumerator DepartAndLoad(string next)
+    {
+        Map9FallFx fx = Map9FallFx.Create();
+        if (player != null) yield return fx.Depart(player, null, true);
+        Map9Session.SaveForNextLevel(true);
         SceneManager.LoadScene(next);
+    }
+
+    // giriş: başlangıç noktasının 30 m üstünden düşer, kamera gözüne girer, sonra oyun (süre) başlar
+    private IEnumerator ArriveByFall()
+    {
+        running = false;
+        Map9FallFx fx = Map9FallFx.Create();
+        fx.SetFade(1f);
+        yield return null;
+        Vector3 feet = Map9FallFx.Feet(player);
+        float yaw = player.transform.eulerAngles.y;
+        Camera main = Camera.main;
+        Vector3 eye = main != null ? main.transform.position : player.transform.position + Vector3.up * 0.8f;
+        Quaternion eyeRot = main != null ? main.transform.rotation : Quaternion.Euler(0f, yaw, 0f);
+        yield return fx.Arrive(player, null, feet, yaw, eye, eyeRot);
+        Destroy(fx.gameObject);
+        running = true;
     }
 
     // can 0 olunca Map9Health çağırır

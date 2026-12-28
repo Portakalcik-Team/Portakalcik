@@ -73,9 +73,23 @@ public class M3Enemy : MonoBehaviour
         stripe.localPosition = visor.localPosition + Vector3.down * 0.24f;
     }
 
+    [Header("Saldırı (Map4'teki can sistemi; tasarım dökümanı 3.4, Orman Tilkisi Sv.3)")]
+    [SerializeField] private int damage = 10;               // bir vuruşun hasarı
+    [SerializeField] private float attackInterval = 1.5f;   // iki vuruş arası saniye
+    [SerializeField] private float attackRange = 1.6f;      // bu kadar yakındaysa vurur
+    private float nextAttack;
+
     void Update()
     {
-        if (Time.timeScale == 0f || Time.time < nextCheck || !agent.isOnNavMesh) return;
+        if (Time.timeScale == 0f) return;
+        // yakındaysa vur (oyuncunun canı M3LevelFlow'da)
+        if (player && Time.time >= nextAttack && M3LevelFlow.Running
+            && (player.transform.position - transform.position).sqrMagnitude <= attackRange * attackRange)
+        {
+            nextAttack = Time.time + attackInterval;
+            M3LevelFlow.Damage(damage);
+        }
+        if (Time.time < nextCheck || !agent.isOnNavMesh) return;
         nextCheck = Time.time + 0.1f;
 
         if (player && player.IsCarrying())

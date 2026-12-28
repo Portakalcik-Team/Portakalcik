@@ -75,13 +75,13 @@ public static class Map9Session
         PlayerPrefs.Save();
     }
 
-    // çıkışta: Map_10 bu değerlerle başlar (düşüş animasyonu yok: 0)
-    public static void SaveForNextLevel()
+    // çıkışta: Map_10 bu değerlerle başlar (byFall: düşüşle çıkıldı, Map_10 gökten düşerek başlar; ölümde 0)
+    public static void SaveForNextLevel(bool byFall = false)
     {
         PlayerPrefs.SetInt(KeyOranges, Oranges);
         PlayerPrefs.SetInt(KeyScore, Score);
         PlayerPrefs.SetInt(KeyHealth, Health);
-        PlayerPrefs.SetInt(KeyArrivingByFall, 0);
+        PlayerPrefs.SetInt(KeyArrivingByFall, byFall ? 1 : 0);
         PlayerPrefs.Save();
     }
 

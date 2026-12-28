@@ -18,6 +18,8 @@ public class Map6Round : MonoBehaviour
     private float timeLeft;
     private bool over;
 
+    public int Score => score;   // seviye geçişi (Map6LevelFlow) okur
+
     void Start()
     {
         timeLeft = roundLength;

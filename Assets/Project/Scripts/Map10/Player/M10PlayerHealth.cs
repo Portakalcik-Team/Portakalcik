@@ -21,6 +21,13 @@ public class M10PlayerHealth : MonoBehaviour
     public int CurrentHealth => currentHealth;
     public int MaxHealth => maxHealth;
 
+    // seviye geçişi (M10LevelFlow): önceki haritadan gelen can
+    public void SetHealth(int value)
+    {
+        currentHealth = Mathf.Clamp(value, 1, maxHealth);
+        displayedHealth = currentHealth;
+    }
+
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
     private static void ResetStatics()
     {
@@ -74,6 +81,7 @@ public class M10PlayerHealth : MonoBehaviour
         if (currentHealth <= 0)
         {
             isDead = true;
+            if (M10LevelFlow.Current != null) { M10LevelFlow.PlayerDied(); return; }   // ölüm kuralı: Seviye 9'a dön
             if (M10Round.Instance != null)
             {
                 M10Round.Instance.EndRound("ÖLDÜN!\nCanın Tükendi!");

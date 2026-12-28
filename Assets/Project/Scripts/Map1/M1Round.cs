@@ -18,6 +18,7 @@ public class M1Round : MonoBehaviour
 
     public bool Over { get { return over; } }
     public float TimeLeft { get { return timeLeft; } }
+    public int Score { get { return score; } }   // seviye geçişi (M1LevelFlow) okur
 
     void Awake()
     {

@@ -9,6 +9,12 @@ public class Map0Enemy : MonoBehaviour
     [SerializeField] private float restTime = 1.5f;
     [SerializeField] private GameObject alertMark;
 
+    [Header("Saldırı (Map4'teki can sistemi; tasarım dökümanı 3.4, Diken Böceği Sv.1)")]
+    [SerializeField] private int damage = 4;              // bir vuruşun hasarı
+    [SerializeField] private float attackInterval = 2f;   // iki vuruş arası saniye
+    [SerializeField] private float attackRange = 1.6f;    // bu kadar yakındaysa vurur
+    private float nextAttack;
+
     private NavMeshAgent agent;
     private Transform player;
     private Map0PlayerCarry carry;
@@ -45,6 +51,13 @@ public class Map0Enemy : MonoBehaviour
 
         float distance = Vector3.Distance(transform.position, player.position);
         bool wants = carry == null || carry.IsCarrying(); // kargo taşıyorsa hedef
+
+        // yakındaysa vur (oyuncunun canı Map0LevelFlow'da)
+        if (distance <= attackRange && Time.time >= nextAttack && Map0LevelFlow.Running)
+        {
+            nextAttack = Time.time + attackInterval;
+            Map0LevelFlow.Damage(damage);
+        }
 
         // devriyeden kovalamaya geç
         if (!chasing && wants && Time.time >= restUntil && distance < sightRange && CanSee())

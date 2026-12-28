@@ -18,6 +18,8 @@ public class Map2_Round : MonoBehaviour
     private float clock;    // seconds since the start: no time limit, it only counts
     private bool over;      // true once the round has ended
 
+    public int Score { get { return score; } }   // level transition (Map2_LevelFlow) reads it
+
     void Update()
     {
         if (over) return;   // ended: nothing changes any more
@@ -41,6 +43,7 @@ public class Map2_Round : MonoBehaviour
         int time = Mathf.Max(0, parTime - Mathf.FloorToInt(clock)) * pointsPerSecond;
         score += finishPoints + left + time;
         ShowHud();
+        if (Map2_LevelFlow.Current != null) { over = true; Map2_LevelFlow.ExitReached(); return; }   // fall to the next map
         EndRound("Map 2 complete!<size=36>\nFinish +" + finishPoints + "   Monsters +" + monsters
             + "\n" + oranges + " oranges x " + pointsPerOrange + " = +" + left + "   Time +" + time + "</size>", true);
     }
@@ -48,6 +51,7 @@ public class Map2_Round : MonoBehaviour
     // Map2_PlayerHealth calls this: only the monster points stay
     public void PlayerDied()
     {
+        if (Map2_LevelFlow.Current != null) { over = true; Map2_LevelFlow.PlayerDied(); return; }   // back one level, with the penalty
         EndRound("You died", false);
     }
 

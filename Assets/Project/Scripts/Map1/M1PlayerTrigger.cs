@@ -150,6 +150,7 @@ public class M1PlayerTrigger : MonoBehaviour
             endTime = Time.time;
             Cursor.lockState = CursorLockMode.None;
             Cursor.visible = true;
+            if (M1LevelFlow.Current != null) { M1LevelFlow.PlayerDied(); return; }   // ölüm kuralı: bir alt seviyeye dön
             if (M1Round.Instance != null) { M1Round.Instance.EndRound("OLDUN!"); return; }
             Show("ÖLDÜN!  R tuşu: yeniden başla", 999f);
             return;
@@ -180,6 +181,7 @@ public class M1PlayerTrigger : MonoBehaviour
             M1Round.Instance.AddPoints(bonus);
             if (M1Feedback.Instance != null)   // çıkışta büyük kutlama
                 M1Feedback.Instance.Celebrate(transform.position + transform.forward * 1.5f + Vector3.up, "+" + bonus, new Color(1f, 0.82f, 0.25f));
+            if (M1LevelFlow.Current != null) { M1LevelFlow.ExitReached(); return; }   // düşüşle sonraki haritaya
             M1Round.Instance.EndRound("BOLUM TAMAM!");
             return;
         }

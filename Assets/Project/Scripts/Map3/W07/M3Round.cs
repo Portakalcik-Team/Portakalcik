@@ -52,6 +52,13 @@ public class M3Round : MonoBehaviour
         return score;
     }
 
+    // seviye gecisi (M3LevelFlow): onceki haritalardan gelen puan
+    public void AddPoints(int points)
+    {
+        score += points;
+        ShowHud();
+    }
+
     public void EndRound(string message)
     {
         if (over) return;      // tur bir kez biter

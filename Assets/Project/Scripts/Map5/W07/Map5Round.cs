@@ -16,6 +16,8 @@ public class Map5Round : MonoBehaviour
     private float timeLeft;    // bitişe kalan saniye
     private bool over;         // tur bitince true olur
 
+    public int Score { get { return score; } }   // seviye geçişi (Map5LevelFlow) okur
+
     void Start()
     {
         timeLeft = roundLength;   // saat dolu başlar

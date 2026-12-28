@@ -10,6 +10,9 @@ public class Map5Canavar : MonoBehaviour
     [SerializeField] private float speed = 2.5f;      // saniyede kaç metre
     [SerializeField] private float pushForce = 10f;   // oyuncuyu ne kadar iter
     [SerializeField] private AudioClip hitSound;      // W10: çarpınca çalacak ses (boş kalabilir)
+    [SerializeField] private int damage = 18;         // değince verdiği hasar (tasarım dökümanı 3.4, Kök Golemi Sv.5)
+    [SerializeField] private float attackInterval = 2.5f;   // iki vuruş arası saniye
+    private float nextAttack;
 
     private Vector3 pointA;          // A noktası = başladığı yer
     private bool goingToB = true;
@@ -41,7 +44,12 @@ public class Map5Canavar : MonoBehaviour
         Map5PlayerCarry carry = other.GetComponent<Map5PlayerCarry>();
         if (carry == null) return;
 
-        // Yap: kargoyu düşür, oyuncuyu geriye ve biraz yukarı it
+        // Yap: can azalt (Map5LevelFlow), kargoyu düşür, oyuncuyu geriye ve biraz yukarı it
+        if (Time.time >= nextAttack)
+        {
+            nextAttack = Time.time + attackInterval;
+            Map5LevelFlow.Damage(damage);
+        }
         carry.DropCargo();
         Vector3 push = other.transform.position - transform.position;
         push.y = 0f;

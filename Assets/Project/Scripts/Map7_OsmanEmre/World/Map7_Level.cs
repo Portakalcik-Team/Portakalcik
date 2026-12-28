@@ -78,12 +78,11 @@ public class Map7_Level : MonoBehaviour
         if (player != null && info != null)
             Map7_MiniMap.Create(canvas.transform, info, player.transform, exitWorld);
 
-        // Başka haritadan gelindiyse yumuşak giriş
+        // Önceki harita düşüşle bittiyse oyuncu gökten düşerek gelir (Map7_FallFx)
         if (Map7_Session.ArrivingByFall)
         {
             Map7_Session.ArrivingByFall = false;
-            fade.color = new Color(0f, 0f, 0f, 1f);
-            StartCoroutine(Fade(0f, 1.2f));
+            StartCoroutine(ArriveByFall());
         }
         ShowMessage("Seviye " + levelNumber + " — Zigzag Kabusu\n<size=55%>E basılı tut: portakal topla · Sol tık: ateş · Shift: koş · M: harita</size>", 5f);
     }
@@ -251,8 +250,40 @@ public class Map7_Level : MonoBehaviour
             infoText.text += "\n\n<color=#ff8080>" + next + " yüklenemedi (Build Settings)</color>";
             return;
         }
-        Map7_Session.SaveForNextLevel(false);
+        infoShown = false;
+        infoPanel.SetActive(false);
+        StartCoroutine(DepartAndLoad(next));
+    }
+
+    // ---------- Düşüşle geçiş (Map4'teki gibi; Map7_FallFx) ----------
+
+    // Çıkış: oyuncu deliğe düşer, karanlıkta düşer, sonraki harita gökten düşerek başlar
+    IEnumerator DepartAndLoad(string next)
+    {
+        Map7_FallFx fx = Map7_FallFx.Create();
+        if (player != null) yield return fx.Depart(player, null, true);
+        Map7_Session.SaveForNextLevel(true);
         SceneManager.LoadScene(next);
+    }
+
+    // Giriş: oyuncu başlangıç noktasının 30 m üstünden düşer, kamera gözüne girer, oyun başlar
+    IEnumerator ArriveByFall()
+    {
+        running = false;
+        Map7_FallFx fx = Map7_FallFx.Create();
+        fx.SetFade(1f);
+        yield return null;   // kamera ve oyuncu yerine otursun
+        if (player != null)
+        {
+            Vector3 feet = Map7_FallFx.Feet(player);
+            float yaw = player.transform.eulerAngles.y;
+            Camera main = Camera.main;
+            Vector3 eye = main != null ? main.transform.position : player.transform.position + Vector3.up * 0.8f;
+            Quaternion eyeRot = main != null ? main.transform.rotation : Quaternion.Euler(0f, yaw, 0f);
+            yield return fx.Arrive(player, null, feet, yaw, eye, eyeRot);
+        }
+        Destroy(fx.gameObject);
+        running = true;
     }
 
     IEnumerator Fade(float to, float seconds)

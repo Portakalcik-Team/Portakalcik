@@ -9,6 +9,7 @@ public class Map8_ExitDoor : MonoBehaviour
             if (Map8_GameManager.Instance != null && Map8_GameManager.Instance.CikisAcikMi())
             {
                 Debug.Log("TEBRİKLER! Yeterli puana ulaştın, bölüm tamamlandı!");
+                Map8_LevelFlow.ExitReached();   // düşüşle sonraki haritaya (Map8_LevelFlow)
             }
             else
             {

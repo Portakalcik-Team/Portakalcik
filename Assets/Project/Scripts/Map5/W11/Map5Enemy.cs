@@ -9,6 +9,12 @@ public class Map5Enemy : MonoBehaviour
     [SerializeField] private float sightRange = 8f;      // bu kadar yakında seni görür
     [SerializeField] private float loseRange = 12f;      // bu kadar uzakta vazgeçer
 
+    [Header("Saldırı (Map4'teki can sistemi; tasarım dökümanı 3.4, Orman Tilkisi Sv.5)")]
+    [SerializeField] private int damage = 13;            // bir vuruşun hasarı
+    [SerializeField] private float attackInterval = 1.5f; // iki vuruş arası saniye
+    [SerializeField] private float attackRange = 1.6f;   // bu kadar yakındaysa vurur
+    private float nextAttack;
+
     private NavMeshAgent agent;      // bacakları
     private Transform player;        // kovaladığı oyuncu
     private Map5PlayerCarry carry;   // kargo sistemi yoksa null
@@ -55,6 +61,13 @@ public class Map5Enemy : MonoBehaviour
 
         if (chasing) agent.SetDestination(player.position);
         else if (Arrived()) GoToRandomPoint();
+
+        // Yakındaysa vur (oyuncunun canı Map5LevelFlow'da)
+        if (distance <= attackRange && Time.time >= nextAttack && Map5LevelFlow.Running)
+        {
+            nextAttack = Time.time + attackInterval;
+            Map5LevelFlow.Damage(damage);
+        }
     }
 
     // Rastgele bir devriye noktasına yürü

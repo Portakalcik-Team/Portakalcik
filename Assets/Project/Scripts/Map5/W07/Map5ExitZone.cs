@@ -13,6 +13,7 @@ public class Map5ExitZone : MonoBehaviour
 
         // Yap: bonusu ver, turu bitir
         round.AddPoints(bonusPoints);
+        if (Map5LevelFlow.Current != null) { Map5LevelFlow.ExitReached(); return; }   // düşüşle sonraki haritaya
         round.EndRound("Çıkışı buldun!");
     }
 }
