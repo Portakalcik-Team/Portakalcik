@@ -1,7 +1,7 @@
 using UnityEngine;
 using TMPro;
 
-// Map3 W07: turun skoru ve saati. HUD'u gunceller, sure bitince turu kapatir.
+// Map3 W07: turun skoru ve saati. HUD'u gunceller; sure siniri yok, saat ileri sayar.
 public class M3Round : MonoBehaviour
 {
     [SerializeField] private float roundLength = 90f;   // tur suresi (sn)
@@ -12,7 +12,8 @@ public class M3Round : MonoBehaviour
 
     private Color normalTimeColor;
     private int score;
-    private float timeLeft;
+    private float timeLeft;   // par suresinden kalan (0'a inince tur bitmez)
+    private float elapsed;    // gecen sure: ekranda ileri sayar
     private bool over;
     private readonly int[] deliveries = new int[3];
     public float Elapsed => roundLength - timeLeft;
@@ -28,12 +29,10 @@ public class M3Round : MonoBehaviour
     {
         if (over) return;
 
-        // saat geri sayar
-        timeLeft -= Time.deltaTime;
-        if (timeLeft < 0f) timeLeft = 0f;
+        // sure siniri yok: saat ileri sayar, sure dolunca tur bitmez (cikisla ya da olumle biter)
+        elapsed += Time.deltaTime;
+        timeLeft = Mathf.Max(0f, timeLeft - Time.deltaTime);
         ShowHud();
-
-        if (timeLeft <= 0f) EndRound("Süre bitti!");
     }
 
     // teslim alani cagirir
@@ -72,8 +71,8 @@ public class M3Round : MonoBehaviour
     {
         scoreText.text = "Skor " + score;
 
-        timeText.color = timeLeft <= 10f ? new Color32(255, 65, 65, 255) : normalTimeColor;
-        int seconds = Mathf.CeilToInt(timeLeft);
+        timeText.color = normalTimeColor;
+        int seconds = Mathf.FloorToInt(elapsed);
         int minutes = seconds / 60;
         timeText.text = minutes + ":" + (seconds % 60).ToString("00");
     }

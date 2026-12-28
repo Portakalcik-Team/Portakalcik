@@ -1,8 +1,8 @@
 using UnityEngine;
 using TMPro;
 
-// W07: Bir tur (round). Skoru ve kalan süreyi tutar, ikisini ekrana yazar.
-// Süre bitince (ya da çıkış bulununca) turu bitirir ve Game Over panelini açar.
+// W07: Bir tur (round). Skoru ve geçen süreyi tutar, ikisini ekrana yazar.
+// Süre sınırı yok, saat ileri sayar. Seviye geçişi kurulmadıysa çıkışta turu bitirip Game Over panelini açar.
 public class Map5Round : MonoBehaviour
 {
     // turun uzunluğu ve ekrandaki iki yazı
@@ -13,7 +13,8 @@ public class Map5Round : MonoBehaviour
     [SerializeField] private Map5GameOver gameOver;
 
     private int score;         // bu turdaki puan
-    private float timeLeft;    // bitişe kalan saniye
+    private float timeLeft;    // par süresinden kalan (0'a inince tur bitmez)
+    private float elapsed;     // geçen süre: ekranda ileri sayar
     private bool over;         // tur bitince true olur
 
     public int Score { get { return score; } }   // seviye geçişi (Map5LevelFlow) okur
@@ -27,11 +28,10 @@ public class Map5Round : MonoBehaviour
     {
         if (over) return;     // bitti: artık hiçbir şey değişmez
 
-        // geri say, ama sıfırın altına inme
-        timeLeft -= Time.deltaTime;
-        if (timeLeft < 0f) timeLeft = 0f;
+        // süre sınırı yok: saat ileri sayar, süre dolunca tur bitmez (çıkışla ya da ölümle biter)
+        elapsed += Time.deltaTime;
+        timeLeft = Mathf.Max(0f, timeLeft - Time.deltaTime);
         ShowHud();
-        if (timeLeft <= 0f) EndRound("Süre bitti!");
     }
 
     // teslim alanı ve çıkış bunu çağırır
@@ -41,7 +41,7 @@ public class Map5Round : MonoBehaviour
         score += points;
     }
 
-    // süre bitti ya da başka bir script turu bitiriyor
+    // başka bir script turu bitiriyor
     public void EndRound(string message)
     {
         if (over) return;
@@ -55,7 +55,7 @@ public class Map5Round : MonoBehaviour
     void ShowHud()
     {
         scoreText.text = "Skor " + score;
-        int seconds = Mathf.CeilToInt(timeLeft);
+        int seconds = Mathf.FloorToInt(elapsed);
         int minutes = seconds / 60;
         timeText.text = minutes + ":" + (seconds % 60).ToString("00");
     }

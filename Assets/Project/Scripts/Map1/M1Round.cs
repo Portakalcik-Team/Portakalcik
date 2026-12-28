@@ -13,7 +13,8 @@ public class M1Round : MonoBehaviour
     [SerializeField] private M1GameOver gameOver;
 
     private int score;
-    private float timeLeft;
+    private float timeLeft;   // par süresinden kalan: çıkış bonusu için (0'a inince tur bitmez)
+    private float elapsed;    // geçen süre: ekranda ileri sayar
     private bool over;
 
     public bool Over { get { return over; } }
@@ -35,10 +36,10 @@ public class M1Round : MonoBehaviour
     void Update()
     {
         if (over) return;
-        timeLeft -= Time.deltaTime;
-        if (timeLeft < 0f) timeLeft = 0f;
+        // süre sınırı yok: saat ileri sayar, süre dolunca tur bitmez (çıkışla ya da ölümle biter)
+        elapsed += Time.deltaTime;
+        timeLeft = Mathf.Max(0f, timeLeft - Time.deltaTime);
         ShowHud();
-        if (timeLeft <= 0f) EndRound("Sure doldu!");
     }
 
     public void AddPoints(int points)
@@ -47,7 +48,7 @@ public class M1Round : MonoBehaviour
         score += points;
     }
 
-    // Süre bitince, ölünce ya da çıkışa girince çağrılır
+    // Turu bitirir (süre sınırı yok; seviye geçişi kurulmadıysa ölünce ya da çıkışta çağrılır)
     public void EndRound(string message)
     {
         if (over) return;
@@ -62,7 +63,7 @@ public class M1Round : MonoBehaviour
     void ShowHud()
     {
         if (scoreText != null) scoreText.text = "Skor " + score;
-        int seconds = Mathf.CeilToInt(timeLeft);
+        int seconds = Mathf.FloorToInt(elapsed);
         int minutes = seconds / 60;
         if (timeText != null) timeText.text = minutes + ":" + (seconds % 60).ToString("00");
     }

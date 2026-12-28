@@ -9,7 +9,8 @@ public class Map0Round : MonoBehaviour
     [SerializeField] private Map0GameOver gameOver; // tur bitince açılacak ekran
 
     private int score; // şimdiye kadarki puan
-    private float timeLeft; // kalan süre
+    private float timeLeft; // par süresinden kalan (0'a inince tur bitmez)
+    private float elapsed; // geçen süre: ekranda ileri sayar
     private bool over; // tur bitti mi
 
     // Turu başlat: süreyi kur ve HUD'u göster
@@ -24,10 +25,10 @@ public class Map0Round : MonoBehaviour
     {
         if (over) return;
 
-        timeLeft -= Time.deltaTime;
-        if (timeLeft < 0f) timeLeft = 0f;
+        // süre sınırı yok: saat ileri sayar, süre dolunca tur bitmez (çıkışla biter)
+        elapsed += Time.deltaTime;
+        timeLeft = Mathf.Max(0f, timeLeft - Time.deltaTime);
         ShowHud();
-        if (timeLeft <= 0f) EndRound("Süre doldu!");
     }
 
     // Puan ekle (tur bittiyse yok say)
@@ -50,24 +51,8 @@ public class Map0Round : MonoBehaviour
     void ShowHud()
     {
         scoreText.text = "Skor " + score;
-        int seconds = Mathf.CeilToInt(timeLeft);
+        int seconds = Mathf.FloorToInt(elapsed);
         int minutes = seconds / 60;
         timeText.text = minutes + ":" + (seconds % 60).ToString("00");
-        // son 10 saniye: saat kırmızı, bir saniyede bir hafif nabız atar
-        if (timeLeft <= 10f && !over)
-        {
-            if (normalTimeColor == null) normalTimeColor = timeText.color;
-            float beat = 1f - (timeLeft % 1f); // her saniyenin başında 1, sonra azalır
-            timeText.color = WarnColor;
-            timeText.rectTransform.localScale = Vector3.one * (1f + 0.12f * beat * beat);
-        }
-        else if (normalTimeColor != null)
-        {
-            timeText.color = normalTimeColor.Value;
-            timeText.rectTransform.localScale = Vector3.one;
-        }
     }
-
-    static readonly Color WarnColor = new Color(1f, 0.33f, 0.26f);
-    private Color? normalTimeColor; // ilk renk, kırmızıdan dönmek için
 }

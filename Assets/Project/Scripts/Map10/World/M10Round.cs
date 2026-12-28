@@ -14,7 +14,8 @@ public class M10Round : MonoBehaviour
     [SerializeField] private M10GameOver gameOver;
 
     private int score;
-    private float timeLeft;
+    private float timeLeft;   // par süresinden kalan: bitiş bonusu için (0'a inince tur bitmez)
+    private float elapsed;    // geçen süre: ekranda ileri sayar
     private bool over;
 
     public static bool Stopped;
@@ -173,10 +174,10 @@ public class M10Round : MonoBehaviour
     void Update()
     {
         if (over) return;
-        timeLeft -= Time.deltaTime;
-        if (timeLeft < 0f) timeLeft = 0f;
+        // süre sınırı yok: saat ileri sayar, süre dolunca tur bitmez (bitişle ya da ölümle biter)
+        elapsed += Time.deltaTime;
+        timeLeft = Mathf.Max(0f, timeLeft - Time.deltaTime);
         ShowHud();
-        if (timeLeft <= 0f) EndRound("GAME OVER!\nSüre Doldu!");
     }
 
     public void AddPoints(int points)
@@ -195,7 +196,7 @@ public class M10Round : MonoBehaviour
         if (timeBgImage != null) timeBgImage.gameObject.SetActive(false);
     }
 
-    // Süre bitince, ölünce ya da çıkışa girince çağrılır
+    // Turu bitirir (süre sınırı yok; seviye geçişi kurulmadıysa ölünce ya da çıkışta çağrılır)
     public void EndRound(string message)
     {
         if (over) return;
@@ -213,27 +214,15 @@ public class M10Round : MonoBehaviour
     void ShowHud()
     {
         if (scoreText != null) scoreText.text = "SKOR  " + score;
-        int seconds = Mathf.CeilToInt(timeLeft);
+        int seconds = Mathf.FloorToInt(elapsed);
         int minutes = seconds / 60;
         if (timeText != null)
         {
             timeText.text = minutes + ":" + (seconds % 60).ToString("00");
-            if (timeLeft <= 15f && !over)
-            {
-                float pulse = 0.5f + 0.5f * Mathf.Sin(Time.time * 9f);
-                timeText.color = Color.Lerp(new Color(1f, 0.16f, 0.16f), new Color(1f, 0.78f, 0.28f), pulse);
-                timeText.transform.localScale = Vector3.one * (1f + pulse * 0.08f);
-                if (timeBgImage != null)
-                {
-                    timeBgImage.color = Color.Lerp(Color.white, new Color(1f, 0.45f, 0.45f), pulse);
-                }
-            }
-            else
-            {
-                timeText.color = Color.white;
-                timeText.transform.localScale = Vector3.one;
-                if (timeBgImage != null) timeBgImage.color = Color.white;
-            }
+            // geri sayım yok: son saniye uyarısı kaldırıldı, saat hep normal renkte
+            timeText.color = Color.white;
+            timeText.transform.localScale = Vector3.one;
+            if (timeBgImage != null) timeBgImage.color = Color.white;
         }
     }
 }

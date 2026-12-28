@@ -1,7 +1,7 @@
 using UnityEngine;
 using TMPro;
 
-// Hafta 7: Raunt süresini, puanı ve HUD metinlerini yönetir; süre bitince oyunu sonlandırır
+// Hafta 7: Raunt süresini, puanı ve HUD metinlerini yönetir; süre sınırı yok, saat ileri sayar
 public class Map6Round : MonoBehaviour
 {
     [Header("Raunt Süresi Özelliği")]
@@ -15,7 +15,8 @@ public class Map6Round : MonoBehaviour
     [SerializeField] private Map6GameOver gameOver = null;
 
     private int score;
-    private float timeLeft;
+    private float timeLeft;   // par süresinden kalan (0'a inince tur bitmez)
+    private float elapsed;    // geçen süre: ekranda ileri sayar
     private bool over;
 
     public int Score => score;   // seviye geçişi (Map6LevelFlow) okur
@@ -30,15 +31,11 @@ public class Map6Round : MonoBehaviour
     {
         if (over) return;
 
-        timeLeft -= Time.deltaTime;
-        if (timeLeft < 0f) timeLeft = 0f;
+        // süre sınırı yok: saat ileri sayar, süre dolunca tur bitmez (çıkışla ya da ölümle biter)
+        elapsed += Time.deltaTime;
+        timeLeft = Mathf.Max(0f, timeLeft - Time.deltaTime);
 
         ShowHud();
-
-        if (timeLeft <= 0f)
-        {
-            EndRound("Time's up!");
-        }
     }
 
     public void AddPoints(int points)
@@ -68,7 +65,7 @@ public class Map6Round : MonoBehaviour
 
         if (timeText != null)
         {
-            int secs = Mathf.CeilToInt(timeLeft);
+            int secs = Mathf.FloorToInt(elapsed);
             timeText.text = (secs / 60) + ":" + (secs % 60).ToString("00");
         }
     }
