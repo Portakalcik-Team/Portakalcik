@@ -50,6 +50,7 @@ seviyeye o seviyenin giriş değerleriyle döner (− N × 50 puan). Her haritan
 | `<önek>LevelFlow.cs` | Oturum (portakal/puan/can, ortak anahtarlar), çıkış, ölüm, Seviye 10 sonu. Sahne açılınca kendiliğinden kurulur. |
 | `<önek>LevelFlowHarita.cs` | Haritaya bağlanan kısım: oyuncu, değerlerin haritadaki yeri, çıkışta durdurulacaklar. **Haritanın sahibi burayı düzenler.** |
 | `<önek>FallFx.cs`, `<önek>FallingHuman.cs` | Düşüş animasyonu, karartma, can çubuğu (canı akışta tutulan haritalar için) |
+| `<önek>PauseMenu.cs` | ESC menüsü: Devam Et, Haritayı Yeniden Başlat (bu haritanın başı, girişteki portakal/puanla, ceza yok), Oyunu Baştan Başlat (kayıtlar silinir, Map_0). Akış kurar; Map4'te `Oyun/M4PauseMenu.cs`, Map7/Map9'da kendi `Level`/`Round`'ları. |
 | `<önek>LevelExit.cs` + `Editor/<önek>ExitSetup.cs` | Çıkışı olmayan haritalarda çıkış tetikleyicisi (Map0, Map3, Map6; menü: `Çıkışı Kur`) |
 
 - Haritanın kendi kodu çıkışta `<önek>LevelFlow.ExitReached()`, can bitince `<önek>LevelFlow.PlayerDied()` çağırır;

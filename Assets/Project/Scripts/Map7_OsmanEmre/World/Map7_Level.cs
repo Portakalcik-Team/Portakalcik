@@ -75,6 +75,8 @@ public class Map7_Level : MonoBehaviour
         Map7_Session.RestoreHealth();   // seviyeye tam canla başla (Map4 ile aynı)
         HideLegacyHud();
         BuildUi();
+        // ESC menüsü (Map7_PauseMenu): yalnızca oyun akarken, bilgi ekranı kapalıyken açılır
+        Map7_PauseMenu.Create(() => running && !infoShown, RestartLevel, () => player).transform.SetParent(transform, false);
         if (player != null && info != null)
             Map7_MiniMap.Create(canvas.transform, info, player.transform, exitWorld);
 
@@ -253,6 +255,17 @@ public class Map7_Level : MonoBehaviour
         infoShown = false;
         infoPanel.SetActive(false);
         StartCoroutine(DepartAndLoad(next));
+    }
+
+    // ESC menüsündeki "Yeniden Başlat": Map_7'nin başı, Map_7'ye girildiğindeki portakal ve puanla (ceza yok)
+    void RestartLevel()
+    {
+        PlayerPrefs.SetInt(Map7_Session.KeyOranges, PlayerPrefs.GetInt(Map7_Session.KeyEntryOranges(levelNumber), 0));
+        PlayerPrefs.SetInt(Map7_Session.KeyScore, PlayerPrefs.GetInt(Map7_Session.KeyEntryScore(levelNumber), 0));
+        PlayerPrefs.SetInt(Map7_Session.KeyHealth, Map7_Session.MaxHealth);
+        PlayerPrefs.SetInt(Map7_Session.KeyArrivingByFall, 0);
+        PlayerPrefs.Save();
+        SceneManager.LoadScene(SceneManager.GetActiveScene().name);
     }
 
     // ---------- Düşüşle geçiş (Map4'teki gibi; Map7_FallFx) ----------

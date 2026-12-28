@@ -25,6 +25,13 @@ public class Map2_MonsterHealth : MonoBehaviour
     {
         points = health * pointsPerHealth;
         voice = GetComponent<AudioSource>();
+        if (voice == null)   // the thorn beetles came without one: hurt/die sounds would throw and freeze the game
+        {
+            voice = gameObject.AddComponent<AudioSource>();
+            voice.playOnAwake = false;
+            voice.spatialBlend = 1f;   // 3D, like the bat
+            voice.maxDistance = 25f;
+        }
         looks = GetComponentsInChildren<Renderer>();
         flash = new MaterialPropertyBlock();
         flash.SetColor("_BaseColor", flashColor);
@@ -65,9 +72,13 @@ public class Map2_MonsterHealth : MonoBehaviour
     {
         // from now on it can't hurt, walk, call or block the way
         foreach (Collider part in GetComponentsInChildren<Collider>()) part.enabled = false;
-        GetComponent<Map2_Enemy>().enabled = false;
-        GetComponent<NavMeshAgent>().enabled = false;
-        GetComponent<Map2_MonsterVoice>().enabled = false;
+        // not every monster has all of these (the beetles have no voice)
+        Map2_Enemy enemy = GetComponent<Map2_Enemy>();
+        if (enemy != null) enemy.enabled = false;
+        NavMeshAgent agent = GetComponent<NavMeshAgent>();
+        if (agent != null) agent.enabled = false;
+        Map2_MonsterVoice monsterVoice = GetComponent<Map2_MonsterVoice>();
+        if (monsterVoice != null) monsterVoice.enabled = false;
         foreach (Renderer look in looks) look.SetPropertyBlock(flash);
 
         voice.PlayOneShot(dieSound);

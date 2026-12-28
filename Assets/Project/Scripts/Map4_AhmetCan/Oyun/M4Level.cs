@@ -62,6 +62,8 @@ public class M4Level : MonoBehaviour
         M4Session.LoadForLevel();             // önceki haritadan gelen portakal/puan/can (ortak anahtarlar)
         M4Session.RecordEntry(levelNumber);   // ölüm kuralı: bu seviyeye girerkenki portakal ve puan
         if (hud == null) hud = GetComponent<M4GameHUD>();
+        // ESC menüsü (M4PauseMenu): yalnızca oyun akarken açılır (düşüşte, ölümde değil)
+        M4PauseMenu.Create(() => Running, RestartLevel, () => player).transform.SetParent(transform, false);
 
         if (player == null)
         {
@@ -147,6 +149,17 @@ public class M4Level : MonoBehaviour
             scene = SceneManager.GetActiveScene().name;
         }
         SceneManager.LoadScene(scene);
+    }
+
+    // ESC menüsündeki "Yeniden Başlat": Map_4'ün başı, Map_4'e girildiğindeki portakal ve puanla (ceza yok)
+    private void RestartLevel()
+    {
+        PlayerPrefs.SetInt(M4Session.KeyOranges, PlayerPrefs.GetInt(M4Session.KeyEntryOranges(levelNumber), 0));
+        PlayerPrefs.SetInt(M4Session.KeyScore, PlayerPrefs.GetInt(M4Session.KeyEntryScore(levelNumber), 0));
+        PlayerPrefs.SetInt(M4Session.KeyHealth, M4Session.MaxHealth);
+        PlayerPrefs.SetInt(M4Session.KeyArrivingByFall, 0);
+        PlayerPrefs.Save();
+        SceneManager.LoadScene(SceneManager.GetActiveScene().name);
     }
 
     // ---------- Çıkış: deliğe düş ----------

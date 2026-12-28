@@ -55,6 +55,19 @@ public class Map9Round : MonoBehaviour
         Cursor.lockState = CursorLockMode.Locked;
         ShowHud();
         if (arriveByFall) StartCoroutine(ArriveByFall());
+        // ESC menüsü (Map9PauseMenu): yalnızca oyun akarken açılır (bilgi ekranında zaman durur, açılmaz)
+        Map9PauseMenu.Create(() => running, RestartLevel, () => player).transform.SetParent(transform, false);
+    }
+
+    // ESC menüsündeki "Yeniden Başlat": Map_9'un başı, Map_9'a girildiğindeki portakal ve puanla (ceza yok)
+    private void RestartLevel()
+    {
+        PlayerPrefs.SetInt(Map9Session.KeyOranges, PlayerPrefs.GetInt(Map9Session.KeyEntryOranges(Map9Session.Level), 0));
+        PlayerPrefs.SetInt(Map9Session.KeyScore, PlayerPrefs.GetInt(Map9Session.KeyEntryScore(Map9Session.Level), 0));
+        PlayerPrefs.SetInt(Map9Session.KeyHealth, Map9Session.MaxHealth);
+        PlayerPrefs.SetInt(Map9Session.KeyArrivingByFall, 0);
+        PlayerPrefs.Save();
+        SceneManager.LoadScene(SceneManager.GetActiveScene().name);
     }
 
     void Update()

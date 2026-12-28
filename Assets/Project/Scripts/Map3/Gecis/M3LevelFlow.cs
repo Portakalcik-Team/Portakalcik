@@ -88,6 +88,9 @@ public partial class M3LevelFlow : MonoBehaviour
         Current = this;
         fx = M3FallFx.Create();
         fx.transform.SetParent(transform, false);
+        // ESC menüsü: yalnızca oyun akarken açılır (geçişte, ölümde değil)
+        M3PauseMenu menu = M3PauseMenu.Create(() => running, RestartLevel, () => player);
+        menu.transform.SetParent(transform, false);
     }
 
     void OnDestroy()
@@ -210,6 +213,16 @@ public partial class M3LevelFlow : MonoBehaviour
         string scene = target == Level ? SceneName : "Map_" + target;
         if (!Application.CanStreamedLevelBeLoaded(scene)) scene = SceneName;
         SceneManager.LoadScene(scene);
+    }
+
+    // ESC menüsündeki "Yeniden Başlat": bu haritanın başı, bu haritaya girildiğindeki portakal ve puanla (ceza yok)
+    public static void RestartLevel()
+    {
+        Oranges = Level >= 1 ? PlayerPrefs.GetInt(KeyEntryOranges(Level), 0) : 0;
+        Score = Level >= 1 ? PlayerPrefs.GetInt(KeyEntryScore(Level), 0) : 0;
+        Health = MaxHealth;
+        SaveForNextLevel(false);
+        SceneManager.LoadScene(SceneName);
     }
 
     // Seviye 10'un çıkışı: kalan portakallar puana çevrilir (tasarım dökümanı 2.6)
